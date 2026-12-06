@@ -6,7 +6,6 @@
 
 PRAGMA foreign_keys = ON;
 
-BEGIN TRANSACTION;
 
 -- =========================================================
 -- MIGRATION TRACKING
@@ -530,4 +529,3 @@ ON site_version_changes(version_id, sort_order);
 INSERT INTO schema_migrations (version)
 VALUES ('0001_initial_schema');
 
-COMMIT;
