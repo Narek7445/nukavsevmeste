@@ -429,6 +429,10 @@ def migrate(source, target):
                 "metadata_json": json.dumps(block, ensure_ascii=False, separators=(",", ":")),
             })
 
+    # Source option IDs may repeat across different polls. Keep a per-poll
+    # mapping to globally unique target IDs and reuse it when migrating votes.
+    poll_option_id_map = {}
+
     # Poll creator. All required text/timestamp columns are supplied.
     def create_poll(poll_id, scope, title, options, max_selections=1,
                     status="closed", created_at=None, ends_at=None,
@@ -451,8 +455,11 @@ def migrate(source, target):
             if not oid or oid in seen_options:
                 raise RuntimeError(f"Poll option missing/duplicate ID: {poll_id} / {oid}")
             seen_options.add(oid)
+            target_option_id = sid("poll-option", f"{poll_id}:{oid}")
+            poll_option_id_map[(poll_id, oid)] = target_option_id
             insert(target, "poll_options", {
-                "id": oid, "poll_id": poll_id, "label": label or oid, "sort_order": i,
+                "id": target_option_id, "poll_id": poll_id,
+                "label": label or oid, "sort_order": i,
             })
         for i, person in enumerate(people or []):
             name = text(person).strip()
@@ -579,12 +586,17 @@ def migrate(source, target):
             "voter_id": voter_id, "created_at": vote["created_at"],
         })
         for option_id in sorted(vote["options"]):
-            if option_id not in options_by_poll[poll_id]:
+            target_option_id = poll_option_id_map.get((poll_id, option_id))
+            if not target_option_id:
                 raise RuntimeError(
                     f"Vote references unknown option: {poll_id}/{voter_id}/{option_id}"
                 )
+            if target_option_id not in options_by_poll[poll_id]:
+                raise RuntimeError(
+                    f"Mapped poll option is missing: {poll_id}/{voter_id}/{option_id}"
+                )
             insert(target, "poll_vote_options", {
-                "vote_id": vote_id, "poll_id": poll_id, "option_id": option_id,
+                "vote_id": vote_id, "poll_id": poll_id, "option_id": target_option_id,
             })
 
     # Performance votes
