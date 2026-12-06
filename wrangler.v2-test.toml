@@ -1,0 +1,11 @@
+name = "nukavsevmeste-v2-test-worker"
+main = "worker/src/v2/index.js"
+compatibility_date = "2026-12-06"
+
+[vars]
+ALLOWED_ORIGIN = "https://nukavsevmeste.org"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nukavsevmeste-v2-test"
+database_id = "b238df99-2284-4e5d-a28d-d6eb307d4abb"
