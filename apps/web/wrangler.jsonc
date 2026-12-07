@@ -3,6 +3,12 @@
   "name": "nukavsevmeste-web-v3",
   "main": "./dist/_worker.js/index.js",
   "compatibility_date": "2026-12-07",
+  "routes": [
+    {
+      "pattern": "v3.nukavsevmeste.org",
+      "custom_domain": true
+    }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS"
