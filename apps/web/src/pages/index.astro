@@ -1,0 +1,31 @@
+---
+const title = "Ну-ка, все вместе! — архив выступлений";
+const description = "Фанатская база выступлений шоу «Ну-ка, все вместе!»";
+---
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#111111" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">НЕОФИЦИАЛЬНАЯ ФАНАТСКАЯ БАЗА</p>
+      <h1>Ну-ка, все вместе!</h1>
+      <p>Архив выступлений, участников и событий проекта.</p>
+      <p class="status">Новая версия сайта находится в разработке.</p>
+    </main>
+  </body>
+</html>
+<style>
+:global(*) { box-sizing: border-box; }
+:global(body) { margin: 0; min-height: 100vh; background: #111; color: #f7f3e9; font-family: Inter, system-ui, sans-serif; display: grid; place-items: center; padding: 24px; }
+main { width: min(100%, 760px); text-align: center; }
+.eyebrow { color: #c6a75e; font-size: .75rem; letter-spacing: .16em; font-weight: 700; }
+h1 { font-size: clamp(2.5rem, 8vw, 5.5rem); line-height: 1; margin: 1rem 0; }
+main > p:not(.eyebrow) { color: #c9c4b8; font-size: 1.1rem; }
+.status { margin-top: 3rem; font-size: .9rem !important; }
+</style>
