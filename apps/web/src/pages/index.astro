@@ -1,6 +1,18 @@
 ---
-const title = "Ну-ка, все вместе! — архив выступлений";
-const description = "Фанатская база выступлений шоу «Ну-ка, все вместе!»";
+const title = "Ну-ка, все вместе! — архив выступлений и участников";
+const description = "Фанатский архив шоу «Ну-ка, все вместе!»: выступления, участники, сезоны, эксперты и стобальные номера.";
+const stats = [
+  { value: "9", label: "сезонов" },
+  { value: "112", label: "участников" },
+  { value: "259", label: "выступлений" },
+  { value: "18", label: "экспертов" },
+];
+const navigation = [
+  { label: "Архив", href: "#archive" },
+  { label: "Участники", href: "#participants" },
+  { label: "Эксперты", href: "#experts" },
+  { label: "О проекте", href: "#about" },
+];
 ---
 <!doctype html>
 <html lang="ru">
@@ -8,24 +20,571 @@ const description = "Фанатская база выступлений шоу �
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#111111" />
+    <meta name="theme-color" content="#111015" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="canonical" href="https://nukavsevmeste.org/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ну-ка, все вместе! — фан-архив" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content="https://nukavsevmeste.org/" />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>{title}</title>
   </head>
   <body>
-    <main>
-      <p class="eyebrow">НЕОФИЦИАЛЬНАЯ ФАНАТСКАЯ БАЗА</p>
-      <h1>Ну-ка, все вместе!</h1>
-      <p>Архив выступлений, участников и событий проекта.</p>
-      <p class="status">Новая версия сайта находится в разработке.</p>
-    </main>
+    <div class="site-shell">
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="На главную">
+          <span class="brand-mark">N</span>
+          <span class="brand-copy">
+            <strong>НУ-КА, ВСЕ ВМЕСТЕ!</strong>
+            <small>НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</small>
+          </span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Основная навигация">
+          {navigation.map((item) => <a href={item.href}>{item.label}</a>)}
+        </nav>
+
+        <details class="mobile-nav">
+          <summary aria-label="Открыть меню">
+            <span></span><span></span>
+          </summary>
+          <nav aria-label="Мобильная навигация">
+            {navigation.map((item) => <a href={item.href}>{item.label}</a>)}
+          </nav>
+        </details>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-backdrop"></div>
+          <div class="hero-grain"></div>
+          <div class="hero-content">
+            <div class="eyebrow"><span></span> МУЗЫКА. ЭМОЦИИ. 100 ГОЛОСОВ.</div>
+            <h1 id="hero-title">Когда звучит<br /><em>каждый голос.</em></h1>
+            <p class="hero-description">
+              Большой фанатский архив шоу «Ну-ка, все вместе!» —
+              выступления, участники, сезоны и истории за каждой оценкой.
+            </p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="#archive">
+                Смотреть архив <span aria-hidden="true">↗</span>
+              </a>
+              <a class="button button-quiet" href="#perfect">
+                <span class="button-star">✳</span> Стобальные выступления
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-side-note">
+            <span class="side-line"></span>
+            <span>ГОЛОСА, КОТОРЫЕ<br />ОСТАЮТСЯ С НАМИ</span>
+          </div>
+
+          <div class="hero-score" aria-label="100 баллов">
+            <span class="score-overline">ИДЕАЛЬНОЕ ВЫСТУПЛЕНИЕ</span>
+            <strong>100</strong>
+            <span class="score-caption">БАЛЛОВ</span>
+            <span class="score-decoration">✳</span>
+          </div>
+
+          <a class="scroll-cue" href="#numbers">
+            <span>ЛИСТАЙТЕ НИЖЕ</span>
+            <i aria-hidden="true">↓</i>
+          </a>
+        </section>
+
+        <section class="numbers" id="numbers" aria-label="Архив в цифрах">
+          <div class="numbers-intro">
+            <span class="section-kicker">В ЦИФРАХ</span>
+            <p>История проекта<br />в одном месте.</p>
+          </div>
+          {stats.map((stat) => (
+            <div class="stat">
+              <strong>{stat.value}</strong>
+              <span>{stat.label}</span>
+            </div>
+          ))}
+        </section>
+
+        <section class="archive-section section" id="archive">
+          <div class="section-heading">
+            <div>
+              <span class="section-kicker">ОТКРОЙТЕ ДЛЯ СЕБЯ</span>
+              <h2>Весь мир шоу.<br /><em>В одном архиве.</em></h2>
+            </div>
+            <p class="section-intro">
+              От первого выхода на сцену до тех самых ста баллов.
+              Находите выступления, возвращайтесь к любимым голосам
+              и открывайте новые имена.
+            </p>
+          </div>
+
+          <div class="feature-grid">
+            <a class="feature-card feature-main" href="#perfect" id="perfect">
+              <div class="feature-card-top">
+                <span class="feature-index">01 / ОСОБЕННОЕ</span>
+                <span class="feature-arrow" aria-hidden="true">↗</span>
+              </div>
+              <div class="hundred-art" aria-hidden="true">
+                <span>100</span><i>✳</i>
+              </div>
+              <div class="feature-card-bottom">
+                <div>
+                  <h3>Стобальные<br />выступления</h3>
+                  <p>Моменты, когда зал единогласно встаёт.</p>
+                </div>
+                <span class="round-arrow" aria-hidden="true">↗</span>
+              </div>
+            </a>
+
+            <a class="feature-card feature-seasons" href="#seasons" id="seasons">
+              <div class="feature-card-top">
+                <span class="feature-index">02 / ПУТЕШЕСТВИЕ</span>
+                <span class="feature-arrow" aria-hidden="true">↗</span>
+              </div>
+              <div class="season-art" aria-hidden="true">
+                <span class="season-number">09</span>
+                <span class="season-orbit orbit-one"></span>
+                <span class="season-orbit orbit-two"></span>
+                <span class="season-orbit orbit-three"></span>
+              </div>
+              <div class="feature-card-bottom">
+                <div>
+                  <h3>Все сезоны</h3>
+                  <p>Каждый этап большой музыкальной истории.</p>
+                </div>
+                <span class="round-arrow" aria-hidden="true">↗</span>
+              </div>
+            </a>
+
+            <a class="feature-card feature-people" href="#participants" id="participants">
+              <div class="feature-card-top">
+                <span class="feature-index">03 / ГЛАВНЫЕ ГЕРОИ</span>
+                <span class="feature-arrow" aria-hidden="true">↗</span>
+              </div>
+              <div class="people-art" aria-hidden="true">
+                <span class="people-circle circle-a">♪</span>
+                <span class="people-circle circle-b">♫</span>
+                <span class="people-circle circle-c">✳</span>
+                <span class="people-word">ГОЛОСА</span>
+              </div>
+              <div class="feature-card-bottom">
+                <div>
+                  <h3>Участники</h3>
+                  <p>Люди, чьи выступления хочется переслушивать.</p>
+                </div>
+                <span class="round-arrow" aria-hidden="true">↗</span>
+              </div>
+            </a>
+
+            <a class="feature-card feature-experts" href="#experts" id="experts">
+              <div class="feature-card-top">
+                <span class="feature-index">04 / СТЕНА СОТНИ</span>
+                <span class="feature-arrow" aria-hidden="true">↗</span>
+              </div>
+              <div class="experts-art" aria-hidden="true">
+                <span class="experts-ring"></span>
+                <span class="experts-number">100</span>
+                <span class="experts-label">МНЕНИЙ<br />ОДНА СЦЕНА</span>
+              </div>
+              <div class="feature-card-bottom">
+                <div>
+                  <h3>Эксперты</h3>
+                  <p>Знакомьтесь с теми, кто поднимается за голоса.</p>
+                </div>
+                <span class="round-arrow" aria-hidden="true">↗</span>
+              </div>
+            </a>
+          </div>
+        </section>
+
+        <section class="manifesto">
+          <div class="manifesto-symbol" aria-hidden="true">✳</div>
+          <div class="manifesto-copy">
+            <span class="section-kicker">БОЛЬШЕ, ЧЕМ ОЦЕНКИ</span>
+            <h2>У каждого голоса<br />есть <em>своя история.</em></h2>
+            <p>
+              Мы собираем выступления, имена и важные моменты шоу,
+              чтобы к ним можно было возвращаться в любое время.
+            </p>
+          </div>
+          <div class="manifesto-mark" aria-hidden="true">N.</div>
+        </section>
+
+        <section class="about-section section" id="about">
+          <div>
+            <span class="section-kicker">О ФАН-АРХИВЕ</span>
+            <h2>Создано с любовью<br />к <em>музыке и шоу.</em></h2>
+          </div>
+          <div class="about-copy">
+            <p>
+              «Ну-ка, все вместе!» — независимый фанатский архив,
+              посвящённый участникам, экспертам и выступлениям проекта.
+            </p>
+            <p class="disclaimer">
+              Сайт не является официальным ресурсом телеканала,
+              создателей или правообладателей шоу. Все права на
+              название и материалы принадлежат их законным владельцам.
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <a class="footer-brand" href="/">
+          <span class="brand-mark">N</span>
+          <span>НУ-КА, ВСЕ ВМЕСТЕ!</span>
+        </a>
+        <span class="footer-note">НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</span>
+        <a class="back-top" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">НАВЕРХ ↑</a>
+      </footer>
+    </div>
   </body>
 </html>
+
 <style>
-:global(*) { box-sizing: border-box; }
-:global(body) { margin: 0; min-height: 100vh; background: #111; color: #f7f3e9; font-family: Inter, system-ui, sans-serif; display: grid; place-items: center; padding: 24px; }
-main { width: min(100%, 760px); text-align: center; }
-.eyebrow { color: #c6a75e; font-size: .75rem; letter-spacing: .16em; font-weight: 700; }
-h1 { font-size: clamp(2.5rem, 8vw, 5.5rem); line-height: 1; margin: 1rem 0; }
-main > p:not(.eyebrow) { color: #c9c4b8; font-size: 1.1rem; }
-.status { margin-top: 3rem; font-size: .9rem !important; }
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+  :global(*) { box-sizing: border-box; }
+  :global(html) { scroll-behavior: smooth; background: #111015; }
+  :global(body) {
+    margin: 0;
+    color: #f5f0e8;
+    background: #111015;
+    font-family: 'DM Sans', 'Manrope', Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  :global(body::selection) { background: #d7b77a; color: #17131b; }
+  :global(a) { color: inherit; }
+  .site-shell { width: 100%; overflow: hidden; }
+  .site-header {
+    position: absolute;
+    z-index: 10;
+    top: 0; left: 0; right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: min(1440px, 100%);
+    margin: auto;
+    padding: 27px clamp(22px, 6vw, 88px);
+    border-bottom: 1px solid rgba(255,255,255,.14);
+  }
+  .brand, .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+  }
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 39px; height: 39px;
+    border: 1px solid rgba(224,195,139,.8);
+    color: #e3c58d;
+    font: 600 22px Georgia, serif;
+    transform: rotate(45deg);
+  }
+  .brand-mark::first-letter { transform: rotate(-45deg); }
+  .brand-copy { display: grid; gap: 4px; }
+  .brand-copy strong { color: #fffaf2; font-size: 11px; letter-spacing: .13em; }
+  .brand-copy small { color: #b6aeb8; font-size: 8px; letter-spacing: .19em; }
+  .desktop-nav { display: flex; align-items: center; gap: clamp(18px, 3vw, 42px); }
+  .desktop-nav a {
+    color: rgba(255,255,255,.76);
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 600;
+    transition: color .2s;
+  }
+  .desktop-nav a:hover { color: #e6c88f; }
+  .mobile-nav { display: none; position: relative; }
+  .mobile-nav summary {
+    display: grid; align-content: center; gap: 6px;
+    width: 43px; height: 43px; padding: 11px;
+    border: 1px solid #ffffff55; border-radius: 50%;
+    list-style: none; cursor: pointer;
+  }
+  .mobile-nav summary::-webkit-details-marker { display: none; }
+  .mobile-nav summary span { display: block; height: 1px; background: #fff; }
+  .mobile-nav nav {
+    position: absolute; top: 54px; right: 0;
+    display: grid; min-width: 190px; padding: 8px;
+    border: 1px solid #ffffff20; border-radius: 12px;
+    background: #211c27; box-shadow: 0 18px 40px #0008;
+  }
+  .mobile-nav nav a { padding: 12px; color: #f6eee4; text-decoration: none; font-size: 13px; }
+  .mobile-nav nav a:hover { background: #ffffff12; }
+
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-height: min(850px, 100svh);
+    min-height: max(690px, 100svh);
+    padding: 145px clamp(22px, 10vw, 148px) 125px;
+    overflow: hidden;
+    background: #19131e;
+  }
+  .hero-backdrop {
+    position: absolute; z-index: -3; inset: -2%;
+    background:
+      linear-gradient(90deg, rgba(13,10,17,.96) 0%, rgba(16,11,19,.84) 39%, rgba(18,12,22,.38) 72%, rgba(12,10,16,.52) 100%),
+      linear-gradient(0deg, #111015 0%, transparent 25%, transparent 78%, rgba(10,8,14,.3) 100%),
+      url('https://tvmag.ru/upload/iblock/a03/hw0423ryj2i.jpg') center 40% / cover no-repeat;
+    filter: saturate(.72);
+    transform: scale(1.02);
+  }
+  .hero-grain {
+    position: absolute; z-index: -2; inset: 0; pointer-events: none;
+    opacity: .13;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E");
+  }
+  .hero-content { position: relative; z-index: 2; width: min(690px, 100%); }
+  .eyebrow, .section-kicker {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: #d8bb85; font-size: 9px; font-weight: 800;
+    letter-spacing: .23em; text-transform: uppercase;
+  }
+  .eyebrow span { width: 25px; height: 1px; background: #d8bb85; }
+  h1, h2, h3, p { margin-top: 0; }
+  .hero h1 {
+    margin: 27px 0 23px;
+    color: #fffaf2;
+    font: 500 clamp(58px, 8.1vw, 112px)/.94 Georgia, 'Times New Roman', serif;
+    letter-spacing: -.055em;
+  }
+  .hero h1 em, .section-heading h2 em, .manifesto h2 em, .about-section h2 em {
+    color: #d8bb85; font-weight: 400;
+  }
+  .hero-description {
+    max-width: 490px; margin-bottom: 32px;
+    color: rgba(246,239,230,.72);
+    font-size: clamp(14px, 1.25vw, 16px); line-height: 1.8;
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; }
+  .button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 24px;
+    min-height: 51px; padding: 0 21px;
+    border: 1px solid transparent; border-radius: 3px;
+    text-decoration: none; font-size: 11px; font-weight: 800;
+    letter-spacing: .035em; transition: transform .2s, background .2s, border-color .2s;
+  }
+  .button:hover { transform: translateY(-2px); }
+  .button-primary { background: #d6b77f; color: #211a21; }
+  .button-primary:hover { background: #e7ca94; }
+  .button-primary span { font-size: 17px; }
+  .button-quiet { border-color: rgba(255,255,255,.28); color: #f5eee5; background: rgba(255,255,255,.04); }
+  .button-quiet:hover { border-color: #d6b77f; background: rgba(255,255,255,.1); }
+  .button-star { color: #e0c18a; font-size: 18px; }
+  .hero-side-note {
+    position: absolute; right: clamp(24px, 7vw, 100px); top: 43%;
+    display: flex; align-items: center; gap: 13px;
+    color: rgba(255,255,255,.65); font-size: 8px;
+    font-weight: 700; letter-spacing: .2em; line-height: 1.7;
+  }
+  .side-line { display: block; width: 37px; height: 1px; background: #d8bb85; }
+  .hero-score {
+    position: absolute; right: clamp(30px, 12vw, 175px); bottom: 105px;
+    display: grid; grid-template-columns: auto auto; align-items: end;
+    width: 210px; padding: 18px 20px 17px;
+    border: 1px solid rgba(231,205,157,.5);
+    background: rgba(22,17,25,.54); backdrop-filter: blur(12px);
+    box-shadow: 0 18px 50px #0004;
+  }
+  .score-overline { grid-column: 1/-1; color: #d8bb85; font-size: 7px; font-weight: 800; letter-spacing: .16em; }
+  .hero-score strong { color: #fff9ee; font: 500 68px/.95 Georgia, serif; letter-spacing: -.07em; }
+  .score-caption { padding: 0 0 8px 7px; color: #d8bb85; font-size: 10px; font-weight: 800; letter-spacing: .17em; }
+  .score-decoration { position: absolute; right: 16px; top: 34px; color: #d8bb85; opacity: .65; font-size: 19px; }
+  .scroll-cue {
+    position: absolute; bottom: 36px; left: clamp(22px, 10vw, 148px);
+    display: flex; align-items: center; gap: 13px;
+    color: rgba(255,255,255,.55); text-decoration: none;
+    font-size: 8px; font-weight: 800; letter-spacing: .2em;
+  }
+  .scroll-cue i { color: #d8bb85; font-size: 18px; font-style: normal; }
+
+  .numbers {
+    display: grid; grid-template-columns: 1.25fr repeat(4, 1fr);
+    align-items: center; gap: 20px;
+    width: min(1180px, calc(100% - 64px)); margin: -1px auto 0;
+    padding: 35px 0 39px; border-bottom: 1px solid #ffffff1b;
+  }
+  .numbers-intro p { margin: 9px 0 0; color: #e8dfd4; font: 16px/1.35 Georgia, serif; }
+  .stat { display: grid; gap: 5px; padding-left: 24px; border-left: 1px solid #ffffff20; }
+  .stat strong { color: #e2c48d; font: 500 clamp(30px, 3.4vw, 43px)/1 Georgia, serif; letter-spacing: -.04em; }
+  .stat span { color: #a69da8; font-size: 10px; font-weight: 600; letter-spacing: .08em; }
+
+  .section { width: min(1180px, calc(100% - 64px)); margin-inline: auto; }
+  .archive-section { padding-top: 112px; padding-bottom: 115px; }
+  .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 40px; margin-bottom: 42px; }
+  .section-heading h2, .about-section h2 {
+    margin: 13px 0 0; color: #f7f0e7;
+    font: 500 clamp(38px, 5vw, 60px)/1.02 Georgia, serif; letter-spacing: -.045em;
+  }
+  .section-intro { width: min(390px, 42%); margin: 0 0 5px; color: #aaa1ac; font-size: 13px; line-height: 1.85; }
+  .feature-grid { display: grid; grid-template-columns: 1.15fr 1fr 1fr; grid-template-rows: 260px 260px; gap: 15px; }
+  .feature-card {
+    position: relative; isolation: isolate; display: flex; flex-direction: column;
+    justify-content: space-between; min-width: 0; padding: 22px 24px;
+    overflow: hidden; border: 1px solid #ffffff1c; border-radius: 5px;
+    color: #fff9ef; text-decoration: none;
+    transition: transform .25s, border-color .25s, box-shadow .25s;
+  }
+  .feature-card:hover { transform: translateY(-4px); border-color: #d9bd8b88; box-shadow: 0 18px 38px #0003; }
+  .feature-main { grid-row: span 2; background: linear-gradient(145deg, #3d2b3c, #1c1723 72%); }
+  .feature-seasons { background: linear-gradient(140deg, #26363a, #182126); }
+  .feature-people { background: linear-gradient(140deg, #49313b, #241a29); }
+  .feature-experts { background: linear-gradient(140deg, #34304a, #1c1a2b); }
+  .feature-card-top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; }
+  .feature-index { color: #d1bd9d; font-size: 8px; font-weight: 800; letter-spacing: .19em; }
+  .feature-arrow { color: #d8bb85; font-size: 20px; transition: transform .2s; }
+  .feature-card:hover .feature-arrow { transform: translate(3px,-3px); }
+  .feature-card-bottom { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: end; gap: 12px; }
+  .feature-card h3 { margin: 0 0 8px; color: #fff8ed; font: 500 clamp(23px, 2.6vw, 31px)/1.04 Georgia, serif; letter-spacing: -.025em; }
+  .feature-card p { max-width: 260px; margin: 0; color: #b8aeb8; font-size: 10px; line-height: 1.6; }
+  .round-arrow { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border: 1px solid #ffffff48; border-radius: 50%; color: #e2c48d; font-size: 15px; }
+  .hundred-art { position: absolute; inset: 15% 0 auto; display: flex; align-items: center; justify-content: center; color: #d9bd88; }
+  .hundred-art span { font: 500 clamp(125px, 19vw, 240px)/1 Georgia, serif; letter-spacing: -.1em; text-shadow: 0 12px 40px #0005; }
+  .hundred-art i { position: absolute; top: 3%; right: 17%; color: #f2d9a8; font-size: 34px; font-style: normal; }
+  .season-art { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+  .season-number { position: relative; z-index: 1; color: #d6c29d; font: 500 108px/.9 Georgia, serif; letter-spacing: -.08em; }
+  .season-orbit { position: absolute; width: 190px; height: 190px; border: 1px solid #d5c29a40; border-radius: 50%; transform: rotate(-28deg) scaleY(.5); }
+  .orbit-two { width: 245px; height: 245px; transform: rotate(48deg) scaleY(.5); }
+  .orbit-three { width: 290px; height: 290px; transform: rotate(90deg) scaleY(.5); }
+  .people-art { position: absolute; inset: 0; display: grid; place-items: center; }
+  .people-word { position: relative; z-index: 1; color: #f0d7c4; font: 500 40px Georgia, serif; letter-spacing: .05em; }
+  .people-circle { position: absolute; display: grid; place-items: center; width: 70px; height: 70px; border: 1px solid #edc9a84d; border-radius: 50%; color: #f1c79f; font-size: 25px; }
+  .circle-a { left: 17%; top: 20%; }.circle-b { right: 15%; top: 27%; }.circle-c { right: 27%; bottom: 24%; color: #d5b5dc; }
+  .experts-art { position: absolute; inset: 0; display: grid; place-items: center; }
+  .experts-ring { position: absolute; width: 175px; height: 175px; border: 1px solid #d8c4a65c; border-radius: 50%; box-shadow: 0 0 0 15px #d8c4a60b, 0 0 0 31px #d8c4a609; }
+  .experts-number { color: #e0c18e; font: 500 77px Georgia, serif; letter-spacing: -.07em; }
+  .experts-label { position: absolute; right: 18%; bottom: 28%; color: #bdb3c3; font-size: 7px; font-weight: 800; letter-spacing: .17em; line-height: 1.7; }
+
+  .manifesto {
+    position: relative; display: flex; align-items: center; gap: clamp(28px, 8vw, 120px);
+    min-height: 370px; padding: 70px max(32px, calc((100vw - 1180px)/2));
+    overflow: hidden; background: #e7d9c5; color: #2c2228;
+  }
+  .manifesto::before, .manifesto::after { content: ""; position: absolute; border: 1px solid #806a5c26; border-radius: 50%; pointer-events: none; }
+  .manifesto::before { width: 500px; height: 500px; right: -80px; top: -300px; }
+  .manifesto::after { width: 380px; height: 380px; right: 120px; bottom: -300px; }
+  .manifesto-symbol { flex: 0 0 auto; color: #9e7950; font-size: clamp(65px, 10vw, 125px); }
+  .manifesto-copy { position: relative; z-index: 1; max-width: 570px; }
+  .manifesto .section-kicker { color: #8b6848; }
+  .manifesto h2 { margin: 14px 0 14px; font: 500 clamp(37px, 5vw, 59px)/1.02 Georgia, serif; letter-spacing: -.045em; }
+  .manifesto h2 em { color: #8a5d46; }
+  .manifesto p { max-width: 450px; margin: 0; color: #695a55; font-size: 13px; line-height: 1.8; }
+  .manifesto-mark { position: absolute; right: 8%; bottom: -95px; color: #c5b39d; font: 500 350px/.9 Georgia, serif; letter-spacing: -.12em; }
+
+  .about-section { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; padding-top: 100px; padding-bottom: 105px; }
+  .about-section h2 { font-size: clamp(34px, 4.2vw, 51px); }
+  .about-copy { align-self: end; padding-bottom: 4px; }
+  .about-copy > p:first-child { color: #e6dcd1; font: 500 18px/1.65 Georgia, serif; }
+  .disclaimer { margin: 22px 0 0; padding-top: 17px; border-top: 1px solid #ffffff20; color: #8f8791; font-size: 10px; line-height: 1.8; }
+  .site-footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    width: min(1180px, calc(100% - 64px)); margin: auto; padding: 22px 0 28px;
+    border-top: 1px solid #ffffff20;
+  }
+  .footer-brand { gap: 11px; color: #e6ddd3; font-size: 9px; font-weight: 800; letter-spacing: .13em; }
+  .footer-brand .brand-mark { width: 29px; height: 29px; font-size: 16px; }
+  .footer-note, .back-top { color: #8f8791; font-size: 8px; font-weight: 700; letter-spacing: .17em; }
+  .back-top { color: #d7bd8e; text-decoration: none; }
+
+  @media (min-width: 1500px) {
+    .hero { padding-left: max(148px, calc((100vw - 1180px)/2)); }
+    .scroll-cue { left: max(148px, calc((100vw - 1180px)/2)); }
+  }
+  @media (max-width: 900px) {
+    .hero { min-height: 760px; padding-left: 7vw; padding-right: 7vw; }
+    .hero-score { right: 7vw; bottom: 80px; }
+    .hero-side-note { display: none; }
+    .feature-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 270px 230px 230px; }
+    .feature-main { grid-row: span 2; }
+    .feature-experts { grid-column: 2; }
+    .manifesto { padding-inline: 7vw; }
+  }
+  @media (max-width: 640px) {
+    .site-header { padding: 17px 19px; }
+    .brand-mark { width: 34px; height: 34px; font-size: 19px; }
+    .brand-copy strong { font-size: 9px; }
+    .brand-copy small { font-size: 7px; }
+    .desktop-nav { display: none; }
+    .mobile-nav { display: block; }
+    .hero { min-height: 790px; align-items: flex-start; padding: 190px 24px 170px; }
+    .hero-backdrop {
+      background:
+        linear-gradient(90deg, rgba(13,10,17,.9), rgba(16,11,19,.56)),
+        linear-gradient(0deg, #111015 0%, transparent 48%, rgba(10,8,14,.25) 100%),
+        url('https://tvmag.ru/upload/iblock/a03/hw0423ryj2i.jpg') 56% center / cover no-repeat;
+    }
+    .hero h1 { margin-top: 23px; font-size: clamp(54px, 13vw, 76px); }
+    .hero-description { max-width: 390px; font-size: 13px; line-height: 1.75; }
+    .hero-actions { align-items: stretch; flex-direction: column; width: min(100%, 310px); }
+    .button { justify-content: space-between; min-height: 49px; }
+    .hero-score { right: 24px; bottom: 83px; width: 165px; padding: 13px 15px; }
+    .hero-score strong { font-size: 53px; }
+    .score-overline { font-size: 6px; }
+    .score-caption { font-size: 8px; padding-bottom: 6px; }
+    .scroll-cue { left: 24px; bottom: 31px; }
+    .numbers { grid-template-columns: 1fr 1fr; width: calc(100% - 48px); gap: 22px 13px; padding: 28px 0 32px; }
+    .numbers-intro { grid-column: 1/-1; }
+    .numbers-intro p br { display: none; }
+    .numbers-intro p { margin-top: 6px; }
+    .stat { padding-left: 13px; }
+    .stat strong { font-size: 35px; }
+    .stat span { font-size: 9px; }
+    .section { width: calc(100% - 48px); }
+    .archive-section { padding-top: 75px; padding-bottom: 76px; }
+    .section-heading { display: block; margin-bottom: 27px; }
+    .section-heading h2 { font-size: 43px; }
+    .section-intro { width: 100%; margin-top: 17px; font-size: 12px; }
+    .feature-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 300px 205px 205px; gap: 9px; }
+    .feature-card { padding: 15px 14px; }
+    .feature-main { grid-column: 1/-1; grid-row: auto; }
+    .feature-seasons, .feature-people, .feature-experts { min-height: 205px; }
+    .feature-index { font-size: 7px; letter-spacing: .12em; }
+    .feature-card h3 { font-size: 22px; }
+    .feature-card p { font-size: 9px; line-height: 1.45; }
+    .round-arrow { flex-basis: 28px; width: 28px; height: 28px; font-size: 13px; }
+    .hundred-art { top: 10%; }
+    .hundred-art span { font-size: 190px; }
+    .hundred-art i { right: 17%; top: 8%; }
+    .season-number { font-size: 85px; }
+    .people-word { font-size: 25px; }
+    .people-circle { width: 47px; height: 47px; font-size: 18px; }
+    .experts-ring { width: 125px; height: 125px; }
+    .experts-number { font-size: 58px; }
+    .experts-label { right: 10%; bottom: 25%; font-size: 6px; }
+    .manifesto { min-height: 340px; padding: 55px 24px; gap: 18px; align-items: flex-start; }
+    .manifesto-symbol { font-size: 53px; padding-top: 3px; }
+    .manifesto h2 { font-size: 39px; }
+    .manifesto p { font-size: 12px; }
+    .manifesto-mark { right: -12px; bottom: -52px; font-size: 230px; }
+    .about-section { grid-template-columns: 1fr; gap: 22px; padding-top: 72px; padding-bottom: 70px; }
+    .about-section h2 { font-size: 42px; }
+    .about-copy > p:first-child { font-size: 16px; }
+    .site-footer { width: calc(100% - 48px); flex-wrap: wrap; gap: 14px; }
+    .footer-note { order: 3; width: 100%; }
+  }
+  @media (max-width: 370px) {
+    .hero { padding-inline: 19px; }
+    .hero h1 { font-size: 51px; }
+    .hero-score { right: 19px; }
+    .section, .numbers, .site-footer { width: calc(100% - 38px); }
+    .feature-grid { grid-template-rows: 280px 195px 195px; }
+    .feature-card { padding: 12px 11px; }
+    .feature-card h3 { font-size: 20px; }
+    .feature-card p { font-size: 8px; }
+    .feature-index { font-size: 6px; }
+    .round-arrow { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html) { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  }
 </style>
