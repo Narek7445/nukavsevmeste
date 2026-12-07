@@ -1,0 +1,21 @@
+{
+  "name": "@nuka/api",
+  "private": true,
+  "version": "3.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typegen": "wrangler types"
+  },
+  "dependencies": {
+    "hono": "^4.13.1",
+    "drizzle-orm": "^0.45.2",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^0.31.10",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.171.0"
+  }
+}
