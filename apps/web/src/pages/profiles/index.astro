@@ -73,9 +73,9 @@ const description="Каталог участников шоу «Ну-ка, вс�
   const raw=String(value ?? "").trim();
   if(!raw) return "";
   if(/битва/i.test(raw)) return "Битва Сезонов";
-  const number=raw.match(/\\d+/)?.[0];
+  const number=raw.match(/\d+/)?.[0];
   if(number) return number+" Сезон";
-  return raw.replace(/\\bсезон\\b/gi,"").trim();
+  return raw.replace(/\bсезон\b/gi,"").trim();
  };
  const pluralPerformances = (count: number) => { const n=Math.abs(count)%100, last=n%10; return n>10&&n<20?"выступлений":last===1?"выступление":last>=2&&last<=4?"выступления":"выступлений"; };
  const countFor = (person: PersonStat | undefined, season: string) => {
