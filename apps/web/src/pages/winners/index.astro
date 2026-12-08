@@ -238,20 +238,20 @@ const winnerMarkup = winners.map((winner) => {
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap');
 
-  :global(html) { background: #f5efe9; }
+  :global(html) { background: #111015; }
   :global(body) {
-    color: #2b2030;
+    color: #f7f0e7;
     background:
-      radial-gradient(circle at 8% 10%, #ead9d0, transparent 30%),
-      radial-gradient(circle at 95% 45%, #e6d9e5, transparent 32%),
-      #f5efe9;
+      radial-gradient(circle at 8% 10%, rgba(216,187,133,.09), transparent 30%),
+      radial-gradient(circle at 95% 45%, rgba(130,105,145,.10), transparent 32%),
+      #111015;
     font-family: "DM Sans", sans-serif;
   }
   .winners-page {
     width: min(1220px, 100%);
     margin: 0 auto;
     padding: 24px clamp(15px, 4vw, 52px) 70px;
-    color: #2b2030;
+    color: #f7f0e7;
   }
   .page-header, .page-footer {
     display: flex;
@@ -259,13 +259,13 @@ const winnerMarkup = winners.map((winner) => {
     justify-content: space-between;
     gap: 14px;
   }
-  .page-header { padding-bottom: 20px; border-bottom: 1px solid #e6d9cf; }
+  .page-header { padding-bottom: 20px; border-bottom: 1px solid rgba(216,187,133,.2); }
   .brand {
     display: flex;
     align-items: center;
     gap: 10px;
     flex: 0 0 auto;
-    color: #2b2030;
+    color: #f7f0e7;
     text-decoration: none;
     font-size: 13px;
     font-weight: 800;
@@ -277,22 +277,23 @@ const winnerMarkup = winners.map((winner) => {
     width: 39px;
     height: 39px;
     border-radius: 12px;
-    background: #321d32;
-    color: #f5d99f;
+    background: #28212b;
+    border: 1px solid rgba(216,187,133,.4);
+    color: #d8bb85;
     font: 25px Georgia, serif;
   }
   .page-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
   .page-nav a {
     padding: 9px 13px;
-    border: 1px solid #e6d9cf;
+    border: 1px solid rgba(216,187,133,.24);
     border-radius: 99px;
-    color: #71334b;
+    color: #c8b99f;
     text-decoration: none;
     font-size: 11px;
     font-weight: 800;
     transition: background .2s, color .2s, border-color .2s;
   }
-  .page-nav a:hover, .page-nav a.active { background: #71334b; border-color: #71334b; color: #fff; }
+  .page-nav a:hover, .page-nav a.active { background: rgba(216,187,133,.13); border-color: #d8bb85; color: #f3dfb5; }
 
   .winners-hero {
     position: relative;
@@ -300,9 +301,10 @@ const winnerMarkup = winners.map((winner) => {
     margin: 28px 0 28px;
     padding: clamp(28px, 6vw, 66px);
     border-radius: 27px;
-    background: linear-gradient(120deg, #211a2d, #4b293f 62%, #805044);
+    background: radial-gradient(ellipse at 82% 50%, rgba(185,145,83,.16), transparent 42%), linear-gradient(115deg, #19151d 0%, #211a24 56%, #17151c 100%);
     color: white;
-    box-shadow: 0 20px 50px #321a2b25;
+    border: 1px solid rgba(216,187,133,.24);
+    box-shadow: 0 20px 50px rgba(0,0,0,.25);
   }
   .winners-hero::after {
     content: "♛";
@@ -310,14 +312,14 @@ const winnerMarkup = winners.map((winner) => {
     right: 5%;
     top: 50%;
     transform: translateY(-55%) rotate(9deg);
-    color: #ffffff19;
+    color: rgba(226,204,164,.055);
     font: clamp(150px, 26vw, 300px)/1 Georgia, serif;
     pointer-events: none;
   }
   .eyebrow {
     position: relative;
     z-index: 1;
-    color: #e6c991;
+    color: #d8bb85;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: .22em;
@@ -336,7 +338,7 @@ const winnerMarkup = winners.map((winner) => {
     z-index: 1;
     max-width: 620px;
     margin: 0;
-    color: #f1e5e8;
+    color: #aaa0a8;
     font-size: 14px;
     line-height: 1.7;
   }
@@ -347,10 +349,10 @@ const winnerMarkup = winners.map((winner) => {
     align-items: center;
     gap: 12px;
     margin: 0 2px 17px;
-    color: #897c87;
+    color: #aaa1ac;
     font-size: 12px;
   }
-  .winner-summary strong { color: #71334b; font-size: 16px; }
+  .winner-summary strong { color: #d8bb85; font-size: 16px; }
   .winner-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -367,10 +369,10 @@ const winnerMarkup = winners.map((winner) => {
     justify-content: center;
     width: 100%;
     min-height: 430px;
-    border: 1px solid #d9b979;
+    border: 1px solid rgba(216,187,133,.58);
     border-radius: 24px;
-    background: linear-gradient(145deg, #6c4b5a, #302039);
-    box-shadow: 0 22px 55px #160c2c55;
+    background: linear-gradient(145deg, #493d43, #211a24);
+    box-shadow: 0 22px 55px rgba(0,0,0,.38);
     color: inherit;
     text-decoration: none;
     text-align: center;
@@ -387,8 +389,8 @@ const winnerMarkup = winners.map((winner) => {
   .winner-card-placeholder {
     display: grid;
     place-items: center;
-    background: linear-gradient(145deg, #6c4b5a, #302039);
-    color: #f2deb8;
+    background: linear-gradient(145deg, #493d43, #211a24);
+    color: #d8bb85;
     font: 700 76px Georgia, serif;
   }
   .winner-card::before {
@@ -409,7 +411,7 @@ const winnerMarkup = winners.map((winner) => {
     width: 100%;
     padding: 20px 20px 34px;
     pointer-events: none;
-    background: linear-gradient(to top, rgba(245,218,170,.98) 0%, rgba(239,211,164,.88) 22%, rgba(226,193,143,.54) 43%, rgba(208,171,125,.2) 62%, rgba(190,151,108,0) 82%);
+    background: linear-gradient(to top, rgba(17,16,21,.98) 0%, rgba(17,16,21,.88) 24%, rgba(17,16,21,.54) 48%, rgba(17,16,21,.12) 72%, rgba(17,16,21,0) 88%);
   }
   .winner-card-crown {
     margin: 0 auto 8px;
@@ -421,7 +423,7 @@ const winnerMarkup = winners.map((winner) => {
   }
   .winner-card-name {
     margin: 0;
-    color: #fff;
+    color: #f7f0e7;
     font: 900 clamp(23px, 4vw, 34px)/1.12 "DM Sans", sans-serif;
     overflow-wrap: anywhere;
     text-shadow: 0 2px 7px #392127d9;
@@ -429,10 +431,10 @@ const winnerMarkup = winners.map((winner) => {
   .winner-card-season {
     margin-top: 10px;
     padding: 8px 14px;
-    border: 1px solid #ffffffa6;
+    border: 1px solid rgba(216,187,133,.58);
     border-radius: 99px;
-    background: #39212770;
-    color: #fff;
+    background: rgba(216,187,133,.12);
+    color: #e6d2a9;
     font-size: 11px;
     font-weight: 900;
     letter-spacing: .13em;
@@ -441,7 +443,7 @@ const winnerMarkup = winners.map((winner) => {
   }
   .winner-card:hover, .winner-card:focus-visible {
     transform: translateY(-4px);
-    border-color: #f0d49a;
+    border-color: #e4c98f;
     box-shadow: 0 25px 62px #160c2c70, 0 0 0 2px #d9b979a6, 0 0 25px #d9b97945;
     outline: none;
   }
@@ -450,7 +452,7 @@ const winnerMarkup = winners.map((winner) => {
     position: absolute;
     z-index: 2;
     inset: 10px;
-    border: 2px solid rgba(245,216,157,.92);
+    border: 2px solid rgba(216,187,133,.82);
     border-radius: 17px;
     box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 0 18px rgba(240,212,154,.28);
     pointer-events: none;
@@ -464,11 +466,11 @@ const winnerMarkup = winners.map((winner) => {
   .winner-card-unknown {
     cursor: default;
     border-style: dashed;
-    border-color: #d9b979;
-    background: linear-gradient(145deg, #49384d, #211a2d);
+    border-color: rgba(216,187,133,.55);
+    background: linear-gradient(145deg, #28212b, #17151c);
   }
   .winner-card-unknown .winner-card-info {
-    background: linear-gradient(to top, rgba(37,25,43,.97), rgba(53,36,58,.82) 55%, rgba(53,36,58,.48));
+    background: linear-gradient(to top, rgba(17,16,21,.98), rgba(33,26,36,.9) 58%, rgba(33,26,36,.55));
   }
   .winner-card-unknown .winner-card-crown {
     display: grid;
@@ -479,24 +481,24 @@ const winnerMarkup = winners.map((winner) => {
     border: 1px solid #d9b979;
     border-radius: 50%;
     background: #ffffff12;
-    color: #f2d69f;
+    color: #d8bb85;
     font: 600 52px Georgia, serif;
   }
   .winner-card-unknown .winner-card-name { max-width: 260px; font-size: clamp(19px, 2.8vw, 27px); }
   .winner-empty {
     grid-column: 1 / -1;
     padding: 48px 20px;
-    border: 1px dashed #d7c7bb;
+    border: 1px dashed rgba(216,187,133,.35);
     border-radius: 18px;
-    background: #fff9;
-    color: #897c87;
+    background: rgba(40,33,43,.58);
+    color: #aaa1ac;
     text-align: center;
   }
   .page-footer {
     margin-top: 45px;
     padding-top: 17px;
-    border-top: 1px solid #e6d9cf;
-    color: #9a8e89;
+    border-top: 1px solid rgba(216,187,133,.2);
+    color: #938a8e;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: .12em;
