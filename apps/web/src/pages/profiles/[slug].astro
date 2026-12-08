@@ -127,13 +127,14 @@ const scoreLabel = (value: number | null) => { if(value === null || !Number.isFi
         <div class="intro">
           <span class="eyebrow">АРХИВ УЧАСТНИКОВ</span>
           <h1>{participant.name}</h1>
-          <p>История участия в шоу «Ну-ка, все вместе!»: выступления, оценки и поддержка зрителей.</p>
-          <div class="micro-heading">СТАТИСТИКА</div>\n          <div class="stats">
+          <div class="micro-heading">СТАТИСТИКА</div>
+          <div class="stats">
             <div><strong>{number(performances.length)}</strong><span>Выступлений</span></div>
             <div><strong>{number(yes)}</strong><span>Голосов «Да»</span></div>
             <div><strong>{support}%</strong><span>Поддержка зрителей</span></div>
           </div>
-          <div class="micro-heading seasons-heading">СЕЗОНЫ</div>\n          <div class="season-list">{seasons.map((season) => <span>{seasonLabel(season)}</span>)}</div>
+          <div class="micro-heading seasons-heading">СЕЗОНЫ</div>
+          <div class="season-list">{seasons.map((season) => <span>{seasonLabel(season)}</span>)}</div>
         </div>
       </section>
       {gallery.length > 0 && <section class="gallery-section">
@@ -266,7 +267,8 @@ const scoreLabel = (value: number | null) => { if(value === null || !Number.isFi
   .portrait img{width:100%;height:100%;object-fit:cover}
   .eyebrow{color:#c9a66e;font-size:9px;font-weight:800;letter-spacing:.19em}
   h1{margin:14px 0;color:#fff7eb;font:500 clamp(38px,6vw,70px)/.98 Georgia,serif;letter-spacing:-.05em;overflow-wrap:anywhere}
-  .intro>p,.not-found p{max-width:650px;color:#aaa0aa;font-size:13px;line-height:1.8}\n  .micro-heading{margin:24px 0 9px;color:#d8bb85;font-size:8px;font-weight:900;letter-spacing:.18em}.seasons-heading{margin-top:18px}
+  .intro>p,.not-found p{max-width:650px;color:#aaa0aa;font-size:13px;line-height:1.8}
+  .micro-heading{margin:24px 0 9px;color:#d8bb85;font-size:8px;font-weight:900;letter-spacing:.18em}.seasons-heading{margin-top:18px}
   .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:0}
   .stats>div{padding:13px 12px;border:1px solid rgba(216,187,133,.38);border-radius:11px;background:linear-gradient(145deg,#72552f,#382a20);box-shadow:inset 0 1px #ffffff20}
   .stats strong{display:block;color:#fff0c9;font:800 clamp(19px,2.5vw,28px) Manrope,sans-serif;font-variant-numeric:tabular-nums}
