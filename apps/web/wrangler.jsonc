@@ -5,6 +5,10 @@
   "compatibility_date": "2026-12-07",
   "routes": [
     {
+      "pattern": "nukavsevmeste.org",
+      "custom_domain": true
+    },
+    {
       "pattern": "v3.nukavsevmeste.org",
       "custom_domain": true
     }
