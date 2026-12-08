@@ -40,15 +40,19 @@ function json(data, status = 200, headers = {}) {
 
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin");
-  const allowed = env.ALLOWED_ORIGIN || "*";
+  const configured = String(env.ALLOWED_ORIGIN || "");
+  const allowedOrigins = new Set([
+    ...configured.split(",").map(value => value.trim()).filter(Boolean),
+    "https://v3.nukavsevmeste.org"
+  ]);
   const headers = {
     "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS",
     "access-control-allow-headers": "Content-Type,Authorization",
     "access-control-max-age": "86400",
     "vary": "Origin"
   };
-  if (allowed === "*") headers["access-control-allow-origin"] = "*";
-  else if (origin === allowed) headers["access-control-allow-origin"] = origin;
+  if (configured === "*") headers["access-control-allow-origin"] = "*";
+  else if (origin && allowedOrigins.has(origin)) headers["access-control-allow-origin"] = origin;
   return headers;
 }
 
