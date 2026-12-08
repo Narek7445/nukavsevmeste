@@ -270,6 +270,7 @@ const navigation = [
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       })[char]);
       const initials = (name) => name.split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase();
+      const slugify = (value) => String(value || "").toLocaleLowerCase("ru").replace(/[а-яё]/g, (char) => ({а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya"})[char] || char).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,150) || "participant";
       fetch("/api/audience-ranking.json", { headers: { accept: "application/json" } })
         .then((response) => {
           if (!response.ok) throw new Error("ranking");
@@ -282,7 +283,7 @@ const navigation = [
           }
           root.innerHTML = ranking.slice(0, 3).map((person, index) => {
             const photo = person.photo ? '<img loading="lazy" src="' + escapeHtml(person.photo) + '" alt="">' : escapeHtml(initials(person.name));
-            return '<article class="favorite-card"><span class="favorite-place">' + (index + 1) + ' МЕСТО</span><div class="favorite-photo">' + photo + '</div><div class="favorite-info"><h3 class="favorite-name">' + escapeHtml(person.name) + '</h3><div class="favorite-votes">' + Number(person.yes).toLocaleString("ru-RU") + '</div><div class="favorite-caption">ГОЛОСОВ «ДА»</div></div></article>';
+            return '<a class="favorite-card" href="/profiles/' + escapeHtml(person.slug || slugify(person.name)) + '/"><span class="favorite-place">' + (index + 1) + ' МЕСТО</span><div class="favorite-photo">' + photo + '</div><div class="favorite-info"><h3 class="favorite-name">' + escapeHtml(person.name) + '</h3><div class="favorite-votes">' + Number(person.yes).toLocaleString("ru-RU") + '</div><div class="favorite-caption">ГОЛОСОВ «ДА»</div></div></a>';
           }).join("");
         })
         .catch(() => {
@@ -699,7 +700,7 @@ const navigation = [
     gap: 18px;
     align-items: stretch;
   }
-  :global(.favorite-card) {
+  :global(.favorite-card) { text-decoration: none; color: inherit;
     position: relative;
     isolation: isolate;
     display: flex;
