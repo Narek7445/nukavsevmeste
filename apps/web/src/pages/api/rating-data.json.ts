@@ -131,13 +131,13 @@ export const GET: APIRoute = async () => {
         const seasons = [...new Set(person.performances.map((item) => item.season).filter(Boolean))];
         return {
           ...person,
+          slug: person.name.toLocaleLowerCase("ru").replace(/[а-яё]/g, (char) => ({а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya"} as Record<string,string>)[char] ?? char).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,150) || "participant",
           total,
           percent: total ? person.yes / total : 0,
           seasons,
           performancesCount: person.performances.length,
         };
       })
-      .filter((person) => person.yes > 0)
       .sort((a, b) =>
         b.yes - a.yes ||
         b.total - a.total ||
