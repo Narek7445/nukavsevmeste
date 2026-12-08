@@ -10,7 +10,7 @@ type PerformanceCard = {
   name: string; photo: string; song: string; score: number | null;
   battle: boolean; slug: string; initials: string; scoreClass: string;
 };
-type EpisodeGroup = { episode: string; entries: ArchiveEntry[]; guests: Guest[]; cards: PerformanceCard[] };
+type EpisodeGroup = { episode: string; episodeNumber: string; entries: ArchiveEntry[]; guests: Guest[]; cards: PerformanceCard[] };
 
 const API = "https://api.nukavsevmeste.org";
 const requestedSeason = String(Astro.url.searchParams.get("season") ?? "").trim();
