@@ -219,49 +219,54 @@ const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((part) => p
         <span class="archive-count">{seasonCount} {seasonCount === 1 ? "сезон" : seasonCount >= 2 && seasonCount <= 4 ? "сезона" : "сезонов"}</span>
       </div>
 
-      {unavailable ? (
+      {#if unavailable}
         <div class="state-card" role="status">
           <strong>Не удалось загрузить архив победителей</strong>
           <p>Данные временно недоступны. Попробуйте обновить страницу позже.</p>
         </div>
-      ) : winners.length > 0 ? (
+      {:else if winners.length > 0}
         <div class="winners-grid">
-          {winners.map((winner, index) => winner.unknown ? (
-            <article class="winner-card unknown-card">
-              <div class="winner-visual unknown-visual">
-                <span class="unknown-mark">?</span>
-                <span class="winner-index">{String(index + 1).padStart(2, "0")}</span>
-              </div>
-              <div class="winner-details">
-                <span class="winner-season">{winner.seasonLabel}</span>
-                <h3>Победитель пока не указан</h3>
-                <p>Информация о победителе этого сезона ещё не добавлена в архив.</p>
-              </div>
-            </article>
-          ) : (
-            <a class="winner-card" href={"/profiles/" + winner.slug + "/"} aria-label={"Открыть профиль " + winner.name}>
-              <div class="winner-visual">
-                {winner.photo
-                  ? <img src={winner.photo} alt={winner.name} loading={index < 3 ? "eager" : "lazy"} decoding="async" />
-                  : <span class="winner-initials">{initials(winner.name)}</span>}
-                <span class="winner-index">{String(index + 1).padStart(2, "0")}</span>
-                <span class="winner-overlay">ОТКРЫТЬ ПРОФИЛЬ</span>
-              </div>
-              <div class="winner-details">
-                <span class="winner-season">{winner.seasonLabel}</span>
-                <h3>{winner.name}</h3>
-                <p>Победитель сезона · история выступлений и профиль участника</p>
-                <span class="profile-link">ПЕРЕЙТИ К ПРОФИЛЮ <span aria-hidden="true">→</span></span>
-              </div>
-            </a>
-          ))}
+          {#each winners as winner, index}
+            {#if winner.unknown}
+              <article class="winner-card unknown-card">
+                <div class="winner-visual unknown-visual">
+                  <span class="unknown-mark">?</span>
+                  <span class="winner-index">{String(index + 1).padStart(2, "0")}</span>
+                </div>
+                <div class="winner-details">
+                  <span class="winner-season">{winner.seasonLabel}</span>
+                  <h3>Победитель пока не указан</h3>
+                  <p>Информация о победителе этого сезона ещё не добавлена в архив.</p>
+                </div>
+              </article>
+            {:else}
+              <a class="winner-card" href={"/profiles/" + winner.slug + "/"} aria-label={"Открыть профиль " + winner.name}>
+                <div class="winner-visual">
+                  {#if winner.photo}
+                    <img src={winner.photo} alt={winner.name} loading={index < 3 ? "eager" : "lazy"} decoding="async" />
+                  {:else}
+                    <span class="winner-initials">{initials(winner.name)}</span>
+                  {/if}
+                  <span class="winner-index">{String(index + 1).padStart(2, "0")}</span>
+                  <span class="winner-overlay">ОТКРЫТЬ ПРОФИЛЬ</span>
+                </div>
+                <div class="winner-details">
+                  <span class="winner-season">{winner.seasonLabel}</span>
+                  <h3>{winner.name}</h3>
+                  <p>Победитель сезона · история выступлений и профиль участника</p>
+                  <span class="profile-link">ПЕРЕЙТИ К ПРОФИЛЮ <span aria-hidden="true">→</span></span>
+                </div>
+              </a>
+            {/if}
+          {/each}
         </div>
-      ) : (
+      {:else}
         <div class="state-card" role="status">
           <strong>Победители пока не указаны</strong>
           <p>Когда данные появятся в архиве, они будут собраны на этой странице.</p>
         </div>
-      )}
+      {/if}
+
     </section>
 
     <section class="page-bottom">
