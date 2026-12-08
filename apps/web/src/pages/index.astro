@@ -11,6 +11,7 @@ const stats = [
 ];
 const navigation = [
   { label: "Архив", href: "#archive" },
+  { label: "Рейтинг", href: "/rating/" },
   { label: "Участники", href: "#participants" },
   { label: "Эксперты", href: "#experts" },
   { label: "О проекте", href: "#about" },
@@ -73,7 +74,7 @@ const navigation = [
             </p>
             <div class="hero-actions">
               <a class="button button-primary" href="#archive">
-                Смотреть архив <span aria-hidden="true">↗</span>
+                Смотреть архив <span class="arrow-mark" aria-hidden="true"></span>
               </a>
               <a class="button button-quiet" href="#perfect">
                  Стобальные выступления
@@ -95,7 +96,7 @@ const navigation = [
 
           <a class="scroll-cue" href="#numbers">
             <span>ЛИСТАЙТЕ НИЖЕ</span>
-            <i aria-hidden="true">↓</i>
+            <i aria-hidden="true"></i>
           </a>
         </section>
 
@@ -144,7 +145,7 @@ const navigation = [
             <a class="feature-card feature-main" href="#perfect" id="perfect">
               <div class="feature-card-top">
                 <span class="feature-index">01 / ОСОБЕННОЕ</span>
-                <span class="feature-arrow" aria-hidden="true">↗</span>
+                <span class="feature-arrow" aria-hidden="true"></span>
               </div>
               <div class="hundred-art" aria-hidden="true">
                 <span>100</span><i></i>
@@ -154,14 +155,14 @@ const navigation = [
                   <h3>Стобальные<br />выступления</h3>
                   <p>Моменты, когда зал единогласно встаёт.</p>
                 </div>
-                <span class="round-arrow" aria-hidden="true">↗</span>
+                <span class="round-arrow" aria-hidden="true"></span>
               </div>
             </a>
 
             <a class="feature-card feature-seasons" href="#seasons" id="seasons">
               <div class="feature-card-top">
                 <span class="feature-index">02 / ПУТЕШЕСТВИЕ</span>
-                <span class="feature-arrow" aria-hidden="true">↗</span>
+                <span class="feature-arrow" aria-hidden="true"></span>
               </div>
               <div class="season-art" aria-hidden="true">
                 <span class="season-number">09</span>
@@ -174,18 +175,18 @@ const navigation = [
                   <h3>Все сезоны</h3>
                   <p>Каждый этап большой музыкальной истории.</p>
                 </div>
-                <span class="round-arrow" aria-hidden="true">↗</span>
+                <span class="round-arrow" aria-hidden="true"></span>
               </div>
             </a>
 
             <a class="feature-card feature-people" href="#participants" id="participants">
               <div class="feature-card-top">
                 <span class="feature-index">03 / ГЛАВНЫЕ ГЕРОИ</span>
-                <span class="feature-arrow" aria-hidden="true">↗</span>
+                <span class="feature-arrow" aria-hidden="true"></span>
               </div>
               <div class="people-art" aria-hidden="true">
-                <span class="people-circle circle-a">♪</span>
-                <span class="people-circle circle-b">♫</span>
+                <span class="people-circle circle-a"></span>
+                <span class="people-circle circle-b"></span>
                 <span class="people-circle circle-c"></span>
                 <span class="people-word">ГОЛОСА</span>
               </div>
@@ -194,14 +195,14 @@ const navigation = [
                   <h3>Участники</h3>
                   <p>Люди, чьи выступления хочется переслушивать.</p>
                 </div>
-                <span class="round-arrow" aria-hidden="true">↗</span>
+                <span class="round-arrow" aria-hidden="true"></span>
               </div>
             </a>
 
             <a class="feature-card feature-experts" href="#experts" id="experts">
               <div class="feature-card-top">
                 <span class="feature-index">04 / СТЕНА СОТНИ</span>
-                <span class="feature-arrow" aria-hidden="true">↗</span>
+                <span class="feature-arrow" aria-hidden="true"></span>
               </div>
               <div class="experts-art" aria-hidden="true">
                 <span class="experts-ring"></span>
@@ -213,7 +214,7 @@ const navigation = [
                   <h3>Эксперты</h3>
                   <p>Знакомьтесь с теми, кто поднимается за голоса.</p>
                 </div>
-                <span class="round-arrow" aria-hidden="true">↗</span>
+                <span class="round-arrow" aria-hidden="true"></span>
               </div>
             </a>
           </div>
@@ -257,7 +258,7 @@ const navigation = [
           <span>НУ-КА, ВСЕ ВМЕСТЕ!</span>
         </a>
         <span class="footer-note">НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</span>
-        <a class="back-top" href="#top">НАВЕРХ ↑</a>
+        <a class="back-top" href="#top">НАВЕРХ</a>
       </footer>
     </div>
 
@@ -430,7 +431,7 @@ const navigation = [
   .button:hover { transform: translateY(-2px); }
   .button-primary { background: #d6b77f; color: #211a21; }
   .button-primary:hover { background: #e7ca94; }
-  .button-primary span { font-size: 17px; }
+  .button-primary .arrow-mark { flex: 0 0 16px; width: 16px; height: 16px; }
   .button-quiet { border-color: rgba(255,255,255,.28); color: #f5eee5; background: rgba(255,255,255,.04); }
   .button-quiet:hover { border-color: #d6b77f; background: rgba(255,255,255,.1); }
   .button-star { color: #e0c18a; font-size: 18px; }
@@ -459,7 +460,8 @@ const navigation = [
     color: rgba(255,255,255,.55); text-decoration: none;
     font-size: 8px; font-weight: 800; letter-spacing: .2em;
   }
-  .scroll-cue i { color: #d8bb85; font-size: 18px; font-style: normal; }
+  .scroll-cue i { position: relative; display: block; width: 10px; height: 10px; color: #d8bb85; font-size: 0; font-style: normal; }
+  .scroll-cue i::before { content: ""; position: absolute; top: 0; left: 1px; width: 7px; height: 7px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: rotate(45deg); }
 
   .numbers {
     display: grid; grid-template-columns: 1.25fr repeat(4, 1fr);
@@ -495,12 +497,24 @@ const navigation = [
   .feature-experts { background: linear-gradient(140deg, #34304a, #1c1a2b); }
   .feature-card-top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; }
   .feature-index { color: #d1bd9d; font-size: 8px; font-weight: 800; letter-spacing: .19em; }
-  .feature-arrow { color: #d8bb85; font-size: 20px; transition: transform .2s; }
+  .feature-arrow { position: relative; display: inline-grid; place-items: center; flex: 0 0 20px; width: 20px; height: 20px; color: #d8bb85; font-size: 0; transition: transform .2s; }
+
+  .arrow-mark, .feature-arrow, .round-arrow { position: relative; }
+  .arrow-mark::before, .feature-arrow::before, .round-arrow::before {
+    content: ""; width: 8px; height: 8px;
+    border-top: 1.6px solid currentColor; border-right: 1.6px solid currentColor;
+    transform: translate(-1px, 1px);
+  }
+  .arrow-mark::after, .feature-arrow::after, .round-arrow::after {
+    content: ""; position: absolute; width: 12px; height: 1.5px;
+    background: currentColor; transform: rotate(-45deg);
+  }
+
   .feature-card:hover .feature-arrow { transform: translate(3px,-3px); }
   .feature-card-bottom { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: end; gap: 12px; }
   .feature-card h3 { margin: 0 0 8px; color: #fff8ed; font: 500 clamp(23px, 2.6vw, 31px)/1.04 Georgia, serif; letter-spacing: -.025em; }
   .feature-card p { max-width: 260px; margin: 0; color: #b8aeb8; font-size: 10px; line-height: 1.6; }
-  .round-arrow { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border: 1px solid #ffffff48; border-radius: 50%; color: #e2c48d; font-size: 15px; }
+  .round-arrow { position: relative; display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border: 1px solid #ffffff48; border-radius: 50%; color: #e2c48d; font-size: 0; }
   .hundred-art { position: absolute; inset: 15% 0 auto; display: flex; align-items: center; justify-content: center; color: #d9bd88; }
   .hundred-art span { font: 500 clamp(125px, 19vw, 240px)/1 Georgia, serif; letter-spacing: -.1em; text-shadow: 0 12px 40px #0005; }
   .hundred-art i { position: absolute; top: 3%; right: 17%; color: #f2d9a8; font-size: 34px; font-style: normal; }
