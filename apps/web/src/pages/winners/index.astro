@@ -164,6 +164,44 @@ const winnerSchema = {
   },
 };
 const safeSchema = JSON.stringify(winnerSchema).replace(/</g, "\\u003c");
+function escapeHtml(value: unknown): string {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[character] ?? character);
+}
+
+const winnerMarkup = winners.map((winner, index) => {
+  const name = escapeHtml(winner.name);
+  const season = escapeHtml(winner.seasonLabel);
+  const slug = escapeHtml(winner.slug);
+  const photo = escapeHtml(winner.photo);
+  const unknown = winner.unknown;
+  const visualClass = unknown ? "winner-visual unknown-visual" : "winner-visual";
+  const visualContent = unknown
+    ? '<span class="unknown-mark">?</span>'
+    : photo
+      ? '<img src="' + photo + '" alt="' + name + '" loading="' + (index < 3 ? "eager" : "lazy") + '" decoding="async">'
+      : '<span class="winner-initials">' + escapeHtml(initials(winner.name)) + "</span>";
+  const hitArea = unknown
+    ? ""
+    : '<a class="winner-hit-area" href="/profiles/' + slug + '/" aria-label="Открыть профиль ' + name + '"><span class="visually-hidden">Открыть профиль</span></a>';
+  const titleText = unknown ? "Победитель пока не указан" : name;
+  const caption = unknown
+    ? "Информация о победителе этого сезона ещё не добавлена в архив."
+    : "Победитель сезона · история выступлений и профиль участника";
+  const profileLink = unknown
+    ? ""
+    : '<span class="profile-link">ПЕРЕЙТИ К ПРОФИЛЮ <span aria-hidden="true">→</span></span>';
+  return '<article class="winner-card' + (unknown ? ' unknown-card' : '') + '">' +
+    hitArea +
+    '<div class="' + visualClass + '">' + visualContent +
+    '<span class="winner-index">' + String(index + 1).padStart(2, "0") + '</span>' +
+    (unknown ? "" : '<span class="winner-overlay">ОТКРЫТЬ ПРОФИЛЬ</span>') +
+    '</div><div class="winner-details"><span class="winner-season">' + season +
+    '</span><h3>' + titleText + '</h3><p>' + caption + '</p>' + profileLink +
+    '</div></article>';
+}).join("");
+
 const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((part) => part[0] ?? "").join("").toLocaleUpperCase("ru");
 ---
 
@@ -219,40 +257,15 @@ const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((part) => p
         <span class="archive-count">{seasonCount} {seasonCount === 1 ? "сезон" : seasonCount >= 2 && seasonCount <= 4 ? "сезона" : "сезонов"}</span>
       </div>
 
-      {unavailable && (
-        <div class="state-card" role="status">
-          <strong>Не удалось загрузить архив победителей</strong>
-          <p>Данные временно недоступны. Попробуйте обновить страницу позже.</p>
-        </div>
-      )}
-      {!unavailable && winners.length > 0 && (
-        <div class="winners-grid">
-          {winners.map((winner, index) => (
-            <article class:list={["winner-card", winner.unknown && "unknown-card"]}>
-              {!winner.unknown && <a class="winner-hit-area" href={"/profiles/" + winner.slug + "/"} aria-label={"Открыть профиль " + winner.name}></a>}
-              <div class:list={["winner-visual", winner.unknown && "unknown-visual"]}>
-                {winner.unknown && <span class="unknown-mark">?</span>}
-                {!winner.unknown && winner.photo && <img src={winner.photo} alt={winner.name} loading={index < 3 ? "eager" : "lazy"} decoding="async" />}
-                {!winner.unknown && !winner.photo && <span class="winner-initials">{initials(winner.name)}</span>}
-                <span class="winner-index">{String(index + 1).padStart(2, "0")}</span>
-                {!winner.unknown && <span class="winner-overlay">ОТКРЫТЬ ПРОФИЛЬ</span>}
-              </div>
-              <div class="winner-details">
-                <span class="winner-season">{winner.seasonLabel}</span>
-                <h3>{winner.unknown ? "Победитель пока не указан" : winner.name}</h3>
-                <p>{winner.unknown ? "Информация о победителе этого сезона ещё не добавлена в архив." : "Победитель сезона · история выступлений и профиль участника"}</p>
-                {!winner.unknown && <span class="profile-link">ПЕРЕЙТИ К ПРОФИЛЮ <span aria-hidden="true">→</span></span>}
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
-      {!unavailable && winners.length === 0 && (
-        <div class="state-card" role="status">
-          <strong>Победители пока не указаны</strong>
-          <p>Когда данные появятся в архиве, они будут собраны на этой странице.</p>
-        </div>
-      )}
+      <div class="state-card" role="status" hidden={!unavailable}>
+        <strong>Не удалось загрузить архив победителей</strong>
+        <p>Данные временно недоступны. Попробуйте обновить страницу позже.</p>
+      </div>
+      <div class="winners-grid" hidden={unavailable || winners.length === 0} set:html={winnerMarkup}></div>
+      <div class="state-card" role="status" hidden={unavailable || winners.length > 0}>
+        <strong>Победители пока не указаны</strong>
+        <p>Когда данные появятся в архиве, они будут собраны на этой странице.</p>
+      </div>
 
     </section>
 
@@ -313,6 +326,7 @@ const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((part) => p
   .section-heading h2, .page-bottom h2 { margin: 10px 0 0; color: #fff4e5; font: 500 clamp(29px,4vw,43px)/1.06 Georgia,serif; letter-spacing: -.035em; }
   .section-heading p { margin: 9px 0 0; color: #a99da5; font-size: 11px; line-height: 1.7; }
   .archive-count { flex: 0 0 auto; padding: 8px 12px; border: 1px solid rgba(216,187,133,.38); border-radius: 99px; color: #e5c98f; font-size: 10px; font-weight: 800; }
+  .winners-grid[hidden], .state-card[hidden] { display: none !important; }
   .winners-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: stretch; gap: 18px; }
   .winner-card { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid rgba(216,187,133,.3); border-radius: 17px; background: linear-gradient(145deg,#29232d,#1b1820); color: inherit; text-decoration: none; box-shadow: 0 12px 32px rgba(0,0,0,.18); transition: transform .25s,border-color .25s,box-shadow .25s; }
   a.winner-card:hover, a.winner-card:focus-visible { transform: translateY(-5px); border-color: rgba(230,199,139,.75); box-shadow: 0 20px 42px rgba(0,0,0,.3); outline: none; }
