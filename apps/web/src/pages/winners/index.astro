@@ -164,10 +164,13 @@ const winnerSchema = {
   },
 };
 const safeSchema = JSON.stringify(winnerSchema).replace(/</g, "\\u003c");
+const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((part) => part[0] ?? "").join("").toLocaleUpperCase("ru");
+
 function escapeHtml(value: unknown): string {
-  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+  const entities: Record<string, string> = {
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  })[character] ?? character);
+  };
+  return String(value ?? "").replace(/[&<>"']/g, (character) => entities[character] ?? character);
 }
 
 const winnerMarkup = winners.map((winner, index) => {
@@ -202,7 +205,6 @@ const winnerMarkup = winners.map((winner, index) => {
     '</div></article>';
 }).join("");
 
-const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((part) => part[0] ?? "").join("").toLocaleUpperCase("ru");
 ---
 
 <BaseLayout title={title} description={description} canonical={canonical}>
