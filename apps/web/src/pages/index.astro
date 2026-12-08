@@ -76,7 +76,7 @@ const navigation = [
                 Смотреть архив <span aria-hidden="true">↗</span>
               </a>
               <a class="button button-quiet" href="#perfect">
-                <span class="button-star">✳</span> Стобальные выступления
+                <span class="button-star"></span> Стобальные выступления
               </a>
             </div>
           </div>
@@ -90,7 +90,7 @@ const navigation = [
             <span class="score-overline">ИДЕАЛЬНОЕ ВЫСТУПЛЕНИЕ</span>
             <strong>100</strong>
             <span class="score-caption">БАЛЛОВ</span>
-            <span class="score-decoration">✳</span>
+            <span class="score-decoration"></span>
           </div>
 
           <a class="scroll-cue" href="#numbers">
@@ -123,7 +123,7 @@ const navigation = [
             <p>Три участника, чьи выступления особенно полюбились нашей аудитории.</p>
           </div>
           <div class="favorites-grid" id="favorites-list" aria-live="polite">
-            <div class="favorites-empty"><span class="favorites-star" aria-hidden="true">✳</span><div><strong>Загружаем рейтинг зрителей…</strong><p>Собираем результаты голосования по выступлениям.</p></div></div>
+            <div class="favorites-empty"><span class="favorites-star" aria-hidden="true"></span><div><strong>Загружаем рейтинг зрителей…</strong><p>Собираем результаты голосования по выступлениям.</p></div></div>
           </div>
         </section>
 
@@ -147,7 +147,7 @@ const navigation = [
                 <span class="feature-arrow" aria-hidden="true">↗</span>
               </div>
               <div class="hundred-art" aria-hidden="true">
-                <span>100</span><i>✳</i>
+                <span>100</span><i></i>
               </div>
               <div class="feature-card-bottom">
                 <div>
@@ -186,7 +186,7 @@ const navigation = [
               <div class="people-art" aria-hidden="true">
                 <span class="people-circle circle-a">♪</span>
                 <span class="people-circle circle-b">♫</span>
-                <span class="people-circle circle-c">✳</span>
+                <span class="people-circle circle-c"></span>
                 <span class="people-word">ГОЛОСА</span>
               </div>
               <div class="feature-card-bottom">
@@ -220,7 +220,7 @@ const navigation = [
         </section>
 
         <section class="manifesto">
-          <div class="manifesto-symbol" aria-hidden="true">✳</div>
+          <div class="manifesto-symbol" aria-hidden="true"></div>
           <div class="manifesto-copy">
             <span class="section-kicker">БОЛЬШЕ, ЧЕМ ОЦЕНКИ</span>
             <h2>У каждого голоса<br />есть <em>своя история.</em></h2>
@@ -276,16 +276,16 @@ const navigation = [
         })
         .then(({ ranking }) => {
           if (!Array.isArray(ranking) || !ranking.length) {
-            root.innerHTML = '<div class="favorites-empty"><span class="favorites-star" aria-hidden="true">✳</span><div><strong>Пока нет голосов зрителей</strong><p>Любимцы появятся здесь, как только посетители проголосуют за выступления.</p></div></div>';
+            root.innerHTML = '<div class="favorites-empty"><span class="favorites-star" aria-hidden="true"></span><div><strong>Пока нет голосов зрителей</strong><p>Любимцы появятся здесь, как только посетители проголосуют за выступления.</p></div></div>';
             return;
           }
           root.innerHTML = ranking.slice(0, 3).map((person, index) => {
             const photo = person.photo ? '<img loading="lazy" src="' + escapeHtml(person.photo) + '" alt="">' : escapeHtml(initials(person.name));
-            return '<article class="favorite-card"><span class="favorite-place">' + (index + 1) + ' / 3</span><div class="favorite-photo">' + photo + '</div><div class="favorite-info"><h3 class="favorite-name">' + escapeHtml(person.name) + '</h3><div class="favorite-percent">' + Number(person.percent) + '%</div><div class="favorite-caption">ПОДДЕРЖКА ЗРИТЕЛЕЙ · ' + Number(person.yes).toLocaleString("ru-RU") + ' «ДА»</div></div></article>';
+            return '<article class="favorite-card"><span class="favorite-place">' + (index + 1) + ' МЕСТО</span><div class="favorite-photo">' + photo + '</div><div class="favorite-info"><h3 class="favorite-name">' + escapeHtml(person.name) + '</h3><div class="favorite-votes">' + Number(person.yes).toLocaleString("ru-RU") + '</div><div class="favorite-caption">ГОЛОСОВ «ДА»</div></div></article>';
           }).join("");
         })
         .catch(() => {
-          root.innerHTML = '<div class="favorites-empty"><span class="favorites-star" aria-hidden="true">✳</span><div><strong>Не удалось загрузить рейтинг</strong><p>Попробуйте обновить страницу чуть позже.</p></div></div>';
+          root.innerHTML = '<div class="favorites-empty"><span class="favorites-star" aria-hidden="true"></span><div><strong>Не удалось загрузить рейтинг</strong><p>Попробуйте обновить страницу чуть позже.</p></div></div>';
         });
     })();
   </script>
@@ -341,13 +341,19 @@ const navigation = [
   .brand-copy small { color: #b6aeb8; font-size: 8px; letter-spacing: .19em; }
   .desktop-nav { display: flex; align-items: center; gap: clamp(18px, 3vw, 42px); }
   .desktop-nav a {
-    color: rgba(255,255,255,.76);
-    text-decoration: none;
-    font-size: 11px;
-    font-weight: 600;
-    transition: color .2s;
+    position: relative; display: inline-flex; align-items: center; min-height: 42px; padding: 0 3px;
+    color: #fffaf2; text-decoration: none; font-size: 12px; font-weight: 800; letter-spacing: .035em;
+    text-shadow: 0 1px 12px #000b; transition: color .2s ease, transform .2s ease, text-shadow .2s ease;
   }
-  .desktop-nav a:hover { color: #e6c88f; }
+  .desktop-nav a::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 3px; height: 2px;
+    border-radius: 2px; background: #e6c88f; transform: scaleX(0); transform-origin: left;
+    transition: transform .22s ease;
+  }
+  .desktop-nav a:hover, .desktop-nav a:focus-visible {
+    color: #f2d59d; transform: translateY(-2px); text-shadow: 0 0 16px #e6c88f66;
+  }
+  .desktop-nav a:hover::after, .desktop-nav a:focus-visible::after { transform: scaleX(1); }
   .mobile-nav { display: none; position: relative; }
   .mobile-nav summary {
     display: grid; align-content: center; gap: 6px;
@@ -637,11 +643,9 @@ const navigation = [
   }
 
   .fan-disclaimer {
-    position: relative; z-index: 5;
-    padding: 12px 20px; text-align: center;
-    color: #bdb3a5; background: #19151d;
-    border-bottom: 1px solid rgba(216,187,133,.22);
-    font-size: 10px; font-weight: 600; letter-spacing: .055em;
+    position: relative; z-index: 5; padding: 12px 20px; text-align: center;
+    color: #fff4df; background: #241c24; border-bottom: 1px solid #cda96d;
+    font-size: 10px; font-weight: 800; letter-spacing: .055em; text-shadow: 0 1px 8px #0008;
   }
   .hero-title-gradient em {
     display: inline-block; font-style: normal;
@@ -661,7 +665,6 @@ const navigation = [
   .favorites-heading h2 em { color: #d8bb85; font-weight: 400; }
   .favorites-heading > p { width: min(360px, 42%); margin: 0 0 4px; color: #aaa1ac; font-size: 12px; line-height: 1.8; }
   .favorites-empty { display: flex; align-items: center; gap: 20px; padding: 25px 28px; border: 1px solid #d8bb8538; border-radius: 4px; background: linear-gradient(110deg, #28212b, #19161f); }
-  .favorites-star { color: #d8bb85; font-size: 33px; }
   .favorites-empty strong { color: #f3e8d8; font: 500 20px Georgia, serif; }
   .favorites-empty p { max-width: 650px; margin: 7px 0 0; color: #aaa1ac; font-size: 11px; line-height: 1.7; }
   @media (max-width: 640px) {
@@ -679,8 +682,9 @@ const navigation = [
   .favorites-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
   .favorite-card {
     position: relative; display: flex; align-items: center; gap: 16px; min-width: 0;
-    padding: 19px; border: 1px solid #d8bb8540; border-radius: 5px;
-    background: linear-gradient(145deg, #2b2430, #19161f);
+    padding: 22px 19px; border: 1px solid #d9b66f; border-radius: 9px;
+    background: linear-gradient(135deg, #49351f 0%, #30251e 46%, #211b20 100%);
+    box-shadow: inset 0 1px 0 #f5dca833, 0 12px 30px #0003;
     transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
   }
   .favorite-card:hover { transform: translateY(-4px); border-color: #d8bb85a8; box-shadow: 0 15px 32px #0004; }
@@ -692,17 +696,27 @@ const navigation = [
   }
   .favorite-photo img { width: 100%; height: 100%; object-fit: cover; }
   .favorite-info { min-width: 0; padding-right: 22px; }
-  .favorite-name { margin: 0 0 7px; color: #fff7eb; font: 500 17px/1.2 Georgia,serif; overflow-wrap: anywhere; }
-  .favorite-percent { color: #e2c48d; font: 500 26px/1 Georgia,serif; }
-  .favorite-caption { margin-top: 5px; color: #aaa1ac; font-size: 9px; letter-spacing: .04em; }
+  .favorite-name { margin: 0 0 8px; color: #fffdf8; font: 700 18px/1.25 "DM Sans",Arial,sans-serif; letter-spacing: -.02em; overflow-wrap: anywhere; text-shadow: 0 1px 12px #0008; }
+  .favorite-votes { color: #f5d89e; font: 700 30px/1 Georgia,serif; }
+  .favorite-caption { margin-top: 5px; color: #e0c9a5; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
   .favorites-empty { grid-column: 1/-1; }
   @media (max-width: 760px) {
     .favorites-grid { grid-template-columns: 1fr; gap: 9px; }
     .favorite-card { padding: 15px; }
     .favorite-photo { flex-basis: 58px; width: 58px; height: 58px; }
     .favorite-name { font-size: 16px; }
-    .favorite-percent { font-size: 24px; }
+    .favorite-votes { font-size: 27px; }
     .desktop-nav a { font-size: 11px; }
   }
 
 </style>
+
+  .mobile-nav nav a { color: #fffaf2; font-weight: 700; }
+  .mobile-nav nav a:hover, .mobile-nav nav a:focus-visible { color: #f3d49b; background: #d8bb8520; }
+  .favorite-card:nth-child(1) { background: linear-gradient(135deg, #624a2c, #382b22 62%, #241d20); }
+  .favorite-card:nth-child(2) { background: linear-gradient(135deg, #4d4335, #302821 62%, #211c20); }
+  .favorite-card:nth-child(3) { background: linear-gradient(135deg, #503b2d, #30251f 62%, #211b20); }
+  @media (max-width: 760px) {
+    .favorite-card { min-height: 104px; }
+    .favorite-name { font-size: 17px; }
+  }
