@@ -572,9 +572,8 @@ const navigation = [
     .hero { min-height: 760px; padding-left: 7vw; padding-right: 7vw; }
     .hero-score { right: 7vw; bottom: 80px; }
     .hero-side-note { display: none; }
-    .feature-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 270px 230px 230px; }
-    .feature-main { grid-row: span 2; }
-    .feature-experts { grid-column: 2; }
+    .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(230px, 1fr)); }
+    .feature-main, .feature-experts { grid-column: auto; grid-row: auto; }
     .manifesto { padding-inline: 7vw; }
   }
   @media (max-width: 640px) {
@@ -612,9 +611,8 @@ const navigation = [
     .section-heading { display: block; margin-bottom: 27px; }
     .section-heading h2 { font-size: 43px; }
     .section-intro { width: 100%; margin-top: 17px; font-size: 12px; }
-    .feature-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 300px 205px 205px; gap: 9px; }
+    .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(205px, 1fr)); gap: 9px; }
     .feature-card { padding: 15px 14px; }
-    .feature-main { grid-column: 1/-1; grid-row: auto; }
     .feature-seasons, .feature-people, .feature-experts { min-height: 205px; }
     .feature-index { font-size: 7px; letter-spacing: .12em; }
     .feature-card h3 { font-size: 22px; }
@@ -645,7 +643,7 @@ const navigation = [
     .hero h1 { font-size: 51px; }
     .hero-score { right: 19px; }
     .section, .numbers, .site-footer { width: calc(100% - 38px); }
-    .feature-grid { grid-template-rows: 280px 195px 195px; }
+    .feature-grid { grid-template-rows: repeat(2, minmax(190px, 1fr)); }
     .feature-card { padding: 12px 11px; }
     .feature-card h3 { font-size: 20px; }
     .feature-card p { font-size: 8px; }
