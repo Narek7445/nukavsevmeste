@@ -17,6 +17,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: v3-web-checks-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   web:
     name: Astro typecheck and production build
@@ -28,8 +32,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Check Astro and TypeScript
         run: npm run check:web
       - name: Build production frontend
