@@ -149,6 +149,11 @@ const description = "Народный рейтинг участников шоу
           : '<span class="' + className + ' avatar-initials" aria-hidden="true">' + escapeHtml(initials(person.name)) + '</span>';
       };
 
+      function profileUrl(person) {
+        const slug = String(person.slug || person.name || "").toLocaleLowerCase("ru").replace(/[а-яё]/g, (char) => ({а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya"})[char] || char).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,150) || "participant";
+        return "/profiles/" + slug + "/";
+      }
+
       function renderLeaders(list) {
         const leaders = list.filter((person) => person.yes > 0).slice(0, 3);
         $("leaders-section").hidden = leaders.length === 0;
@@ -157,14 +162,14 @@ const description = "Народный рейтинг участников шоу
           : seasonLabel($("rating-season").value);
         $("leaders-grid").innerHTML = leaders.map((person, index) => {
           const place = index + 1;
-          return '<button class="leader-card leader-place-' + place + '" type="button" data-person="' + escapeHtml(person.name) + '">' +
+          return '<a class="leader-card leader-place-' + place + '" href="' + profileUrl(person) + '">' +
             '<span class="leader-place">0' + place + '</span>' +
             avatarMarkup(person, "leader-avatar") +
             '<span class="leader-name">' + escapeHtml(person.name) + '</span>' +
             '<strong class="leader-votes">' + formatNumber(person.yes) + '</strong>' +
             '<span class="leader-caption">ГОЛОСОВ «ДА»</span>' +
             '<span class="leader-support">' + percent(person) + '% поддержки</span>' +
-          '</button>';
+          '</a>';
         }).join("");
       }
 
@@ -177,7 +182,7 @@ const description = "Народный рейтинг участников шоу
         $("ranking-list").innerHTML = list.map((person, index) => {
           const performanceWord = plural(person.performancesCount, "выступление", "выступления", "выступлений");
           const seasonWord = plural(person.seasons.length, "сезон", "сезона", "сезонов");
-          return '<button class="ranking-row" type="button" data-person="' + escapeHtml(person.name) + '">' +
+          return '<a class="ranking-row" href="' + profileUrl(person) + '">' +
             '<span class="rank-number">' + String(index + 1).padStart(2, "0") + '</span>' +
             '<span class="rank-main">' +
               '<span class="rank-name">' + escapeHtml(person.name) + '</span>' +
@@ -188,7 +193,7 @@ const description = "Народный рейтинг участников шоу
               '<strong>' + formatNumber(person.yes) + ' <small>ДА</small></strong>' +
               '<span>' + formatNumber(person.no) + ' «Нет» · ' + percent(person) + '%</span>' +
             '</span>' +
-          '</button>';
+          '</a>';
         }).join("");
       }
 
@@ -294,14 +299,6 @@ const description = "Народный рейтинг участников шоу
         if (updateHistory) history.pushState({}, "", url);
       }
 
-      $("leaders-grid").addEventListener("click", (event) => {
-        const card = event.target.closest("[data-person]");
-        if (card) setProfile(card.dataset.person, true);
-      });
-      $("ranking-list").addEventListener("click", (event) => {
-        const card = event.target.closest("[data-person]");
-        if (card) setProfile(card.dataset.person, true);
-      });
       $("profile-back").addEventListener("click", () => setProfile("", true));
       $("profile-share").addEventListener("click", async () => {
         try {
