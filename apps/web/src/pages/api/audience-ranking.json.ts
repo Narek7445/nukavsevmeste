@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { normalizeProfileName, slugifyProfileName } from "../../lib/profile-slug";
 
 export const prerender = false;
 
@@ -48,7 +49,7 @@ export const GET: APIRoute = async () => {
     }>();
 
     for (const participant of participants) {
-      const name = (String(participant.firstName ?? "") + " " + String(participant.lastName ?? "")).trim();
+      const name = normalizeProfileName((String(participant.firstName ?? participant.first_name ?? "") + " " + String(participant.lastName ?? participant.last_name ?? "")).trim() || String(participant.fullName ?? participant.name ?? "").trim());
       const key = name.toLocaleLowerCase("ru");
       if (!key) continue;
       const group = groups.get(key) ?? {
@@ -86,6 +87,7 @@ export const GET: APIRoute = async () => {
       .map((person, index) => ({
         place: index + 1,
         name: person.name,
+        slug: slugifyProfileName(person.name),
         percent: Math.round(person.percent * 100),
         yes: person.yes,
         photo: person.photo,
