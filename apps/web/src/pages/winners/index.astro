@@ -219,53 +219,40 @@ const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((part) => p
         <span class="archive-count">{seasonCount} {seasonCount === 1 ? "сезон" : seasonCount >= 2 && seasonCount <= 4 ? "сезона" : "сезонов"}</span>
       </div>
 
-      {#if unavailable}
+      {unavailable && (
         <div class="state-card" role="status">
           <strong>Не удалось загрузить архив победителей</strong>
           <p>Данные временно недоступны. Попробуйте обновить страницу позже.</p>
         </div>
-      {:else if winners.length > 0}
+      )}
+      {!unavailable && winners.length > 0 && (
         <div class="winners-grid">
-          {#each winners as winner, index}
-            {#if winner.unknown}
-              <article class="winner-card unknown-card">
-                <div class="winner-visual unknown-visual">
-                  <span class="unknown-mark">?</span>
-                  <span class="winner-index">{String(index + 1).padStart(2, "0")}</span>
-                </div>
-                <div class="winner-details">
-                  <span class="winner-season">{winner.seasonLabel}</span>
-                  <h3>Победитель пока не указан</h3>
-                  <p>Информация о победителе этого сезона ещё не добавлена в архив.</p>
-                </div>
-              </article>
-            {:else}
-              <a class="winner-card" href={"/profiles/" + winner.slug + "/"} aria-label={"Открыть профиль " + winner.name}>
-                <div class="winner-visual">
-                  {#if winner.photo}
-                    <img src={winner.photo} alt={winner.name} loading={index < 3 ? "eager" : "lazy"} decoding="async" />
-                  {:else}
-                    <span class="winner-initials">{initials(winner.name)}</span>
-                  {/if}
-                  <span class="winner-index">{String(index + 1).padStart(2, "0")}</span>
-                  <span class="winner-overlay">ОТКРЫТЬ ПРОФИЛЬ</span>
-                </div>
-                <div class="winner-details">
-                  <span class="winner-season">{winner.seasonLabel}</span>
-                  <h3>{winner.name}</h3>
-                  <p>Победитель сезона · история выступлений и профиль участника</p>
-                  <span class="profile-link">ПЕРЕЙТИ К ПРОФИЛЮ <span aria-hidden="true">→</span></span>
-                </div>
-              </a>
-            {/if}
-          {/each}
+          {winners.map((winner, index) => (
+            <article class:list={["winner-card", winner.unknown && "unknown-card"]}>
+              {!winner.unknown && <a class="winner-hit-area" href={"/profiles/" + winner.slug + "/"} aria-label={"Открыть профиль " + winner.name}></a>}
+              <div class:list={["winner-visual", winner.unknown && "unknown-visual"]}>
+                {winner.unknown && <span class="unknown-mark">?</span>}
+                {!winner.unknown && winner.photo && <img src={winner.photo} alt={winner.name} loading={index < 3 ? "eager" : "lazy"} decoding="async" />}
+                {!winner.unknown && !winner.photo && <span class="winner-initials">{initials(winner.name)}</span>}
+                <span class="winner-index">{String(index + 1).padStart(2, "0")}</span>
+                {!winner.unknown && <span class="winner-overlay">ОТКРЫТЬ ПРОФИЛЬ</span>}
+              </div>
+              <div class="winner-details">
+                <span class="winner-season">{winner.seasonLabel}</span>
+                <h3>{winner.unknown ? "Победитель пока не указан" : winner.name}</h3>
+                <p>{winner.unknown ? "Информация о победителе этого сезона ещё не добавлена в архив." : "Победитель сезона · история выступлений и профиль участника"}</p>
+                {!winner.unknown && <span class="profile-link">ПЕРЕЙТИ К ПРОФИЛЮ <span aria-hidden="true">→</span></span>}
+              </div>
+            </article>
+          ))}
         </div>
-      {:else}
+      )}
+      {!unavailable && winners.length === 0 && (
         <div class="state-card" role="status">
           <strong>Победители пока не указаны</strong>
           <p>Когда данные появятся в архиве, они будут собраны на этой странице.</p>
         </div>
-      {/if}
+      )}
 
     </section>
 
@@ -327,8 +314,10 @@ const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((part) => p
   .section-heading p { margin: 9px 0 0; color: #a99da5; font-size: 11px; line-height: 1.7; }
   .archive-count { flex: 0 0 auto; padding: 8px 12px; border: 1px solid rgba(216,187,133,.38); border-radius: 99px; color: #e5c98f; font-size: 10px; font-weight: 800; }
   .winners-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: stretch; gap: 18px; }
-  .winner-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid rgba(216,187,133,.3); border-radius: 17px; background: linear-gradient(145deg,#29232d,#1b1820); color: inherit; text-decoration: none; box-shadow: 0 12px 32px rgba(0,0,0,.18); transition: transform .25s,border-color .25s,box-shadow .25s; }
+  .winner-card { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid rgba(216,187,133,.3); border-radius: 17px; background: linear-gradient(145deg,#29232d,#1b1820); color: inherit; text-decoration: none; box-shadow: 0 12px 32px rgba(0,0,0,.18); transition: transform .25s,border-color .25s,box-shadow .25s; }
   a.winner-card:hover, a.winner-card:focus-visible { transform: translateY(-5px); border-color: rgba(230,199,139,.75); box-shadow: 0 20px 42px rgba(0,0,0,.3); outline: none; }
+  .winner-hit-area { position: absolute; inset: 0; z-index: 5; border-radius: inherit; }
+  .winner-hit-area:focus-visible { outline: 3px solid #e6ca96; outline-offset: -4px; }
   .winner-visual { position: relative; display: grid; place-items: center; aspect-ratio: 4/4.1; overflow: hidden; background: linear-gradient(145deg,#705747,#332631); color: #f2deb8; }
   .winner-visual img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; transition: transform .5s; }
   a.winner-card:hover .winner-visual img, a.winner-card:focus-visible .winner-visual img { transform: scale(1.045); }
