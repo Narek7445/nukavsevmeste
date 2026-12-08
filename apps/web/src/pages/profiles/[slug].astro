@@ -98,7 +98,7 @@ const title = participant ? `${participant.name} — профиль участн
 const description = participant
   ? `Профиль ${participant.name}: ${performances.length} выступлений в шоу «Ну-ка, все вместе!». Сезоны, песни, оценки и статистика голосования зрителей.`
   : "Запрошенный профиль участника не найден в архиве шоу.";
-const canonical = `https://v3.nukavsevmeste.org/profiles/${slug}/`;
+const canonical = `https://nukavsevmeste.org/profiles/${slug}/`;
 const personSchema = participant ? {
   "@context": "https://schema.org",
   "@type": "ProfilePage",
