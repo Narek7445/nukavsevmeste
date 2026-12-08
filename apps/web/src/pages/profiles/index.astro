@@ -62,12 +62,16 @@ const description="Каталог участников шоу «Ну-ка, вс�
  const sortHint = document.querySelector<HTMLElement>("#profile-sort-hint");
  const noResults = document.querySelector<HTMLElement>("#profile-no-results");
  const pagination = document.querySelector<HTMLElement>("#profile-pagination");
- const pageSize = 40;\n const params = new URLSearchParams(window.location.search);\n if (params.get("filter") === "hundreds" && sortSelect) sortSelect.value = "hundreds";
+ const pageSize = 40;
+ const params = new URLSearchParams(window.location.search);
+ if (params.get("filter") === "hundreds" && sortSelect) sortSelect.value = "hundreds";
  let currentPage = 1;
  const cards: HTMLAnchorElement[] = grid ? Array.from(grid.querySelectorAll<HTMLAnchorElement>(".person-card")) : [];
  const stats = new Map<string, PersonStat>();
  const normalize = (value: string | undefined) => String(value || "").toLocaleLowerCase("ru").normalize("NFKC").replace(/ё/g,"е").trim();
- const seasonName = (value: unknown) => /битва/i.test(String(value ?? "")) ? "Битва сезонов" : String(value ?? "").trim() ? String(value).trim() + " Сезон" : "";\n const pluralPerformances = (count: number) => { const n=Math.abs(count)%100, last=n%10; return n>10&&n<20?"выступлений":last===1?"выступление":last>=2&&last<=4?"выступления":"выступлений"; };\n const countFor = (person: PersonStat | undefined, season: string) => {
+ const seasonName = (value: unknown) => /битва/i.test(String(value ?? "")) ? "Битва сезонов" : String(value ?? "").trim() ? String(value).trim() + " Сезон" : "";
+ const pluralPerformances = (count: number) => { const n=Math.abs(count)%100, last=n%10; return n>10&&n<20?"выступлений":last===1?"выступление":last>=2&&last<=4?"выступления":"выступлений"; };
+ const countFor = (person: PersonStat | undefined, season: string) => {
   const items = (person?.performances ?? []).filter((item: PerformanceStat) => season === "all" || String(item.season ?? "") === season);
   return {total:items.length,hundreds:items.filter((item: PerformanceStat) => Number(item.score) === 100).length};
  };
@@ -93,10 +97,11 @@ const description="Каталог участников шоу «Ну-ка, вс�
   cards.forEach(card => { card.hidden=true; });
   visible.forEach(card => {
    const counts=countFor(stats.get(card.dataset.slug ?? ""),season);
-   const h=card.querySelector<HTMLElement>("[data-hundreds]");
+   const seasonNode=card.querySelector<HTMLElement>("[data-seasons]");
    const p=card.querySelector<HTMLElement>("[data-performances]");
-   if(h) h.textContent=counts.hundreds+" 100-балльных";
-   if(p) p.textContent=counts.total+" выступлений";
+   const seasonLabels=Array.from(new Set((stats.get(card.dataset.slug ?? "")?.performances ?? []).map((item: PerformanceStat)=>seasonName(item.season)).filter(Boolean)));
+   if(seasonNode) { seasonNode.replaceChildren(); seasonLabels.forEach(label=>{const badge=document.createElement("span");badge.className="season-badge";badge.textContent=label;seasonNode.append(badge);}); }
+   if(p) p.textContent=counts.total+" "+pluralPerformances(counts.total);
   });
   pageItems.forEach(card => { card.hidden=false; grid.append(card); });
   if(resultLabel) resultLabel.textContent=visible.length+" из "+cards.length+" участников · страница "+currentPage+" из "+pageCount;
@@ -117,7 +122,7 @@ const description="Каталог участников шоу «Ну-ка, вс�
     addButton("Вперёд",currentPage+1,currentPage===pageCount);
    }
   }
-  if(sortHint) sortHint.textContent=mode==="hundreds"?"Сначала участники с наибольшим количеством 100-балльных выступлений":mode==="name"?"Участники в алфавитном порядке":"Сначала участники с наибольшим количеством выступлений";
+  if(sortHint) sortHint.textContent=mode==="hundreds"?"Сначала участники со стобальными выступлениями":mode==="name"?"Участники в алфавитном порядке":"Сначала участники с наибольшим количеством выступлений";
  };
  searchInput?.addEventListener("input",()=>{currentPage=1;render();});
  sortSelect?.addEventListener("change",()=>{currentPage=1;render();});
