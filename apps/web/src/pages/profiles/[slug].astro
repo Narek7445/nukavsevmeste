@@ -1,15 +1,11 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { normalizeProfileName, normalizeProfileSlug, slugifyProfileName } from "../../lib/profile-slug";
 
 export const prerender = false;
 
 const API = "https://api.nukavsevmeste.org";
-const slugMap: Record<string, string> = {
-  а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya"
-};
-function slugify(value: string) {
-  return value.toLocaleLowerCase("ru").replace(/[а-яё]/g, (char) => slugMap[char] ?? char).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 150) || "participant";
-}
+
 function hidden(value: unknown) {
   return value === true || value === 1 || ["true", "1"].includes(String(value ?? "").trim().toLowerCase());
 }
@@ -21,8 +17,9 @@ function imageOf(person: Record<string, unknown>) {
   }
   return "";
 }
-const slug = Astro.params.slug ?? "";
-const fullNameOf = (item: Record<string, unknown>) => (String(item.firstName ?? item.first_name ?? "") + " " + String(item.lastName ?? item.last_name ?? "")).trim() || String(item.fullName ?? item.name ?? "").trim();
+const requestedSlug = Astro.params.slug ?? "";
+const slug = normalizeProfileSlug(requestedSlug);
+const fullNameOf = (item: Record<string, unknown>) => normalizeProfileName((String(item.firstName ?? item.first_name ?? "") + " " + String(item.lastName ?? item.last_name ?? "")).trim() || String(item.fullName ?? item.name ?? "").trim());
 let participant: Record<string, any> | null = null;
 let performances: Array<Record<string, any>> = [];
 let yes = 0;
@@ -36,7 +33,7 @@ try {
   const grouped = new Map<string, Array<Record<string, unknown>>>();
   for (const item of all) {
     const name = fullNameOf(item);
-    if (!name || slugify(name) !== slug) continue;
+    if (!name || slugifyProfileName(name) !== slug) continue;
     const list = grouped.get(slug) ?? [];
     list.push(item);
     grouped.set(slug, list);
@@ -77,6 +74,7 @@ try {
 }
 
 if (!participant) Astro.response.status = 404;
+else if (requestedSlug !== slug) return Astro.redirect(`/profiles/${slug}/`, 301);
 const total = yes + no;
 const support = total ? Math.round(yes / total * 100) : 0;
 const seasons = [...new Set(performances.map((item) => item.season).filter(Boolean))].sort((a,b) => Number(b)-Number(a));
