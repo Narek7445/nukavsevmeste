@@ -148,10 +148,96 @@ const episodeLabel = (value: string) => value ? (/финал/i.test(value) ? val
           })}
         </div> : <div class="empty">Информация о выступлениях пока не добавлена.</div>}
       </section>
+      <div class="lightbox" id="profile-lightbox" hidden role="dialog" aria-modal="true" aria-label="Галерея фотографий">
+        <button class="lightbox-close" type="button" aria-label="Закрыть">×</button>
+        <button class="lightbox-prev" type="button" aria-label="Предыдущее фото">‹</button>
+        <img class="lightbox-image" alt="" />
+        <button class="lightbox-next" type="button" aria-label="Следующее фото">›</button>
+        <span class="lightbox-counter"></span>
+      </div>
     </> : <section class="not-found"><span class="eyebrow">404 — ПРОФИЛЬ НЕ НАЙДЕН</span><h1>Такого участника нет в архиве.</h1><p>Возможно, ссылка устарела или профиль был скрыт.</p><a href="/profiles/">Перейти к участникам</a></section>}
     <footer><a class="brand" href="/"><span class="brand-mark">N</span><span>НУ-КА, ВСЕ ВМЕСТЕ!</span></a><span>Фанатский архив · Неофициальный проект</span></footer>
   </main>
 </BaseLayout>
+
+<script define:vars={{ gallery }}>
+  const dialog = document.querySelector("#profile-lightbox");
+  const dialogImage = dialog?.querySelector(".lightbox-image");
+  const dialogCounter = dialog?.querySelector(".lightbox-counter");
+  let currentImage = 0;
+  const showImage = (index) => {
+    if (!dialog || !dialogImage || !gallery.length) return;
+    currentImage = (index + gallery.length) % gallery.length;
+    dialogImage.src = gallery[currentImage];
+    if (dialogCounter) dialogCounter.textContent = (currentImage + 1) + " / " + gallery.length;
+  };
+  document.querySelectorAll(".gallery-item").forEach(button => button.addEventListener("click", () => {
+    showImage(Number(button.dataset.galleryIndex) || 0);
+    dialog.hidden = false;
+    document.body.style.overflow = "hidden";
+  }));
+  const closeDialog = () => { if (dialog) dialog.hidden = true; document.body.style.overflow = ""; };
+  dialog?.querySelector(".lightbox-close")?.addEventListener("click", closeDialog);
+  dialog?.querySelector(".lightbox-prev")?.addEventListener("click", () => showImage(currentImage - 1));
+  dialog?.querySelector(".lightbox-next")?.addEventListener("click", () => showImage(currentImage + 1));
+  dialog?.addEventListener("click", event => { if (event.target === dialog) closeDialog(); });
+  document.addEventListener("keydown", event => {
+    if (!dialog || dialog.hidden) return;
+    if (event.key === "Escape") closeDialog();
+    if (event.key === "ArrowLeft") showImage(currentImage - 1);
+    if (event.key === "ArrowRight") showImage(currentImage + 1);
+  });
+  let voterId = "";
+  try {
+    voterId = localStorage.getItem("nuka-performance-voter-id") || "";
+    if (!voterId) { voterId = crypto.randomUUID().replace(/-/g, ""); localStorage.setItem("nuka-performance-voter-id", voterId); }
+  } catch {}
+  document.querySelectorAll(".vote-actions").forEach(container => {
+    const id = container.dataset.performanceId || "";
+    const buttons = Array.from(container.querySelectorAll(".vote-button"));
+    const message = container.querySelector(".vote-message");
+    let previousChoice = "";
+    try { previousChoice = localStorage.getItem("nuka-performance-vote:" + id) || ""; } catch {}
+    if (previousChoice) {
+      buttons.forEach(button => { button.disabled = true; if (button.dataset.choice === previousChoice) button.classList.add("selected"); });
+      if (message) message.textContent = "Ваш голос учтён";
+    }
+    buttons.forEach(button => button.addEventListener("click", async () => {
+      const choice = button.dataset.choice || "";
+      if (!voterId || !id || !["yes", "no"].includes(choice) || buttons.some(item => item.disabled)) return;
+      buttons.forEach(item => item.disabled = true);
+      if (message) message.textContent = "Отправляем голос…";
+      try {
+        const response = await fetch("https://api.nukavsevmeste.org/api/polls/vote", {
+          method: "POST", headers: { "content-type": "application/json", accept: "application/json" },
+          body: JSON.stringify({ performanceId: id, voterId, choice })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Не удалось отправить голос");
+        const card = container.closest(".performance-card");
+        const values = result.poll || {};
+        const yes = Math.max(0, Number(values.yes) || 0), no = Math.max(0, Number(values.no) || 0), total = yes + no;
+        const rate = total ? Math.round(yes / total * 100) : 0;
+        const stats = card?.querySelector(".vote-stats");
+        if (stats) stats.textContent = yes.toLocaleString("ru-RU") + " «Да» · " + no.toLocaleString("ru-RU") + " «Нет» · " + total.toLocaleString("ru-RU") + " голосов";
+        const heading = card?.querySelector(".vote-heading strong");
+        const bar = card?.querySelector(".progress span");
+        if (heading) heading.textContent = rate + "%";
+        if (bar) bar.style.width = rate + "%";
+        if (result.alreadyVoted) {
+          if (message) message.textContent = "Вы уже голосовали за это выступление";
+        } else {
+          try { localStorage.setItem("nuka-performance-vote:" + id, choice); } catch {}
+          button.classList.add("selected");
+          if (message) message.textContent = "Спасибо! Ваш голос учтён";
+        }
+      } catch (error) {
+        buttons.forEach(item => item.disabled = false);
+        if (message) message.textContent = error instanceof Error ? error.message : "Ошибка голосования";
+      }
+    }));
+  });
+</script>
 
 <style>
   @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
