@@ -220,7 +220,7 @@ const navigation = [
           </div>
         </section>
 
-        <section class="manifesto">
+        <section class="manifesto" id="event-feature-slot">
           <div class="manifesto-symbol" aria-hidden="true"></div>
           <div class="manifesto-copy">
             <span class="section-kicker">БОЛЬШЕ, ЧЕМ ОЦЕНКИ</span>
@@ -289,6 +289,231 @@ const navigation = [
         .catch(() => {
           root.innerHTML = '<div class="favorites-empty"><div><strong>Не удалось загрузить рейтинг</strong><p>Попробуйте обновить страницу чуть позже.</p></div></div>';
         });
+    })();
+  </script>
+
+
+  <script is:inline>
+    (() => {
+      const slot = document.getElementById("event-feature-slot");
+      if (!slot) return;
+
+      const API = "https://api.nukavsevmeste.org/api/events";
+      const fallbackMarkup = slot.innerHTML;
+      const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
+        timeZone: "Asia/Yerevan",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+      const timeFormatter = new Intl.DateTimeFormat("ru-RU", {
+        timeZone: "Asia/Yerevan",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+      let activeEvent = null;
+      let activeSignature = "";
+      let countdownTimer = 0;
+      let refreshTimer = 0;
+      let loading = false;
+
+      const create = (tag, className, text) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      };
+
+      const pluralEvents = (count) => {
+        const mod100 = count % 100;
+        const mod10 = count % 10;
+        if (mod100 >= 11 && mod100 <= 14) return "событий";
+        if (mod10 === 1) return "событие";
+        if (mod10 >= 2 && mod10 <= 4) return "события";
+        return "событий";
+      };
+
+      const formatNumber = (value) => String(value).padStart(2, "0");
+
+      function renderEvent(event, totalEvents) {
+        const date = new Date(event.dateTime);
+        const section = create("section", "event-feature");
+        section.id = "event-feature-slot";
+        section.setAttribute("aria-labelledby", "event-feature-title");
+
+        const backdrop = create("div", "event-feature-backdrop");
+        backdrop.setAttribute("aria-hidden", "true");
+        const rings = create("div", "event-feature-rings");
+        rings.setAttribute("aria-hidden", "true");
+        const watermark = create("div", "event-feature-watermark", "N.");
+        watermark.setAttribute("aria-hidden", "true");
+
+        const content = create("div", "event-feature-copy");
+        const kicker = create("div", "event-feature-kicker");
+        const liveDot = create("span", "event-feature-live-dot");
+        liveDot.setAttribute("aria-hidden", "true");
+        kicker.append(liveDot, create("span", "", "БЛИЖАЙШЕЕ СОБЫТИЕ"));
+        if (totalEvents > 1) {
+          kicker.append(create("span", "event-feature-index", "01 / " + formatNumber(totalEvents)));
+        }
+
+        const title = create("h2", "", event.title);
+        title.id = "event-feature-title";
+        const details = create("div", "event-feature-details");
+        details.append(
+          create("span", "event-feature-date", dateFormatter.format(date)),
+          create("span", "event-feature-time", timeFormatter.format(date) + " · ЕРЕВАН")
+        );
+
+        const description = create("p", "event-feature-description", "До начала события осталось");
+        const action = create("a", "event-feature-action", "ОТКРЫТЬ КАТАЛОГ УЧАСТНИКОВ");
+        action.href = "/profiles/";
+        const arrow = create("span", "event-feature-action-arrow", "↗");
+        arrow.setAttribute("aria-hidden", "true");
+        action.append(arrow);
+
+        content.append(kicker, title, details);
+        const profiles = Array.isArray(event.profiles) ? event.profiles.filter(Boolean) : [];
+        if (profiles.length) {
+          content.append(create("div", "event-feature-participants", profiles.length + " " + (
+            profiles.length === 1 ? "УЧАСТНИК СОБЫТИЯ" : "УЧАСТНИКОВ СОБЫТИЯ"
+          )));
+        }
+        content.append(description, action);
+
+        const timer = create("div", "event-feature-timer");
+        timer.setAttribute("role", "timer");
+        timer.setAttribute("aria-label", "Обратный отсчёт до события");
+        timer.append(create("div", "event-feature-timer-label", "ОБРАТНЫЙ ОТСЧЁТ"));
+
+        const units = create("div", "event-feature-countdown");
+        [
+          ["days", "ДНЕЙ"],
+          ["hours", "ЧАСОВ"],
+          ["minutes", "МИНУТ"],
+          ["seconds", "СЕКУНД"]
+        ].forEach(([key, label]) => {
+          const unit = create("div", "event-countdown-unit");
+          const value = create("strong", "", "00");
+          value.dataset.eventUnit = key;
+          const caption = create("span", "", label);
+          unit.append(value, caption);
+          units.append(unit);
+        });
+        timer.append(units);
+
+        const timerNote = create("div", "event-feature-timer-note", "ДО ВАЖНОГО МОМЕНТА");
+        timer.append(timerNote);
+
+        const side = create("div", "event-feature-side");
+        side.append(rings, watermark, timer);
+
+        section.append(backdrop, content, side);
+        slot.replaceWith(section);
+        activeEvent = event;
+        updateCountdown();
+      }
+
+      function restoreFallback() {
+        const current = document.getElementById("event-feature-slot");
+        if (!current) return;
+        current.className = "manifesto";
+        current.innerHTML = fallbackMarkup;
+        activeEvent = null;
+        activeSignature = "";
+        if (countdownTimer) {
+          window.clearInterval(countdownTimer);
+          countdownTimer = 0;
+        }
+      }
+
+      function updateCountdown() {
+        if (!activeEvent) return;
+        const target = Date.parse(activeEvent.dateTime);
+        if (!Number.isFinite(target)) return;
+        const distance = target - Date.now();
+        if (distance <= 0) {
+          loadEvents();
+          return;
+        }
+
+        const totalSeconds = Math.floor(distance / 1000);
+        const values = {
+          days: Math.floor(totalSeconds / 86400),
+          hours: Math.floor((totalSeconds % 86400) / 3600),
+          minutes: Math.floor((totalSeconds % 3600) / 60),
+          seconds: totalSeconds % 60
+        };
+        const current = document.getElementById("event-feature-slot");
+        if (!current) return;
+        Object.entries(values).forEach(([key, value]) => {
+          const node = current.querySelector('[data-event-unit="' + key + '"]');
+          if (node) node.textContent = formatNumber(value);
+        });
+        const timer = current.querySelector('[role="timer"]');
+        if (timer) {
+          timer.setAttribute("aria-label",
+            values.days + " дней, " + values.hours + " часов, " +
+            values.minutes + " минут, " + values.seconds + " секунд до события"
+          );
+        }
+      }
+
+      async function loadEvents() {
+        if (loading) return;
+        loading = true;
+        try {
+          const response = await fetch(API, {
+            headers: { accept: "application/json" },
+            cache: "no-store"
+          });
+          if (!response.ok) throw new Error("Events unavailable");
+          const data = await response.json();
+          const now = Date.now();
+          const events = (Array.isArray(data.events) ? data.events : [])
+            .filter((event) => event && typeof event.title === "string" &&
+              Number.isFinite(Date.parse(event.dateTime)) && Date.parse(event.dateTime) > now)
+            .sort((a, b) => Date.parse(a.dateTime) - Date.parse(b.dateTime));
+
+          if (!events.length) {
+            if (activeEvent) restoreFallback();
+            return;
+          }
+
+          const next = events[0];
+          const signature = JSON.stringify({
+            id: next.id ?? "",
+            title: next.title,
+            dateTime: next.dateTime,
+            profiles: Array.isArray(next.profiles) ? next.profiles : []
+          });
+          if (signature !== activeSignature) {
+            activeSignature = signature;
+            renderEvent(next, events.length);
+            if (!countdownTimer) countdownTimer = window.setInterval(updateCountdown, 1000);
+          } else {
+            activeEvent = next;
+            updateCountdown();
+            const index = document.querySelector(".event-feature-index");
+            if (index) index.textContent = "01 / " + formatNumber(events.length);
+          }
+        } catch {
+          // Keep the original manifesto visible if the event API is temporarily unavailable.
+        } finally {
+          loading = false;
+        }
+      }
+
+      loadEvents();
+      refreshTimer = window.setInterval(loadEvents, 60000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") loadEvents();
+      });
+      window.addEventListener("pagehide", () => {
+        if (countdownTimer) window.clearInterval(countdownTimer);
+        if (refreshTimer) window.clearInterval(refreshTimer);
+      }, { once: true });
     })();
   </script>
 
@@ -786,3 +1011,251 @@ const navigation = [
     :global(.favorite-votes) { font-size: 26px; }
   }
 </style>
+
+
+<style is:global>
+  .event-feature {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(390px, .95fr);
+    align-items: center;
+    gap: clamp(28px, 5vw, 76px);
+    min-height: 390px;
+    padding: clamp(42px, 6vw, 78px) max(32px, calc((100vw - 1180px)/2));
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 83% 49%, rgba(185,145,83,.17), transparent 39%),
+      linear-gradient(115deg, #19151d 0%, #211a24 56%, #17151c 100%);
+    color: #f7f0e6;
+    border-top: 1px solid rgba(221,185,119,.28);
+    border-bottom: 1px solid rgba(221,185,119,.28);
+  }
+  .event-feature::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    opacity: .16;
+    pointer-events: none;
+    background-image: linear-gradient(rgba(226,202,159,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(226,202,159,.12) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: linear-gradient(90deg, transparent, #000 68%);
+  }
+  .event-feature-backdrop {
+    position: absolute;
+    z-index: -1;
+    width: 590px;
+    height: 590px;
+    right: -160px;
+    top: 50%;
+    border: 1px solid rgba(214,180,119,.12);
+    border-radius: 50%;
+    transform: translateY(-50%);
+    box-shadow: 0 0 0 30px rgba(214,180,119,.025), 0 0 0 80px rgba(214,180,119,.02);
+    pointer-events: none;
+  }
+  .event-feature-copy { position: relative; z-index: 2; min-width: 0; }
+  .event-feature-kicker {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    color: #d8bb85;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: .2em;
+  }
+  .event-feature-live-dot {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: #e0bd78;
+    box-shadow: 0 0 0 5px rgba(224,189,120,.12), 0 0 18px rgba(224,189,120,.45);
+  }
+  .event-feature-index {
+    margin-left: 8px;
+    padding-left: 16px;
+    border-left: 1px solid rgba(216,187,133,.32);
+    color: #938779;
+    font-size: 8px;
+    letter-spacing: .16em;
+  }
+  .event-feature-copy h2 {
+    max-width: 680px;
+    margin: 23px 0 18px;
+    color: #fff9ef;
+    font: 500 clamp(38px, 5vw, 62px)/1.02 Georgia, "Times New Roman", serif;
+    letter-spacing: -.045em;
+    overflow-wrap: anywhere;
+  }
+  .event-feature-details {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    color: #d0b887;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .06em;
+  }
+  .event-feature-date::before, .event-feature-time::before {
+    display: inline-block;
+    margin-right: 8px;
+    color: #a98a57;
+  }
+  .event-feature-date::before { content: "ДАТА"; }
+  .event-feature-time::before { content: "ВРЕМЯ"; }
+  .event-feature-participants {
+    margin-top: 17px;
+    color: #9f9689;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: .16em;
+  }
+  .event-feature-description {
+    margin: 22px 0 13px;
+    color: #a8a0a5;
+    font: italic 15px Georgia, "Times New Roman", serif;
+  }
+  .event-feature-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    min-height: 42px;
+    padding: 0 15px;
+    border: 1px solid rgba(216,187,133,.42);
+    border-radius: 3px;
+    color: #e7d1a9;
+    text-decoration: none;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: .16em;
+    transition: background .2s ease, border-color .2s ease, transform .2s ease;
+  }
+  .event-feature-action:hover {
+    transform: translateY(-2px);
+    border-color: #e2c58f;
+    background: rgba(216,187,133,.1);
+  }
+  .event-feature-action-arrow { font-size: 15px; line-height: 1; }
+  .event-feature-side {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 230px;
+  }
+  .event-feature-rings {
+    position: absolute;
+    width: min(100%, 470px);
+    aspect-ratio: 1;
+    border: 1px solid rgba(213,179,117,.16);
+    border-radius: 50%;
+    transform: scaleY(.65) rotate(-16deg);
+    box-shadow: 0 0 0 18px rgba(213,179,117,.025), 0 0 0 52px rgba(213,179,117,.02);
+  }
+  .event-feature-watermark {
+    position: absolute;
+    right: -3%;
+    top: -24%;
+    color: rgba(226,204,164,.055);
+    font: 500 clamp(190px, 26vw, 340px)/1 Georgia, serif;
+    letter-spacing: -.15em;
+    pointer-events: none;
+  }
+  .event-feature-timer {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 480px;
+    padding: clamp(20px, 2.5vw, 30px);
+    border: 1px solid rgba(220,190,137,.3);
+    border-radius: 13px;
+    background: linear-gradient(145deg, rgba(49,41,42,.93), rgba(29,26,33,.94));
+    box-shadow: 0 20px 60px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,245,222,.06);
+    backdrop-filter: blur(12px);
+  }
+  .event-feature-timer-label {
+    margin-bottom: 20px;
+    color: #bba77f;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: .2em;
+  }
+  .event-feature-countdown {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .event-countdown-unit {
+    display: grid;
+    gap: 9px;
+    justify-items: center;
+    min-width: 0;
+    padding: 13px 4px 11px;
+    border: 1px solid rgba(220,190,137,.17);
+    border-radius: 7px;
+    background: rgba(12,11,15,.28);
+  }
+  .event-countdown-unit strong {
+    color: #f2dfb9;
+    font: 500 clamp(27px, 3.1vw, 40px)/1 Georgia, serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.04em;
+  }
+  .event-countdown-unit span {
+    color: #998d7e;
+    font-size: 7px;
+    font-weight: 900;
+    letter-spacing: .13em;
+  }
+  .event-feature-timer-note {
+    margin-top: 17px;
+    color: #776e69;
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: .19em;
+    text-align: right;
+  }
+  @media (max-width: 900px) {
+    .event-feature {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      padding: 58px 7vw;
+    }
+    .event-feature-side { min-height: 190px; }
+    .event-feature-timer { max-width: 560px; }
+    .event-feature-copy h2 { max-width: 720px; }
+    .event-feature-watermark { right: 8%; top: -30%; }
+  }
+  @media (max-width: 640px) {
+    .event-feature { gap: 24px; padding: 49px 24px 53px; }
+    .event-feature-kicker { font-size: 8px; letter-spacing: .15em; }
+    .event-feature-index { margin-left: 3px; padding-left: 10px; }
+    .event-feature-copy h2 { margin: 19px 0 15px; font-size: clamp(36px, 9vw, 48px); }
+    .event-feature-details { gap: 9px 14px; font-size: 9px; }
+    .event-feature-description { margin: 19px 0 12px; font-size: 14px; }
+    .event-feature-action { min-height: 40px; font-size: 7px; }
+    .event-feature-side { min-height: 160px; }
+    .event-feature-timer { padding: 17px 13px; border-radius: 10px; }
+    .event-feature-timer-label { margin-bottom: 13px; font-size: 7px; }
+    .event-feature-countdown { gap: 5px; }
+    .event-countdown-unit { gap: 7px; padding: 12px 2px 9px; }
+    .event-countdown-unit strong { font-size: clamp(23px, 7vw, 31px); }
+    .event-countdown-unit span { font-size: 6px; letter-spacing: .08em; }
+    .event-feature-timer-note { margin-top: 12px; font-size: 6px; }
+    .event-feature-watermark { right: -2%; top: -32%; font-size: 190px; }
+  }
+  @media (max-width: 370px) {
+    .event-feature { padding-inline: 19px; }
+    .event-feature-countdown { gap: 4px; }
+    .event-countdown-unit strong { font-size: 23px; }
+    .event-countdown-unit span { font-size: 5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .event-feature-action { transition: none; }
+  }
+</style>
+
