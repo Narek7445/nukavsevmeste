@@ -69,7 +69,7 @@ const description="Каталог участников шоу «Ну-ка, вс�
  const cards: HTMLAnchorElement[] = grid ? Array.from(grid.querySelectorAll<HTMLAnchorElement>(".person-card")) : [];
  const stats = new Map<string, PersonStat>();
  const normalize = (value: string | undefined) => String(value || "").toLocaleLowerCase("ru").normalize("NFKC").replace(/ё/g,"е").trim();
- const seasonName = (value: unknown) => /битва/i.test(String(value ?? "")) ? "Битва сезонов" : String(value ?? "").trim() ? String(value).trim() + " Сезон" : "";
+ const seasonName = (value: unknown) => /битва/i.test(String(value ?? "")) ? "Битва Сезонов" : String(value ?? "").trim() ? String(value).trim() + " Сезон" : "";
  const pluralPerformances = (count: number) => { const n=Math.abs(count)%100, last=n%10; return n>10&&n<20?"выступлений":last===1?"выступление":last>=2&&last<=4?"выступления":"выступлений"; };
  const countFor = (person: PersonStat | undefined, season: string) => {
   const items = (person?.performances ?? []).filter((item: PerformanceStat) => season === "all" || String(item.season ?? "") === season);
