@@ -184,15 +184,13 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
         <label for="season-select">ВЫБЕРИТЕ СЕЗОН</label>
         <div class="select-row">
           <select id="season-select" name="season" disabled={seasons.length === 0}>
-            {#if seasons.length === 0}
+            {seasons.length === 0 ? (
               <option value="">Сезоны не найдены</option>
-            {:else}
-              {seasons.map((season) => (
-                <option value={season} selected={season === selectedSeason}>
-                  {seasonLabel(season)}
-                </option>
-              ))}
-            {/if}
+            ) : seasons.map((season) => (
+              <option value={season} selected={season === selectedSeason}>
+                {seasonLabel(season)}
+              </option>
+            ))}
           </select>
           <button type="submit" disabled={seasons.length === 0}>Показать сезон</button>
         </div>
@@ -203,19 +201,19 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
       </div>
     </section>
 
-    {#if unavailable}
+    {unavailable ? (
       <section class="empty-state error-state">
         <span class="eyebrow">АРХИВ ВРЕМЕННО НЕДОСТУПЕН</span>
         <h2>Не удалось загрузить выпуски.</h2>
         <p>Попробуйте обновить страницу немного позже.</p>
       </section>
-    {:else if !selectedSeason}
+    ) : !selectedSeason ? (
       <section class="empty-state">
         <span class="eyebrow">АРХИВ ПОКА ПУСТ</span>
         <h2>Выпуски скоро появятся.</h2>
         <p>Информация о сезонах пока не добавлена.</p>
       </section>
-    {:else}
+    ) : (
       <section class="archive-heading">
         <div>
           <span class="eyebrow">АРХИВ СЕЗОНА</span>
@@ -291,7 +289,7 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
           </div>
         </section>
       ))}
-    {/if}
+    )}
 
     <footer class="page-footer">
       <a class="brand" href="/"><span class="brand-mark">N</span><span>НУ-КА, ВСЕ ВМЕСТЕ!</span></a>
