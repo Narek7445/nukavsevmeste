@@ -168,7 +168,7 @@ const participantCount = new Set(selectedEntries.map(fullName).filter(Boolean).m
   name.toLocaleLowerCase("ru").replace(/ё/g, "е")
 )).size;
 const performanceCount = selectedEntries.length;
-const canonical = "https://v3.nukavsevmeste.org/seasons/" + (selectedSeason ? "?season=" + encodeURIComponent(selectedSeason) : "");
+const canonical = "https://nukavsevmeste.org/seasons/" + (selectedSeason ? "?season=" + encodeURIComponent(selectedSeason) : "");
 const pageTitle = selectedSeason
   ? seasonLabel(selectedSeason) + " — все выпуски и выступления | Ну-ка, все вместе!"
   : "Выпуски и сезоны — Ну-ка, все вместе! | Фан-архив";
