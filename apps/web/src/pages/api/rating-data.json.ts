@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { normalizeProfileName, slugifyProfileName } from "../../lib/profile-slug";
 
 export const prerender = false;
 
@@ -92,7 +93,7 @@ export const GET: APIRoute = async () => {
     }>();
 
     for (const person of participants) {
-      const name = (String(person.firstName ?? "") + " " + String(person.lastName ?? "")).trim();
+      const name = normalizeProfileName((String(person.firstName ?? person.first_name ?? "") + " " + String(person.lastName ?? person.last_name ?? "")).trim() || String(person.fullName ?? person.name ?? "").trim());
       const key = normalizeName(name);
       if (!key) continue;
 
@@ -131,7 +132,7 @@ export const GET: APIRoute = async () => {
         const seasons = [...new Set(person.performances.map((item) => item.season).filter(Boolean))];
         return {
           ...person,
-          slug: person.name.toLocaleLowerCase("ru").replace(/[а-яё]/g, (char) => ({а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya"} as Record<string,string>)[char] ?? char).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,150) || "participant",
+          slug: slugifyProfileName(person.name),
           total,
           percent: total ? person.yes / total : 0,
           seasons,
