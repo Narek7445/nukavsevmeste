@@ -28,6 +28,7 @@ let performances: Array<Record<string, any>> = [];
 let yes = 0;
 let no = 0;
 let gallery: Array<{src:string;season:string;episode:string}> = [];
+let winnerSeasons: string[] = [];
 
 try {
   const response = await fetch(API + "/api/participants", { headers: { accept: "application/json" } });
@@ -43,6 +44,7 @@ try {
     grouped.set(slug, list);
   }
   const records = [...grouped.values()][0] ?? [];
+  winnerSeasons = [...new Set(records.filter((item) => isWinner(item.winner)).map((item) => String(item.season ?? "").trim()).filter(Boolean))].sort((a,b) => Number(b)-Number(a));
   if (records.length) {
     const first = records[0];
     const name = fullNameOf(first);
@@ -92,7 +94,6 @@ else if (requestedSlug !== slug) return Astro.redirect(`/profiles/${slug}/`, 301
 const total = yes + no;
 const support = total ? Math.round(yes / total * 100) : 0;
 const seasons = [...new Set(performances.map((item) => item.season).filter(Boolean))].sort((a,b) => Number(b)-Number(a));
-const winnerSeasons = [...new Set(records.filter((item) => isWinner(item.winner)).map((item) => String(item.season ?? "").trim()).filter(Boolean))].sort((a,b) => Number(b)-Number(a));
 const title = participant ? `${participant.name} — профиль участника шоу «Ну-ка, все вместе!»` : "Участник не найден — «Ну-ка, все вместе!»";
 const description = participant
   ? `Профиль ${participant.name}: ${performances.length} выступлений в шоу «Ну-ка, все вместе!». Сезоны, песни, оценки и статистика голосования зрителей.`
