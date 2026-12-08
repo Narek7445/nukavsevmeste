@@ -76,7 +76,7 @@ const navigation = [
                 Смотреть архив <span aria-hidden="true">↗</span>
               </a>
               <a class="button button-quiet" href="#perfect">
-                <span class="button-star"></span> Стобальные выступления
+                 Стобальные выступления
               </a>
             </div>
           </div>
@@ -90,7 +90,7 @@ const navigation = [
             <span class="score-overline">ИДЕАЛЬНОЕ ВЫСТУПЛЕНИЕ</span>
             <strong>100</strong>
             <span class="score-caption">БАЛЛОВ</span>
-            <span class="score-decoration"></span>
+            
           </div>
 
           <a class="scroll-cue" href="#numbers">
@@ -123,7 +123,7 @@ const navigation = [
             <p>Три участника, чьи выступления особенно полюбились нашей аудитории.</p>
           </div>
           <div class="favorites-grid" id="favorites-list" aria-live="polite">
-            <div class="favorites-empty"><span class="favorites-star" aria-hidden="true"></span><div><strong>Загружаем рейтинг зрителей…</strong><p>Собираем результаты голосования по выступлениям.</p></div></div>
+            <div class="favorites-empty"><div><strong>Загружаем рейтинг зрителей…</strong><p>Собираем результаты голосования по выступлениям.</p></div></div>
           </div>
         </section>
 
@@ -276,7 +276,7 @@ const navigation = [
         })
         .then(({ ranking }) => {
           if (!Array.isArray(ranking) || !ranking.length) {
-            root.innerHTML = '<div class="favorites-empty"><span class="favorites-star" aria-hidden="true"></span><div><strong>Пока нет голосов зрителей</strong><p>Любимцы появятся здесь, как только посетители проголосуют за выступления.</p></div></div>';
+            root.innerHTML = '<div class="favorites-empty"><div><strong>Пока нет голосов зрителей</strong><p>Любимцы появятся здесь, как только посетители проголосуют за выступления.</p></div></div>';
             return;
           }
           root.innerHTML = ranking.slice(0, 3).map((person, index) => {
@@ -285,7 +285,7 @@ const navigation = [
           }).join("");
         })
         .catch(() => {
-          root.innerHTML = '<div class="favorites-empty"><span class="favorites-star" aria-hidden="true"></span><div><strong>Не удалось загрузить рейтинг</strong><p>Попробуйте обновить страницу чуть позже.</p></div></div>';
+          root.innerHTML = '<div class="favorites-empty"><div><strong>Не удалось загрузить рейтинг</strong><p>Попробуйте обновить страницу чуть позже.</p></div></div>';
         });
     })();
   </script>
