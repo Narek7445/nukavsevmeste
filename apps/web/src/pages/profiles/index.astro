@@ -34,14 +34,14 @@ const description="Каталог участников шоу «Ну-ка, вс�
   {unavailable ? <div class="empty">Каталог временно недоступен. Попробуйте обновить страницу позже.</div> : <>
    <section class="directory-tools" aria-label="Поиск и сортировка участников">
     <label class="search-box"><span>ПОИСК УЧАСТНИКА</span><input id="profile-search" type="search" placeholder="Введите имя или фамилию..." autocomplete="off" /></label>
-    <label class="filter-box"><span>СОРТИРОВАТЬ ПО</span><select id="profile-sort"><option value="hundreds">Стобальные выступления</option><option value="performances" selected>Все выступления</option><option value="name">Имени</option></select></label>
+    <label class="filter-box"><span>СОРТИРОВАТЬ ПО</span><select id="profile-sort"><option value="hundreds">100-балльные выступления</option><option value="performances" selected>Все выступления</option><option value="name">Имени</option></select></label>
     <label class="filter-box"><span>СЕЗОН</span><select id="profile-season"><option value="all">Все сезоны</option></select></label>
    </section>
    <div class="results-line"><span id="profile-results">${people.length} участников</span><span id="profile-sort-hint">Сначала участники с наибольшим количеством выступлений</span></div>
    <div class="people-grid" id="people-grid">
    {people.map(person=><a class="person-card" data-name={person.name} data-slug={person.slug} href={`/profiles/${person.slug}/`}>
     <span class="photo">{person.photo?<img src={person.photo} alt="" loading="lazy"/>:<span>{person.name.split(/\s+/).slice(0,2).map(part=>part[0]??"").join("").toUpperCase()}</span>}</span>
-    <span class="person-name">{person.name}</span><span class="person-stats"><span data-hundreds>0 стобальных</span><span data-performances>0 выступлений</span></span><span class="open-profile">ОТКРЫТЬ ПРОФИЛЬ</span>
+    <span class="person-name">{person.name}</span><span class="person-stats"><span data-hundreds>0 100-балльных</span><span data-performances>0 выступлений</span></span><span class="open-profile">ОТКРЫТЬ ПРОФИЛЬ</span>
    </a>)}
    </div>
    <div class="empty no-results" id="profile-no-results" hidden>По вашему запросу участники не найдены.</div>
@@ -69,10 +69,10 @@ const description="Каталог участников шоу «Ну-ка, вс�
   const visible = cards.filter(card => normalize(card.dataset.name).includes(query));
   visible.sort((a,b) => { const aa=countFor(stats.get(a.dataset.slug),season), bb=countFor(stats.get(b.dataset.slug),season); if(mode==="name") return a.dataset.name.localeCompare(b.dataset.name,"ru"); const primary=mode==="hundreds"?bb.hundreds-aa.hundreds:bb.total-aa.total; return primary || bb.total-aa.total || a.dataset.name.localeCompare(b.dataset.name,"ru"); });
   cards.forEach(card => { card.hidden=true; });
-  visible.forEach(card => { const counts=countFor(stats.get(card.dataset.slug),season); const h=card.querySelector("[data-hundreds]"); const p=card.querySelector("[data-performances]"); if(h) h.textContent=counts.hundreds+" стобальных"; if(p) p.textContent=counts.total+" выступлений"; card.hidden=false; grid.append(card); });
+  visible.forEach(card => { const counts=countFor(stats.get(card.dataset.slug),season); const h=card.querySelector("[data-hundreds]"); const p=card.querySelector("[data-performances]"); if(h) h.textContent=counts.hundreds+" 100-балльных"; if(p) p.textContent=counts.total+" выступлений"; card.hidden=false; grid.append(card); });
   if(resultLabel) resultLabel.textContent=visible.length+" из "+cards.length+" участников";
   if(noResults) noResults.hidden=visible.length!==0;
-  if(sortHint) sortHint.textContent=mode==="hundreds"?"Сначала участники с наибольшим количеством стобальных выступлений":mode==="name"?"Участники в алфавитном порядке":"Сначала участники с наибольшим количеством выступлений";
+  if(sortHint) sortHint.textContent=mode==="hundreds"?"Сначала участники с наибольшим количеством 100-балльных выступлений":mode==="name"?"Участники в алфавитном порядке":"Сначала участники с наибольшим количеством выступлений";
  };
  if(searchInput) searchInput.addEventListener("input",render);
  if(sortSelect) sortSelect.addEventListener("change",render);
