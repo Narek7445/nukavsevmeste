@@ -39,7 +39,7 @@ const description="Каталог участников шоу «Ну-ка, вс�
    </section>
    <div class="results-line"><span id="profile-results">${people.length} участников</span><span id="profile-sort-hint">Сначала участники с наибольшим количеством выступлений</span></div>
    <div class="people-grid" id="people-grid">
-   {people.map(person=><a class="person-card" href={`/profiles/${person.slug}/`}>
+   {people.map(person=><a class="person-card" data-name={person.name} data-slug={person.slug} href={`/profiles/${person.slug}/`}>
     <span class="photo">{person.photo?<img src={person.photo} alt="" loading="lazy"/>:<span>{person.name.split(/\s+/).slice(0,2).map(part=>part[0]??"").join("").toUpperCase()}</span>}</span>
     <span class="person-name">{person.name}</span><span class="person-stats"><span data-hundreds>0 стобальных</span><span data-performances>0 выступлений</span></span><span class="open-profile">ОТКРЫТЬ ПРОФИЛЬ</span>
    </a>)}
