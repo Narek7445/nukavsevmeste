@@ -174,37 +174,44 @@ function escapeHtml(value: unknown): string {
   return String(value ?? "").replace(/[&<>"']/g, (character) => entities[character] ?? character);
 }
 
-const winnerMarkup = winners.map((winner, index) => {
-  const name = escapeHtml(winner.name);
-  const season = escapeHtml(winner.seasonLabel);
-  const slug = escapeHtml(winner.slug);
-  const photo = escapeHtml(winner.photo);
-  const unknown = winner.unknown;
-  const visualClass = unknown ? "winner-visual unknown-visual" : "winner-visual";
-  const visualContent = unknown
-    ? '<span class="unknown-mark">?</span>'
-    : photo
-      ? '<img src="' + photo + '" alt="' + name + '" loading="' + (index < 3 ? "eager" : "lazy") + '" decoding="async">'
-      : '<span class="winner-initials">' + escapeHtml(initials(winner.name)) + "</span>";
-  const hitArea = unknown
-    ? ""
-    : '<a class="winner-hit-area" href="/profiles/' + slug + '/" aria-label="Открыть профиль ' + name + '"><span class="visually-hidden">Открыть профиль</span></a>';
-  const titleText = unknown ? "Победитель пока не указан" : name;
-  const caption = unknown
-    ? "Информация о победителе этого сезона ещё не добавлена в архив."
-    : "Победитель сезона · история выступлений и профиль участника";
-  const profileLink = unknown
-    ? ""
-    : '<span class="profile-link">ПЕРЕЙТИ К ПРОФИЛЮ <span aria-hidden="true">→</span></span>';
-  return '<article class="winner-card' + (unknown ? ' unknown-card' : '') + '">' +
-    hitArea +
-    '<div class="' + visualClass + '">' + visualContent +
-    '<span class="winner-index">' + String(index + 1).padStart(2, "0") + '</span>' +
-    (unknown ? "" : '<span class="winner-overlay">ОТКРЫТЬ ПРОФИЛЬ</span>') +
-    '</div><div class="winner-details"><span class="winner-season">' + season +
-    '</span><h3>' + titleText + '</h3><p>' + caption + '</p>' + profileLink +
-    '</div></article>';
-}).join("");
+const winnerMarkup = [...new Set(winners.map((winner) => winner.season))]
+  .sort(seasonCompare)
+  .map((season) => {
+    const seasonWinners = winners.filter((winner) => winner.season === season);
+    const seasonTitle = escapeHtml(seasonLabel(season));
+    const cards = seasonWinners.map((winner, index) => {
+      const name = escapeHtml(winner.name);
+      const slug = escapeHtml(winner.slug);
+      const photo = escapeHtml(winner.photo);
+      const unknown = winner.unknown;
+      const visualClass = unknown ? "winner-visual unknown-visual" : "winner-visual";
+      const visualContent = unknown
+        ? '<span class="unknown-mark">?</span>'
+        : photo
+          ? '<img src="' + photo + '" alt="' + name + '" loading="' + (index < 3 ? "eager" : "lazy") + '" decoding="async">'
+          : '<span class="winner-initials">' + escapeHtml(initials(winner.name)) + "</span>";
+      const hitArea = unknown
+        ? ""
+        : '<a class="winner-hit-area" href="/profiles/' + slug + '/" aria-label="Открыть профиль ' + name + '"><span class="visually-hidden">Открыть профиль</span></a>';
+      const titleText = unknown ? "Победитель пока не указан" : name;
+      const caption = unknown
+        ? "Информация о победителе этого сезона ещё не добавлена в архив."
+        : "Победитель сезона · история выступлений и профиль участника";
+      const profileLink = unknown
+        ? ""
+        : '<span class="profile-link">ПЕРЕЙТИ К ПРОФИЛЮ <span aria-hidden="true">→</span></span>';
+      return '<article class="winner-card' + (unknown ? ' unknown-card' : '') + '">' +
+        hitArea +
+        '<div class="' + visualClass + '">' + visualContent +
+        '<span class="winner-index">' + String(index + 1).padStart(2, "0") + '</span>' +
+        (unknown ? "" : '<span class="winner-overlay">ОТКРЫТЬ ПРОФИЛЬ</span>') +
+        '</div><div class="winner-details"><h3>' + titleText + '</h3><p>' + caption + '</p>' + profileLink +
+        '</div></article>';
+    }).join("");
+    const count = seasonWinners.filter((winner) => !winner.unknown).length;
+    const countLabel = count === 1 ? "1 ПОБЕДИТЕЛЬ" : count >= 2 && count <= 4 ? count + " ПОБЕДИТЕЛЯ" : count + " ПОБЕДИТЕЛЕЙ";
+    return '<section class="season-group" aria-label="' + seasonTitle + '"><header class="season-group-heading"><h3>' + seasonTitle + '</h3><span>' + (count ? countLabel : "ПОБЕДИТЕЛЬ НЕ УКАЗАН") + '</span></header><div class="winners-grid">' + cards + '</div></section>';
+  }).join("");
 
 ---
 
@@ -266,7 +273,7 @@ const winnerMarkup = winners.map((winner, index) => {
           <p>Данные временно недоступны. Попробуйте обновить страницу позже.</p>
         </div>
       ) : winners.length > 0 ? (
-        <div class="winners-grid" set:html={winnerMarkup}></div>
+        <div class="season-groups" set:html={winnerMarkup}></div>
       ) : (
         <div class="state-card" role="status">
           <strong>Победители пока не указаны</strong>
@@ -334,6 +341,11 @@ const winnerMarkup = winners.map((winner, index) => {
   .section-heading p { margin: 9px 0 0; color: #a99da5; font-size: 11px; line-height: 1.7; }
   .archive-count { flex: 0 0 auto; padding: 8px 12px; border: 1px solid rgba(216,187,133,.38); border-radius: 99px; color: #e5c98f; font-size: 10px; font-weight: 800; }
   .winners-grid[hidden], .state-card[hidden] { display: none !important; }
+  .season-groups { display: grid; gap: 28px; }
+  .season-group { min-width: 0; }
+  .season-group-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0 0 13px; padding: 0 2px 12px; border-bottom: 1px solid rgba(216,187,133,.2); }
+  .season-group-heading h3 { margin: 0; color: #f0d7a8; font: 500 22px/1.2 Georgia,serif; }
+  .season-group-heading span { color: #bcaeaa; font-size: 8px; font-weight: 850; letter-spacing: .13em; text-align: right; }
   .winners-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: stretch; gap: 18px; }
   .winner-card { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid rgba(216,187,133,.3); border-radius: 17px; background: linear-gradient(145deg,#29232d,#1b1820); color: inherit; text-decoration: none; box-shadow: 0 12px 32px rgba(0,0,0,.18); transition: transform .25s,border-color .25s,box-shadow .25s; }
   a.winner-card:hover, a.winner-card:focus-visible { transform: translateY(-5px); border-color: rgba(230,199,139,.75); box-shadow: 0 20px 42px rgba(0,0,0,.3); outline: none; }
