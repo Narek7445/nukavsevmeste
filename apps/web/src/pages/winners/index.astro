@@ -260,15 +260,19 @@ const winnerMarkup = winners.map((winner, index) => {
         <span class="archive-count">{seasonCount} {seasonCountLabel}</span>
       </div>
 
-      <div class="state-card" role="status" hidden={!unavailable}>
-        <strong>Не удалось загрузить архив победителей</strong>
-        <p>Данные временно недоступны. Попробуйте обновить страницу позже.</p>
-      </div>
-      <div class="winners-grid" hidden={unavailable || winners.length === 0} set:html={winnerMarkup}></div>
-      <div class="state-card" role="status" hidden={unavailable || winners.length > 0}>
-        <strong>Победители пока не указаны</strong>
-        <p>Когда данные появятся в архиве, они будут собраны на этой странице.</p>
-      </div>
+      {unavailable ? (
+        <div class="state-card" role="status">
+          <strong>Не удалось загрузить архив победителей</strong>
+          <p>Данные временно недоступны. Попробуйте обновить страницу позже.</p>
+        </div>
+      ) : winners.length > 0 ? (
+        <div class="winners-grid" set:html={winnerMarkup}></div>
+      ) : (
+        <div class="state-card" role="status">
+          <strong>Победители пока не указаны</strong>
+          <p>Когда данные появятся в архиве, они будут собраны на этой странице.</p>
+        </div>
+      )}
 
     </section>
 
