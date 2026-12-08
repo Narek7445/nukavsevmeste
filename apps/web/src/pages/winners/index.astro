@@ -107,7 +107,7 @@ try {
     grouped.set(season, people);
   }
 
-  const seasons = [...grouped.keys()].sort(seasonCompare);
+  // Keep all eight regular seasons visible, even when a winner has not yet been entered.\n  const seasons = [...new Set([...grouped.keys(), ...Array.from({ length: 8 }, (_, index) => String(index + 1))])].sort(seasonCompare);
   seasonCount = seasons.length;
   for (const season of seasons) {
     const seasonWinners = [...(grouped.get(season)?.values() ?? [])]
