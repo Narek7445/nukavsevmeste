@@ -73,10 +73,10 @@ const navigation = [
               выступления, участники, сезоны и истории за каждой оценкой.
             </p>
             <div class="hero-actions">
-              <a class="button button-primary" href="#archive">
-                Смотреть архив <span class="arrow-mark" aria-hidden="true"></span>
+              <a class="button button-primary" href="/profiles/">
+                Все выступления <span class="arrow-mark" aria-hidden="true"></span>
               </a>
-              <a class="button button-quiet" href="#perfect">
+              <a class="button button-quiet" href="/profiles/?filter=hundreds">
                  Стобальные выступления
               </a>
             </div>
@@ -142,7 +142,7 @@ const navigation = [
           </div>
 
           <div class="feature-grid">
-            <a class="feature-card feature-main" href="#perfect" id="perfect">
+            <a class="feature-card feature-main" href="/profiles/?filter=hundreds" id="perfect">
               <div class="feature-card-top">
                 <span class="feature-index">01 / ОСОБЕННОЕ</span>
                 <span class="feature-arrow" aria-hidden="true"></span>
@@ -179,7 +179,7 @@ const navigation = [
               </div>
             </a>
 
-            <a class="feature-card feature-people" href="#participants" id="participants">
+            <a class="feature-card feature-people" href="/profiles/" id="participants">
               <div class="feature-card-top">
                 <span class="feature-index">03 / ГЛАВНЫЕ ГЕРОИ</span>
                 <span class="feature-arrow" aria-hidden="true"></span>
@@ -483,7 +483,7 @@ const navigation = [
     font: 500 clamp(38px, 5vw, 60px)/1.02 Georgia, serif; letter-spacing: -.045em;
   }
   .section-intro { width: min(390px, 42%); margin: 0 0 5px; color: #aaa1ac; font-size: 13px; line-height: 1.85; }
-  .feature-grid { display: grid; grid-template-columns: 1.15fr 1fr 1fr; grid-template-rows: 260px 260px; gap: 15px; }
+  .feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(260px, 1fr)); gap: 15px; }
   .feature-card {
     position: relative; isolation: isolate; display: flex; flex-direction: column;
     justify-content: space-between; min-width: 0; padding: 22px 24px;
@@ -492,7 +492,7 @@ const navigation = [
     transition: transform .25s, border-color .25s, box-shadow .25s;
   }
   .feature-card:hover { transform: translateY(-4px); border-color: #d9bd8b88; box-shadow: 0 18px 38px #0003; }
-  .feature-main { grid-row: span 2; background: linear-gradient(145deg, #3d2b3c, #1c1723 72%); }
+  .feature-main { background: linear-gradient(145deg, #3d2b3c, #1c1723 72%); }
   .feature-seasons { background: linear-gradient(140deg, #26363a, #182126); }
   .feature-people { background: linear-gradient(140deg, #49313b, #241a29); }
   .feature-experts { background: linear-gradient(140deg, #34304a, #1c1a2b); }
