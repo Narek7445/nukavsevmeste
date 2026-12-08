@@ -22,6 +22,7 @@ function imageOf(person: Record<string, unknown>) {
   return "";
 }
 const slug = Astro.params.slug ?? "";
+const fullNameOf = (item: Record<string, unknown>) => (String(item.firstName ?? item.first_name ?? "") + " " + String(item.lastName ?? item.last_name ?? "")).trim() || String(item.fullName ?? item.name ?? "").trim();
 let participant: Record<string, any> | null = null;
 let performances: Array<Record<string, any>> = [];
 let yes = 0;
@@ -34,17 +35,16 @@ try {
   const all = (data.participants ?? []).filter((item) => item && !hidden(item.hidden));
   const grouped = new Map<string, Array<Record<string, unknown>>>();
   for (const item of all) {
-    const name = (String(item.firstName ?? "") + " " + String(item.lastName ?? "")).trim();
-    if (slugify(name) !== slug) continue;
-    const key = name.normalize("NFKC").trim().toLocaleLowerCase("ru").replace(/ё/g, "е");
-    const list = grouped.get(key) ?? [];
+    const name = fullNameOf(item);
+    if (!name || slugify(name) !== slug) continue;
+    const list = grouped.get(slug) ?? [];
     list.push(item);
-    grouped.set(key, list);
+    grouped.set(slug, list);
   }
   const records = [...grouped.values()][0] ?? [];
   if (records.length) {
     const first = records[0];
-    const name = (String(first.firstName ?? "") + " " + String(first.lastName ?? "")).trim();
+    const name = fullNameOf(first);
     participant = { name, photo: records.map(imageOf).find(Boolean) ?? "" };
     const ids = records.map((item) => String(item.id ?? "")).filter((id) => /^[a-zA-Z0-9._-]{1,100}$/.test(id));
     const pollMap: Record<string, {yes?: number; no?: number}> = {};
