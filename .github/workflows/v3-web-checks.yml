@@ -6,6 +6,7 @@ on:
     paths:
       - "apps/web/**"
       - "package.json"
+      - "package-lock.json"
       - ".github/workflows/v3-web-checks.yml"
   pull_request:
     branches: [v3]
