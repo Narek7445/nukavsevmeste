@@ -10,7 +10,7 @@ export const GET: APIRoute = async () => {
   const response=await fetch(API+"/api/participants",{headers:{accept:"application/json"}});
   if(!response.ok)throw new Error("Participant API unavailable");
   const data=await response.json() as {participants?:Array<Record<string,unknown>>};
-  const urls=new Set(["https://v3.nukavsevmeste.org/","https://v3.nukavsevmeste.org/rating/","https://v3.nukavsevmeste.org/profiles/"]);
+  const urls=new Set(["https://v3.nukavsevmeste.org/","https://v3.nukavsevmeste.org/rating/","https://v3.nukavsevmeste.org/profiles/","https://v3.nukavsevmeste.org/experts/"]);
   for(const person of (data.participants??[]).filter(item=>item&&!hidden(item.hidden))){
    const name=(String(person.firstName??"")+" "+String(person.lastName??"")).trim();
    if(name)urls.add("https://v3.nukavsevmeste.org/profiles/"+slugify(name)+"/");
