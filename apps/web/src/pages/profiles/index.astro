@@ -52,7 +52,7 @@ const description="Каталог участников шоу «Ну-ка, вс�
 </BaseLayout>
 <script>
  type PerformanceStat = { season?: string | number | null; score?: string | number | null };
- type PersonStat = { slug?: string; performances?: PerformanceStat[] };
+ type PersonStat = { slug?: string; seasons?: Array<string | number>; performances?: PerformanceStat[] };
  type RatingResponse = { ranking?: PersonStat[] };
  const searchInput = document.querySelector<HTMLInputElement>("#profile-search");
  const sortSelect = document.querySelector<HTMLSelectElement>("#profile-sort");
@@ -69,7 +69,14 @@ const description="Каталог участников шоу «Ну-ка, вс�
  const cards: HTMLAnchorElement[] = grid ? Array.from(grid.querySelectorAll<HTMLAnchorElement>(".person-card")) : [];
  const stats = new Map<string, PersonStat>();
  const normalize = (value: string | undefined) => String(value || "").toLocaleLowerCase("ru").normalize("NFKC").replace(/ё/g,"е").trim();
- const seasonName = (value: unknown) => /битва/i.test(String(value ?? "")) ? "Битва Сезонов" : String(value ?? "").trim() ? String(value).trim() + " Сезон" : "";
+ const seasonName = (value: unknown) => {
+  const raw=String(value ?? "").trim();
+  if(!raw) return "";
+  if(/битва/i.test(raw)) return "Битва Сезонов";
+  const number=raw.match(/\\d+/)?.[0];
+  if(number) return number+" Сезон";
+  return raw.replace(/\\bсезон\\b/gi,"").trim();
+ };
  const pluralPerformances = (count: number) => { const n=Math.abs(count)%100, last=n%10; return n>10&&n<20?"выступлений":last===1?"выступление":last>=2&&last<=4?"выступления":"выступлений"; };
  const countFor = (person: PersonStat | undefined, season: string) => {
   const items = (person?.performances ?? []).filter((item: PerformanceStat) => season === "all" || String(item.season ?? "") === season);
@@ -101,7 +108,10 @@ const description="Каталог участников шоу «Ну-ка, вс�
    const counts=countFor(stats.get(card.dataset.slug ?? ""),season);
    const seasonNode=card.querySelector<HTMLElement>("[data-seasons]");
    const p=card.querySelector<HTMLElement>("[data-performances]");
-   const seasonLabels=Array.from(new Set((stats.get(card.dataset.slug ?? "")?.performances ?? []).map((item: PerformanceStat)=>seasonName(item.season)).filter(Boolean)));
+   const personStats=stats.get(card.dataset.slug ?? "");
+   const rawSeasons=personStats?.seasons?.length ? personStats.seasons : (personStats?.performances ?? []).map((item: PerformanceStat)=>item.season);
+   const seasonLabels=Array.from(new Set(rawSeasons.map((value: string | number)=>seasonName(value)).filter(Boolean)))
+    .sort((a,b)=>a==="Битва Сезонов"?1:b==="Битва Сезонов"?-1:Number.parseInt(a)-Number.parseInt(b));
    if(seasonNode) { seasonNode.replaceChildren(); seasonLabels.forEach(label=>{const badge=document.createElement("span");badge.className="season-badge";badge.textContent=label;seasonNode.append(badge);}); }
    if(p) p.textContent=counts.total+" "+pluralPerformances(counts.total);
   });
