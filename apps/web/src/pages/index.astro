@@ -59,13 +59,15 @@ const navigation = [
         </details>
       </header>
 
+      <div class="fan-disclaimer" role="note">Сайт не является официальным сайтом шоу «Ну-ка, все вместе!»</div>
+
       <main>
         <section class="hero" aria-labelledby="hero-title">
           <div class="hero-backdrop"></div>
           <div class="hero-grain"></div>
           <div class="hero-content">
             <div class="eyebrow"><span></span> МУЗЫКА. ЭМОЦИИ. 100 ГОЛОСОВ.</div>
-            <h1 id="hero-title">Когда звучит<br /><em>каждый голос.</em></h1>
+            <h1 id="hero-title" class="hero-title-gradient">Архив шоу<br /><em>«Ну-ка, все вместе»</em><span>от фанатов шоу</span></h1>
             <p class="hero-description">
               Большой фанатский архив шоу «Ну-ка, все вместе!» —
               выступления, участники, сезоны и истории за каждой оценкой.
@@ -109,6 +111,25 @@ const navigation = [
               <span>{stat.label}</span>
             </div>
           ))}
+        </section>
+
+
+
+        <section class="favorites-section section" id="favorites" aria-labelledby="favorites-title">
+          <div class="favorites-heading">
+            <div>
+              <span class="section-kicker">НАРОДНЫЙ ВЫБОР</span>
+              <h2 id="favorites-title">Любимцы <em>зрителей.</em></h2>
+            </div>
+            <p>Три участника, чьи выступления особенно полюбились нашей аудитории.</p>
+          </div>
+          <div class="favorites-empty">
+            <span class="favorites-star" aria-hidden="true">✳</span>
+            <div>
+              <strong>Рейтинг зрительских симпатий</strong>
+              <p>Скоро здесь появится тройка лидеров, сформированная на основе голосов посетителей архива.</p>
+            </div>
+          </div>
         </section>
 
         <section class="archive-section section" id="archive">
@@ -589,4 +610,44 @@ const navigation = [
     :global(html) { scroll-behavior: auto; }
     *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
   }
+
+  .fan-disclaimer {
+    position: relative; z-index: 5;
+    padding: 12px 20px; text-align: center;
+    color: #bdb3a5; background: #19151d;
+    border-bottom: 1px solid rgba(216,187,133,.22);
+    font-size: 10px; font-weight: 600; letter-spacing: .055em;
+  }
+  .hero-title-gradient em {
+    display: inline-block; font-style: normal;
+    background: linear-gradient(100deg, #f4dfb4 0%, #cda66b 22%, #fff0c9 43%, #b88b58 64%, #f3d8a4 82%, #c5a06b 100%);
+    background-size: 220% auto; background-clip: text; -webkit-background-clip: text;
+    color: transparent; animation: title-shimmer 7s linear infinite;
+  }
+  .hero-title-gradient span {
+    display: block; margin-top: 17px; color: rgba(255,250,242,.76);
+    font: 600 clamp(12px, 1.25vw, 16px)/1.4 'DM Sans', sans-serif;
+    letter-spacing: .18em; text-transform: uppercase;
+  }
+  @keyframes title-shimmer { to { background-position: 220% center; } }
+  .favorites-section { padding-top: 15px; padding-bottom: 78px; }
+  .favorites-heading { display: flex; align-items: end; justify-content: space-between; gap: 35px; margin-bottom: 26px; }
+  .favorites-heading h2 { margin: 12px 0 0; color: #f7f0e7; font: 500 clamp(36px, 4.5vw, 54px)/1.02 Georgia, serif; letter-spacing: -.045em; }
+  .favorites-heading h2 em { color: #d8bb85; font-weight: 400; }
+  .favorites-heading > p { width: min(360px, 42%); margin: 0 0 4px; color: #aaa1ac; font-size: 12px; line-height: 1.8; }
+  .favorites-empty { display: flex; align-items: center; gap: 20px; padding: 25px 28px; border: 1px solid #d8bb8538; border-radius: 4px; background: linear-gradient(110deg, #28212b, #19161f); }
+  .favorites-star { color: #d8bb85; font-size: 33px; }
+  .favorites-empty strong { color: #f3e8d8; font: 500 20px Georgia, serif; }
+  .favorites-empty p { max-width: 650px; margin: 7px 0 0; color: #aaa1ac; font-size: 11px; line-height: 1.7; }
+  @media (max-width: 640px) {
+    .fan-disclaimer { padding: 10px 16px; font-size: 9px; line-height: 1.5; }
+    .hero-title-gradient span { margin-top: 13px; font-size: 10px; }
+    .favorites-section { padding-top: 0; padding-bottom: 58px; }
+    .favorites-heading { display: block; }
+    .favorites-heading h2 { font-size: 40px; }
+    .favorites-heading > p { width: 100%; margin-top: 14px; }
+    .favorites-empty { align-items: flex-start; padding: 20px 17px; gap: 13px; }
+    .favorites-empty strong { font-size: 17px; }
+  }
+
 </style>
