@@ -1,0 +1,20 @@
+{
+  "name": "nukavsevmeste-v3",
+  "private": true,
+  "version": "3.0.0",
+  "workspaces": [
+    "apps/web",
+    "apps/api"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace @nuka/web",
+    "build:web": "npm run build --workspace @nuka/web",
+    "check:web": "npm run check --workspace @nuka/web",
+    "dev:api": "npm run dev --workspace @nuka/api",
+    "deploy:api": "npm run deploy --workspace @nuka/api",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,1427 @@
+---
+export const prerender = true;
+
+const title = "Ну-ка, все вместе! — архив выступлений и участников";
+const description = "Фанатский архив шоу «Ну-ка, все вместе!»: выступления, участники, сезоны, эксперты и стобальные номера.";
+const stats = [
+  { value: "9", label: "сезонов" },
+  { value: "112", label: "участников" },
+  { value: "259", label: "выступлений" },
+  { value: "18", label: "экспертов" },
+];
+const navigation = [
+  { label: "Архив", href: "#archive" },
+  { label: "Выпуски", href: "/seasons/" },
+  { label: "Рейтинг", href: "/rating/" },
+  { label: "Участники", href: "/profiles/" },
+  { label: "Эксперты", href: "/experts/" },
+  { label: "Победители", href: "/winners/" },
+  { label: "О проекте", href: "#about" },
+];
+---
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#111015" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="canonical" href="https://nukavsevmeste.org/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ну-ка, все вместе! — фан-архив" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content="https://nukavsevmeste.org/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="site-shell" id="top">
+      <div class="fan-disclaimer" role="note">Сайт не является официальным сайтом шоу «Ну-ка, все вместе!»</div>
+      <header class="site-header">
+        <a class="brand" href="/" aria-label="На главную">
+          <span class="brand-mark">N</span>
+          <span class="brand-copy">
+            <strong>НУ-КА, ВСЕ ВМЕСТЕ!</strong>
+            <small>НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</small>
+          </span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Основная навигация">
+          {navigation.map((item) => <a href={item.href}>{item.label}</a>)}
+        </nav>
+
+        <details class="mobile-nav">
+          <summary aria-label="Открыть меню">
+            <span></span><span></span>
+          </summary>
+          <nav aria-label="Мобильная навигация">
+            {navigation.map((item) => <a href={item.href}>{item.label}</a>)}
+          </nav>
+        </details>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-backdrop"></div>
+          <div class="hero-grain"></div>
+          <div class="hero-content">
+            <div class="eyebrow"><span></span> МУЗЫКА. ЭМОЦИИ. 100 ГОЛОСОВ.</div>
+            <h1 id="hero-title" class="hero-title-gradient">Архив шоу<br /><em>«Ну-ка, все вместе»</em><span>от фанатов шоу</span></h1>
+            <p class="hero-description">
+              Большой фанатский архив шоу «Ну-ка, все вместе!» —
+              выступления, участники, сезоны и истории за каждой оценкой.
+            </p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="/profiles/">
+                Все выступления <span class="arrow-mark" aria-hidden="true"></span>
+              </a>
+              <a class="button button-quiet" href="/profiles/?filter=hundreds">
+                 Стобальные выступления
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-side-note">
+            <span class="side-line"></span>
+            <span>ГОЛОСА, КОТОРЫЕ<br />ОСТАЮТСЯ С НАМИ</span>
+          </div>
+
+          <div class="hero-score" aria-label="100 баллов">
+            <span class="score-overline">ИДЕАЛЬНОЕ ВЫСТУПЛЕНИЕ</span>
+            <strong>100</strong>
+            <span class="score-caption">БАЛЛОВ</span>
+            
+          </div>
+
+          <a class="scroll-cue" href="#numbers">
+            <span>ЛИСТАЙТЕ НИЖЕ</span>
+            <i aria-hidden="true"></i>
+          </a>
+        </section>
+
+        <section class="numbers" id="numbers" aria-label="Архив в цифрах">
+          <div class="numbers-intro">
+            <span class="section-kicker">В ЦИФРАХ</span>
+            <p>История проекта<br />в одном месте.</p>
+          </div>
+          {stats.map((stat) => (
+            <div class="stat">
+              <strong>{stat.value}</strong>
+              <span>{stat.label}</span>
+            </div>
+          ))}
+        </section>
+
+
+
+        <section class="favorites-section section" id="favorites" aria-labelledby="favorites-title">
+          <div class="favorites-heading">
+            <div>
+              <span class="section-kicker">НАРОДНЫЙ ВЫБОР</span>
+              <h2 id="favorites-title">Любимцы <em>зрителей.</em></h2>
+            </div>
+            <p>Три участника, чьи выступления особенно полюбились нашей аудитории.</p>
+          </div>
+          <div class="favorites-grid" id="favorites-list" aria-live="polite">
+            <div class="favorites-empty"><div><strong>Загружаем рейтинг зрителей…</strong><p>Собираем результаты голосования по выступлениям.</p></div></div>
+          </div>
+        </section>
+
+        <section class="archive-section section" id="archive">
+          <div class="section-heading">
+            <div>
+              <span class="section-kicker">ОТКРОЙТЕ ДЛЯ СЕБЯ</span>
+              <h2>Весь мир шоу.<br /><em>В одном архиве.</em></h2>
+            </div>
+            <p class="section-intro">
+              От первого выхода на сцену до тех самых ста баллов.
+              Находите выступления, возвращайтесь к любимым голосам
+              и открывайте новые имена.
+            </p>
+          </div>
+
+          <div class="feature-grid">
+            <a class="feature-card feature-main" href="/profiles/?filter=hundreds" id="perfect">
+              <div class="feature-card-top">
+                <span class="feature-index">01 / ОСОБЕННОЕ</span>
+                <span class="feature-arrow" aria-hidden="true"></span>
+              </div>
+              <div class="hundred-art" aria-hidden="true">
+                <span>100</span><i></i>
+              </div>
+              <div class="feature-card-bottom">
+                <div>
+                  <h3>Стобальные<br />выступления</h3>
+                  <p>Моменты, когда зал единогласно встаёт.</p>
+                </div>
+                <span class="round-arrow" aria-hidden="true"></span>
+              </div>
+            </a>
+
+            <a class="feature-card feature-seasons" href="/seasons/" id="seasons">
+              <div class="feature-card-top">
+                <span class="feature-index">02 / ПУТЕШЕСТВИЕ</span>
+                <span class="feature-arrow" aria-hidden="true"></span>
+              </div>
+              <div class="season-art" aria-hidden="true">
+                <span class="season-number">09</span>
+                <span class="season-orbit orbit-one"></span>
+                <span class="season-orbit orbit-two"></span>
+                <span class="season-orbit orbit-three"></span>
+              </div>
+              <div class="feature-card-bottom">
+                <div>
+                  <h3>Все сезоны</h3>
+                  <p>Каждый этап большой музыкальной истории.</p>
+                </div>
+                <span class="round-arrow" aria-hidden="true"></span>
+              </div>
+            </a>
+
+            <a class="feature-card feature-people" href="/profiles/" id="participants">
+              <div class="feature-card-top">
+                <span class="feature-index">03 / ГЛАВНЫЕ ГЕРОИ</span>
+                <span class="feature-arrow" aria-hidden="true"></span>
+              </div>
+              <div class="people-art" aria-hidden="true">
+                <span class="people-circle circle-a"></span>
+                <span class="people-circle circle-b"></span>
+                <span class="people-circle circle-c"></span>
+                <span class="people-word">ГОЛОСА</span>
+              </div>
+              <div class="feature-card-bottom">
+                <div>
+                  <h3>Участники</h3>
+                  <p>Люди, чьи выступления хочется переслушивать.</p>
+                </div>
+                <span class="round-arrow" aria-hidden="true"></span>
+              </div>
+            </a>
+
+            <a class="feature-card feature-experts" href="/experts/" id="experts">
+              <div class="feature-card-top">
+                <span class="feature-index">04 / СТЕНА СОТНИ</span>
+                <span class="feature-arrow" aria-hidden="true"></span>
+              </div>
+              <div class="experts-art" aria-hidden="true">
+                <span class="experts-ring"></span>
+                <span class="experts-number">100</span>
+                <span class="experts-label">МНЕНИЙ<br />ОДНА СЦЕНА</span>
+              </div>
+              <div class="feature-card-bottom">
+                <div>
+                  <h3>Эксперты</h3>
+                  <p>Эксперты, которые оценивают каждое выступление.</p>
+                </div>
+                <span class="round-arrow" aria-hidden="true"></span>
+              </div>
+            </a>
+          </div>
+        </section>
+
+        <section class="manifesto" id="event-feature-slot">
+          <div class="manifesto-symbol" aria-hidden="true"></div>
+          <div class="manifesto-copy">
+            <span class="section-kicker">БОЛЬШЕ, ЧЕМ ОЦЕНКИ</span>
+            <h2>У каждого голоса<br />есть <em>своя история.</em></h2>
+            <p>
+              Мы собираем выступления, имена и важные моменты шоу,
+              чтобы к ним можно было возвращаться в любое время.
+            </p>
+          </div>
+          <div class="manifesto-mark" aria-hidden="true">N.</div>
+        </section>
+
+        <section class="about-section section" id="about">
+          <div>
+            <span class="section-kicker">О ФАН-АРХИВЕ</span>
+            <h2>Создано с любовью<br />к <em>музыке и шоу.</em></h2>
+          </div>
+          <div class="about-copy">
+            <p>
+              «Ну-ка, все вместе!» — независимый фанатский архив,
+              посвящённый участникам, экспертам и выступлениям проекта.
+            </p>
+            <p class="disclaimer">
+              Сайт не является официальным ресурсом телеканала,
+              создателей или правообладателей шоу. Все права на
+              название и материалы принадлежат их законным владельцам.
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <a class="footer-brand" href="/">
+          <span class="brand-mark">N</span>
+          <span>НУ-КА, ВСЕ ВМЕСТЕ!</span>
+        </a>
+        <span class="footer-note">НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</span>
+        <a class="back-top" href="#top">НАВЕРХ</a>
+      </footer>
+    </div>
+
+  <script is:inline>
+    (() => {
+      const root = document.getElementById("favorites-list");
+      if (!root) return;
+      const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[char]);
+      const initials = (name) => name.split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase();
+      const slugify = (value) => String(value || "").toLocaleLowerCase("ru").replace(/[а-яё]/g, (char) => ({а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya"})[char] || char).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0,150) || "participant";
+      fetch("/api/audience-ranking.json", { headers: { accept: "application/json" } })
+        .then((response) => {
+          if (!response.ok) throw new Error("ranking");
+          return response.json();
+        })
+        .then(({ ranking }) => {
+          if (!Array.isArray(ranking) || !ranking.length) {
+            root.innerHTML = '<div class="favorites-empty"><div><strong>Пока нет голосов зрителей</strong><p>Любимцы появятся здесь, как только посетители проголосуют за выступления.</p></div></div>';
+            return;
+          }
+          root.innerHTML = ranking.slice(0, 3).map((person, index) => {
+            const photo = person.photo ? '<img loading="lazy" src="' + escapeHtml(person.photo) + '" alt="">' : escapeHtml(initials(person.name));
+            return '<a class="favorite-card" href="/profiles/' + escapeHtml(person.slug || slugify(person.name)) + '/"><span class="favorite-place">' + (index + 1) + ' МЕСТО</span><div class="favorite-photo">' + photo + '</div><div class="favorite-info"><h3 class="favorite-name">' + escapeHtml(person.name) + '</h3><div class="favorite-votes">' + Number(person.yes).toLocaleString("ru-RU") + '</div><div class="favorite-caption">ГОЛОСОВ «ДА»</div></div></a>';
+          }).join("");
+        })
+        .catch(() => {
+          root.innerHTML = '<div class="favorites-empty"><div><strong>Не удалось загрузить рейтинг</strong><p>Попробуйте обновить страницу чуть позже.</p></div></div>';
+        });
+    })();
+  </script>
+
+
+  <script is:inline>
+    (() => {
+      const slot = document.getElementById("event-feature-slot");
+      if (!slot) return;
+
+      const API = "https://api.nukavsevmeste.org/api/events";
+      const fallbackMarkup = slot.innerHTML;
+      const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
+        timeZone: "Asia/Yerevan",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+      const timeFormatter = new Intl.DateTimeFormat("ru-RU", {
+        timeZone: "Asia/Yerevan",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+      let activeEvent = null;
+      let activeSignature = "";
+      let eventParticipants = [];
+      let countdownTimer = 0;
+      let refreshTimer = 0;
+      let loading = false;
+
+      const create = (tag, className, text) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      };
+
+      const pluralEvents = (count) => {
+        const mod100 = count % 100;
+        const mod10 = count % 10;
+        if (mod100 >= 11 && mod100 <= 14) return "событий";
+        if (mod10 === 1) return "событие";
+        if (mod10 >= 2 && mod10 <= 4) return "события";
+        return "событий";
+      };
+
+      const formatNumber = (value) => String(value).padStart(2, "0");
+
+      function profileSlug(value) {
+        const nameAliases = { "дар я манакова": "Дарья Манакова" };
+        const rawName = String(value ?? "")
+          .normalize("NFKC")
+          .replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        const canonicalName = nameAliases[rawName.toLocaleLowerCase("ru")] || rawName;
+        const transliteration = {
+          а:"a", б:"b", в:"v", г:"g", д:"d", е:"e", ё:"e", ж:"zh", з:"z", и:"i", й:"y",
+          к:"k", л:"l", м:"m", н:"n", о:"o", п:"p", р:"r", с:"s", т:"t", у:"u", ф:"f",
+          х:"kh", ц:"ts", ч:"ch", ш:"sh", щ:"shch", ъ:"", ы:"y", ь:"", э:"e", ю:"yu", я:"ya"
+        };
+        const latin = Array.from(canonicalName.toLocaleLowerCase("ru"), character =>
+          transliteration[character] ?? character
+        ).join("");
+        const slug = latin.replace(/[^a-z0-9]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 150);
+        return ({ "dar-ya-manakova": "darya-manakova" })[slug] || slug || "participant";
+      }
+
+      function isHiddenParticipant(person) {
+        const value = person?.hidden;
+        return value === true || value === 1 || ["true", "1"].includes(String(value ?? "").trim().toLowerCase());
+      }
+
+      function renderEventProfiles(section, profileKeys, participants) {
+        const heading = create("div", "event-feature-participants-heading", "УЧАСТНИКИ СОБЫТИЯ");
+        const grid = create("div", "event-feature-participant-grid");
+        const groups = new Map();
+
+        (Array.isArray(participants) ? participants : []).filter(person => person && !isHiddenParticipant(person)).forEach(person => {
+          const firstName = String(person.firstName ?? person.first_name ?? "");
+          const lastName = String(person.lastName ?? person.last_name ?? "");
+          const name = (firstName + " " + lastName).trim();
+          const key = name.toLocaleLowerCase("ru");
+          if (!key) return;
+          if (!groups.has(key)) groups.set(key, { name, items: [] });
+          groups.get(key).items.push(person);
+        });
+
+        (Array.isArray(profileKeys) ? profileKeys : []).forEach(profileKey => {
+          const person = groups.get(String(profileKey ?? "").toLocaleLowerCase("ru"));
+          if (!person) return;
+
+          const card = create("a", "event-feature-participant-card");
+          card.href = "/profiles/" + profileSlug(person.name) + "/";
+          card.setAttribute("aria-label", "Открыть профиль: " + person.name);
+
+          const photo = person.items.find(item => item.primaryPhoto)?.primaryPhoto ||
+            person.items.flatMap(item => [
+              ...(Array.isArray(item.photos) ? item.photos : []),
+              item.photo || ""
+            ]).find(Boolean) || "";
+          const photoWrap = create("span", "event-feature-participant-photo");
+
+          if (photo) {
+            const image = create("img");
+            image.src = photo;
+            image.alt = "Фото: " + person.name;
+            image.loading = "lazy";
+            photoWrap.append(image);
+          } else {
+            const initials = person.name.split(/\s+/).slice(0, 2)
+              .map(part => part[0] || "").join("").toLocaleUpperCase("ru");
+            photoWrap.append(create("span", "event-feature-participant-placeholder", initials));
+          }
+
+          const name = create("span", "event-feature-participant-name", person.name);
+          card.append(photoWrap, name);
+          grid.append(card);
+        });
+
+        section.replaceChildren(heading, grid);
+        section.hidden = grid.children.length === 0;
+      }
+
+      function renderEvent(event, totalEvents, participants) {
+        const date = new Date(event.dateTime);
+        const section = create("section", "event-feature");
+        section.id = "event-feature-slot";
+        section.setAttribute("aria-labelledby", "event-feature-title");
+
+        const backdrop = create("div", "event-feature-backdrop");
+        backdrop.setAttribute("aria-hidden", "true");
+        const rings = create("div", "event-feature-rings");
+        rings.setAttribute("aria-hidden", "true");
+        const watermark = create("div", "event-feature-watermark", "N.");
+        watermark.setAttribute("aria-hidden", "true");
+
+        const content = create("div", "event-feature-copy");
+        const kicker = create("div", "event-feature-kicker");
+        const liveDot = create("span", "event-feature-live-dot");
+        liveDot.setAttribute("aria-hidden", "true");
+        kicker.append(liveDot, create("span", "", "БЛИЖАЙШЕЕ СОБЫТИЕ"));
+        if (totalEvents > 1) {
+          kicker.append(create("span", "event-feature-index", "01 / " + formatNumber(totalEvents)));
+        }
+
+        const title = create("h2", "", event.title);
+        title.id = "event-feature-title";
+        const details = create("div", "event-feature-details");
+        details.append(
+          create("span", "event-feature-date", dateFormatter.format(date)),
+          create("span", "event-feature-time", timeFormatter.format(date) + " · ЕРЕВАН")
+        );
+
+        const description = create("p", "event-feature-description", "До начала события осталось");
+        const action = create("a", "event-feature-action", "ОТКРЫТЬ КАТАЛОГ УЧАСТНИКОВ");
+        action.href = "/profiles/";
+        const arrow = create("span", "event-feature-action-arrow", "↗");
+        arrow.setAttribute("aria-hidden", "true");
+        action.append(arrow);
+
+        content.append(kicker, title, details, description, action);
+
+        const timer = create("div", "event-feature-timer");
+        timer.setAttribute("role", "timer");
+        timer.setAttribute("aria-label", "Обратный отсчёт до события");
+        timer.append(create("div", "event-feature-timer-label", "ОБРАТНЫЙ ОТСЧЁТ"));
+
+        const units = create("div", "event-feature-countdown");
+        [
+          ["days", "ДНЕЙ"],
+          ["hours", "ЧАСОВ"],
+          ["minutes", "МИНУТ"],
+          ["seconds", "СЕКУНД"]
+        ].forEach(([key, label]) => {
+          const unit = create("div", "event-countdown-unit");
+          const value = create("strong", "", "00");
+          value.dataset.eventUnit = key;
+          const caption = create("span", "", label);
+          unit.append(value, caption);
+          units.append(unit);
+        });
+        timer.append(units);
+
+        const timerNote = create("div", "event-feature-timer-note", "ДО ВАЖНОГО МОМЕНТА");
+        timer.append(timerNote);
+
+        const side = create("div", "event-feature-side");
+        const participantsSection = create("div", "event-feature-participants-list-section");
+        participantsSection.hidden = true;
+        renderEventProfiles(participantsSection, event.profiles, participants);
+        side.append(rings, watermark, timer, participantsSection);
+
+        section.append(backdrop, content, side);
+        const currentSlot = document.getElementById("event-feature-slot") || slot;
+        currentSlot.replaceWith(section);
+        activeEvent = event;
+        updateCountdown();
+      }
+
+      function restoreFallback() {
+        const current = document.getElementById("event-feature-slot");
+        if (!current) return;
+        current.className = "manifesto";
+        current.innerHTML = fallbackMarkup;
+        activeEvent = null;
+        activeSignature = "";
+        if (countdownTimer) {
+          window.clearInterval(countdownTimer);
+          countdownTimer = 0;
+        }
+      }
+
+      function updateCountdown() {
+        if (!activeEvent) return;
+        const target = Date.parse(activeEvent.dateTime);
+        if (!Number.isFinite(target)) return;
+        const distance = target - Date.now();
+        if (distance <= 0) {
+          if (countdownTimer) {
+            window.clearInterval(countdownTimer);
+            countdownTimer = 0;
+          }
+          loadEvents();
+          return;
+        }
+
+        const totalSeconds = Math.floor(distance / 1000);
+        const values = {
+          days: Math.floor(totalSeconds / 86400),
+          hours: Math.floor((totalSeconds % 86400) / 3600),
+          minutes: Math.floor((totalSeconds % 3600) / 60),
+          seconds: totalSeconds % 60
+        };
+        const current = document.getElementById("event-feature-slot");
+        if (!current) return;
+        Object.entries(values).forEach(([key, value]) => {
+          const node = current.querySelector('[data-event-unit="' + key + '"]');
+          if (node) node.textContent = formatNumber(value);
+        });
+        const timer = current.querySelector('[role="timer"]');
+        if (timer) {
+          timer.setAttribute("aria-label",
+            values.days + " дней, " + values.hours + " часов, " +
+            values.minutes + " минут, " + values.seconds + " секунд до события"
+          );
+        }
+      }
+
+      async function loadEvents() {
+        if (loading) return;
+        loading = true;
+        try {
+          const [response, peopleResponse] = await Promise.all([
+            fetch(API, {
+              headers: { accept: "application/json" },
+              cache: "no-store"
+            }),
+            fetch("https://api.nukavsevmeste.org/api/participants", {
+              headers: { accept: "application/json" },
+              cache: "no-store"
+            }).catch(() => null)
+          ]);
+          if (!response.ok) throw new Error("Events unavailable");
+          const data = await response.json();
+          let peopleData = { participants: [] };
+          if (peopleResponse?.ok) {
+            try { peopleData = await peopleResponse.json(); } catch { peopleData = { participants: [] }; }
+          }
+          eventParticipants = Array.isArray(peopleData.participants)
+            ? peopleData.participants.filter(person => person && !isHiddenParticipant(person))
+            : [];
+          const now = Date.now();
+          const events = (Array.isArray(data.events) ? data.events : [])
+            .filter((event) => event && typeof event.title === "string" &&
+              Number.isFinite(Date.parse(event.dateTime)) && Date.parse(event.dateTime) > now)
+            .sort((a, b) => Date.parse(a.dateTime) - Date.parse(b.dateTime));
+
+          if (!events.length) {
+            if (activeEvent) restoreFallback();
+            return;
+          }
+
+          const next = events[0];
+          const signature = JSON.stringify({
+            id: next.id ?? "",
+            title: next.title,
+            dateTime: next.dateTime,
+            profiles: Array.isArray(next.profiles) ? next.profiles : []
+          });
+          if (signature !== activeSignature) {
+            activeSignature = signature;
+            renderEvent(next, events.length, eventParticipants);
+            if (!countdownTimer) countdownTimer = window.setInterval(updateCountdown, 1000);
+          } else {
+            activeEvent = next;
+            const current = document.getElementById("event-feature-slot");
+            const participantsSection = current?.querySelector(".event-feature-participants-list-section");
+            if (participantsSection) renderEventProfiles(participantsSection, next.profiles, eventParticipants);
+            updateCountdown();
+            const index = document.querySelector(".event-feature-index");
+            if (index) index.textContent = "01 / " + formatNumber(events.length);
+          }
+        } catch {
+          // Keep the original manifesto visible if the event API is temporarily unavailable.
+        } finally {
+          loading = false;
+        }
+      }
+
+      loadEvents();
+      refreshTimer = window.setInterval(loadEvents, 60000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") loadEvents();
+      });
+      window.addEventListener("pagehide", () => {
+        if (countdownTimer) window.clearInterval(countdownTimer);
+        if (refreshTimer) window.clearInterval(refreshTimer);
+      }, { once: true });
+    })();
+  </script>
+
+  </body>
+</html>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+  :global(*) { box-sizing: border-box; }
+  :global(html) { scroll-behavior: smooth; background: #111015; }
+  :global(body) {
+    margin: 0;
+    color: #f5f0e8;
+    background: #111015;
+    font-family: 'DM Sans', 'Manrope', Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  :global(body::selection) { background: #d7b77a; color: #17131b; }
+  :global(a) { color: inherit; }
+  .site-shell { width: 100%; overflow: hidden; }
+  .site-header {
+    position: absolute;
+    z-index: 10;
+    top: 42px; left: 0; right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: min(1440px, 100%);
+    margin: auto;
+    padding: 27px clamp(22px, 6vw, 88px);
+    border-bottom: 1px solid rgba(255,255,255,.14);
+  }
+  .brand, .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+  }
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 39px; height: 39px;
+    border: 1px solid rgba(224,195,139,.8);
+    color: #e3c58d;
+    font: 600 22px Georgia, serif;
+    transform: rotate(45deg);
+  }
+  .brand-mark::first-letter { transform: rotate(-45deg); }
+  .brand-copy { display: grid; gap: 4px; }
+  .brand-copy strong { color: #fffaf2; font-size: 11px; letter-spacing: .13em; }
+  .brand-copy small { color: #b6aeb8; font-size: 8px; letter-spacing: .19em; }
+  .desktop-nav { display: flex; align-items: center; gap: clamp(18px, 3vw, 42px); }
+  .desktop-nav a {
+    position: relative; display: inline-flex; align-items: center; min-height: 42px; padding: 0 3px;
+    color: #fffaf2; text-decoration: none; font-size: 12px; font-weight: 800; letter-spacing: .035em;
+    text-shadow: 0 1px 12px #000b; transition: color .2s ease, transform .2s ease, text-shadow .2s ease;
+  }
+  .desktop-nav a::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 3px; height: 2px;
+    border-radius: 2px; background: #e6c88f; transform: scaleX(0); transform-origin: left;
+    transition: transform .22s ease;
+  }
+  .desktop-nav a:hover, .desktop-nav a:focus-visible {
+    color: #f2d59d; transform: translateY(-2px); text-shadow: 0 0 16px #e6c88f66;
+  }
+  .desktop-nav a:hover::after, .desktop-nav a:focus-visible::after { transform: scaleX(1); }
+  .mobile-nav { display: none; position: relative; }
+  .mobile-nav summary {
+    display: grid; align-content: center; gap: 6px;
+    width: 43px; height: 43px; padding: 11px;
+    border: 1px solid #ffffff55; border-radius: 50%;
+    list-style: none; cursor: pointer;
+  }
+  .mobile-nav summary::-webkit-details-marker { display: none; }
+  .mobile-nav summary span { display: block; height: 1px; background: #fff; }
+  .mobile-nav nav {
+    position: absolute; top: 54px; right: 0;
+    display: grid; min-width: 190px; padding: 8px;
+    border: 1px solid #ffffff20; border-radius: 12px;
+    background: #211c27; box-shadow: 0 18px 40px #0008;
+  }
+  .mobile-nav nav a { padding: 12px; color: #f6eee4; text-decoration: none; font-size: 13px; }
+  .mobile-nav nav a:hover { background: #ffffff12; }
+
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-height: min(850px, 100svh);
+    min-height: max(690px, 100svh);
+    padding: 145px clamp(22px, 10vw, 148px) 125px;
+    overflow: hidden;
+    background: #19131e;
+  }
+  .hero-backdrop {
+    position: absolute; z-index: -3; inset: -2%;
+    background:
+      linear-gradient(90deg, rgba(13,10,17,.96) 0%, rgba(16,11,19,.84) 39%, rgba(18,12,22,.38) 72%, rgba(12,10,16,.52) 100%),
+      linear-gradient(0deg, #111015 0%, transparent 25%, transparent 78%, rgba(10,8,14,.3) 100%),
+      url('https://tvmag.ru/upload/iblock/a03/hw0423ryj2i.jpg') center 40% / cover no-repeat;
+    filter: saturate(.72);
+    transform: scale(1.02);
+  }
+  .hero-grain {
+    position: absolute; z-index: -2; inset: 0; pointer-events: none;
+    opacity: .13;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.4'/%3E%3C/svg%3E");
+  }
+  .hero-content { position: relative; z-index: 2; width: min(690px, 100%); }
+  .eyebrow, .section-kicker {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: #d8bb85; font-size: 9px; font-weight: 800;
+    letter-spacing: .23em; text-transform: uppercase;
+  }
+  .eyebrow span { width: 25px; height: 1px; background: #d8bb85; }
+  h1, h2, h3, p { margin-top: 0; }
+  .hero h1 {
+    margin: 27px 0 23px;
+    color: #fffaf2;
+    font: 500 clamp(58px, 8.1vw, 112px)/.94 Georgia, 'Times New Roman', serif;
+    letter-spacing: -.055em;
+  }
+  .hero h1 em, .section-heading h2 em, .manifesto h2 em, .about-section h2 em {
+    color: #d8bb85; font-weight: 400;
+  }
+  .hero-description {
+    max-width: 490px; margin-bottom: 32px;
+    color: rgba(246,239,230,.72);
+    font-size: clamp(14px, 1.25vw, 16px); line-height: 1.8;
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; }
+  .button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 24px;
+    min-height: 51px; padding: 0 21px;
+    border: 1px solid transparent; border-radius: 3px;
+    text-decoration: none; font-size: 11px; font-weight: 800;
+    letter-spacing: .035em; transition: transform .2s, background .2s, border-color .2s;
+  }
+  .button:hover { transform: translateY(-2px); }
+  .button-primary { background: #d6b77f; color: #211a21; }
+  .button-primary:hover { background: #e7ca94; }
+  .button-primary .arrow-mark { flex: 0 0 16px; width: 16px; height: 16px; }
+  .button-quiet { border-color: rgba(255,255,255,.28); color: #f5eee5; background: rgba(255,255,255,.04); }
+  .button-quiet:hover { border-color: #d6b77f; background: rgba(255,255,255,.1); }
+  .button-star { color: #e0c18a; font-size: 18px; }
+  .hero-side-note {
+    position: absolute; right: clamp(24px, 7vw, 100px); top: 43%;
+    display: flex; align-items: center; gap: 13px;
+    color: rgba(255,255,255,.65); font-size: 8px;
+    font-weight: 700; letter-spacing: .2em; line-height: 1.7;
+  }
+  .side-line { display: block; width: 37px; height: 1px; background: #d8bb85; }
+  .hero-score {
+    position: absolute; right: clamp(30px, 12vw, 175px); bottom: 105px;
+    display: grid; grid-template-columns: auto auto; align-items: end;
+    width: 210px; padding: 18px 20px 17px;
+    border: 1px solid rgba(231,205,157,.5);
+    background: rgba(22,17,25,.54); backdrop-filter: blur(12px);
+    box-shadow: 0 18px 50px #0004;
+  }
+  .score-overline { grid-column: 1/-1; color: #d8bb85; font-size: 7px; font-weight: 800; letter-spacing: .16em; }
+  .hero-score strong { color: #fff9ee; font: 500 68px/.95 Georgia, serif; letter-spacing: -.07em; }
+  .score-caption { padding: 0 0 8px 7px; color: #d8bb85; font-size: 10px; font-weight: 800; letter-spacing: .17em; }
+  .score-decoration { position: absolute; right: 16px; top: 34px; color: #d8bb85; opacity: .65; font-size: 19px; }
+  .scroll-cue {
+    position: absolute; bottom: 36px; left: clamp(22px, 10vw, 148px);
+    display: flex; align-items: center; gap: 13px;
+    color: rgba(255,255,255,.55); text-decoration: none;
+    font-size: 8px; font-weight: 800; letter-spacing: .2em;
+  }
+  .scroll-cue i { position: relative; display: block; width: 10px; height: 10px; color: #d8bb85; font-size: 0; font-style: normal; }
+  .scroll-cue i::before { content: ""; position: absolute; top: 0; left: 1px; width: 7px; height: 7px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: rotate(45deg); }
+
+  .numbers {
+    display: grid; grid-template-columns: 1.25fr repeat(4, 1fr);
+    align-items: center; gap: 20px;
+    width: min(1180px, calc(100% - 64px)); margin: -1px auto 0;
+    padding: 35px 0 39px; border-bottom: 1px solid #ffffff1b;
+  }
+  .numbers-intro p { margin: 9px 0 0; color: #e8dfd4; font: 16px/1.35 Georgia, serif; }
+  .stat { display: grid; gap: 5px; padding-left: 24px; border-left: 1px solid #ffffff20; }
+  .stat strong { color: #e2c48d; font: 500 clamp(30px, 3.4vw, 43px)/1 Georgia, serif; letter-spacing: -.04em; }
+  .stat span { color: #a69da8; font-size: 10px; font-weight: 600; letter-spacing: .08em; }
+
+  .section { width: min(1180px, calc(100% - 64px)); margin-inline: auto; }
+  .archive-section { padding-top: 112px; padding-bottom: 115px; }
+  .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 40px; margin-bottom: 42px; }
+  .section-heading h2, .about-section h2 {
+    margin: 13px 0 0; color: #f7f0e7;
+    font: 500 clamp(38px, 5vw, 60px)/1.02 Georgia, serif; letter-spacing: -.045em;
+  }
+  .section-intro { width: min(390px, 42%); margin: 0 0 5px; color: #aaa1ac; font-size: 13px; line-height: 1.85; }
+  .feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(260px, 1fr)); gap: 15px; }
+  .feature-card {
+    position: relative; isolation: isolate; display: flex; flex-direction: column;
+    justify-content: space-between; min-width: 0; padding: 22px 24px;
+    overflow: hidden; border: 1px solid #ffffff1c; border-radius: 5px;
+    color: #fff9ef; text-decoration: none;
+    transition: transform .25s, border-color .25s, box-shadow .25s;
+  }
+  .feature-card:hover { transform: translateY(-4px); border-color: #d9bd8b88; box-shadow: 0 18px 38px #0003; }
+  .feature-main { background: linear-gradient(145deg, #3d2b3c, #1c1723 72%); }
+  .feature-seasons { background: linear-gradient(140deg, #26363a, #182126); }
+  .feature-people { background: linear-gradient(140deg, #49313b, #241a29); }
+  .feature-experts { background: linear-gradient(140deg, #34304a, #1c1a2b); }
+  .feature-card-top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; }
+  .feature-index { color: #d1bd9d; font-size: 8px; font-weight: 800; letter-spacing: .19em; }
+  .feature-arrow { position: relative; display: inline-grid; place-items: center; flex: 0 0 20px; width: 20px; height: 20px; color: #d8bb85; font-size: 0; transition: transform .2s; }
+
+  .arrow-mark, .feature-arrow, .round-arrow { position: relative; }
+  .arrow-mark::before, .feature-arrow::before, .round-arrow::before {
+    content: ""; width: 8px; height: 8px;
+    border-top: 1.6px solid currentColor; border-right: 1.6px solid currentColor;
+    transform: translate(-1px, 1px);
+  }
+  .arrow-mark::after, .feature-arrow::after, .round-arrow::after {
+    content: ""; position: absolute; width: 12px; height: 1.5px;
+    background: currentColor; transform: rotate(-45deg);
+  }
+
+  .feature-card:hover .feature-arrow { transform: translate(3px,-3px); }
+  .feature-card-bottom { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: end; gap: 12px; }
+  .feature-card h3 { margin: 0 0 8px; color: #fff8ed; font: 500 clamp(23px, 2.6vw, 31px)/1.04 Georgia, serif; letter-spacing: -.025em; }
+  .feature-card p { max-width: 260px; margin: 0; color: #b8aeb8; font-size: 10px; line-height: 1.6; }
+  .round-arrow { position: relative; display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border: 1px solid #ffffff48; border-radius: 50%; color: #e2c48d; font-size: 0; }
+  .hundred-art { position: absolute; inset: 15% 0 auto; display: flex; align-items: center; justify-content: center; color: #d9bd88; }
+  .hundred-art span { font: 500 clamp(125px, 19vw, 240px)/1 Georgia, serif; letter-spacing: -.1em; text-shadow: 0 12px 40px #0005; }
+  .hundred-art i { position: absolute; top: 3%; right: 17%; color: #f2d9a8; font-size: 34px; font-style: normal; }
+  .season-art { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+  .season-number { position: relative; z-index: 1; color: #d6c29d; font: 500 108px/.9 Georgia, serif; letter-spacing: -.08em; }
+  .season-orbit { position: absolute; width: 190px; height: 190px; border: 1px solid #d5c29a40; border-radius: 50%; transform: rotate(-28deg) scaleY(.5); }
+  .orbit-two { width: 245px; height: 245px; transform: rotate(48deg) scaleY(.5); }
+  .orbit-three { width: 290px; height: 290px; transform: rotate(90deg) scaleY(.5); }
+  .people-art { position: absolute; inset: 0; display: grid; place-items: center; }
+  .people-word { position: relative; z-index: 1; color: #f0d7c4; font: 500 40px Georgia, serif; letter-spacing: .05em; }
+  .people-circle { position: absolute; display: grid; place-items: center; width: 70px; height: 70px; border: 1px solid #edc9a84d; border-radius: 50%; color: #f1c79f; font-size: 25px; }
+  .circle-a { left: 17%; top: 20%; }.circle-b { right: 15%; top: 27%; }.circle-c { right: 27%; bottom: 24%; color: #d5b5dc; }
+  .experts-art { position: absolute; inset: 0; display: grid; place-items: center; }
+  .experts-ring { position: absolute; width: 175px; height: 175px; border: 1px solid #d8c4a65c; border-radius: 50%; box-shadow: 0 0 0 15px #d8c4a60b, 0 0 0 31px #d8c4a609; }
+  .experts-number { color: #e0c18e; font: 500 77px Georgia, serif; letter-spacing: -.07em; }
+  .experts-label { position: absolute; right: 18%; bottom: 28%; color: #bdb3c3; font-size: 7px; font-weight: 800; letter-spacing: .17em; line-height: 1.7; }
+
+  .manifesto {
+    position: relative; display: flex; align-items: center; gap: clamp(28px, 8vw, 120px);
+    min-height: 370px; padding: 70px max(32px, calc((100vw - 1180px)/2));
+    overflow: hidden; background: #e7d9c5; color: #2c2228;
+  }
+  .manifesto::before, .manifesto::after { content: ""; position: absolute; border: 1px solid #806a5c26; border-radius: 50%; pointer-events: none; }
+  .manifesto::before { width: 500px; height: 500px; right: -80px; top: -300px; }
+  .manifesto::after { width: 380px; height: 380px; right: 120px; bottom: -300px; }
+  .manifesto-symbol { flex: 0 0 auto; color: #9e7950; font-size: clamp(65px, 10vw, 125px); }
+  .manifesto-copy { position: relative; z-index: 1; max-width: 570px; }
+  .manifesto .section-kicker { color: #8b6848; }
+  .manifesto h2 { margin: 14px 0 14px; font: 500 clamp(37px, 5vw, 59px)/1.02 Georgia, serif; letter-spacing: -.045em; }
+  .manifesto h2 em { color: #8a5d46; }
+  .manifesto p { max-width: 450px; margin: 0; color: #695a55; font-size: 13px; line-height: 1.8; }
+  .manifesto-mark { position: absolute; right: 8%; bottom: -95px; color: #c5b39d; font: 500 350px/.9 Georgia, serif; letter-spacing: -.12em; }
+
+  .about-section { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; padding-top: 100px; padding-bottom: 105px; }
+  .about-section h2 { font-size: clamp(34px, 4.2vw, 51px); }
+  .about-copy { align-self: end; padding-bottom: 4px; }
+  .about-copy > p:first-child { color: #e6dcd1; font: 500 18px/1.65 Georgia, serif; }
+  .disclaimer { margin: 22px 0 0; padding-top: 17px; border-top: 1px solid #ffffff20; color: #8f8791; font-size: 10px; line-height: 1.8; }
+  .site-footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    width: min(1180px, calc(100% - 64px)); margin: auto; padding: 22px 0 28px;
+    border-top: 1px solid #ffffff20;
+  }
+  .footer-brand { gap: 11px; color: #e6ddd3; font-size: 9px; font-weight: 800; letter-spacing: .13em; }
+  .footer-brand .brand-mark { width: 29px; height: 29px; font-size: 16px; }
+  .footer-note, .back-top { color: #8f8791; font-size: 8px; font-weight: 700; letter-spacing: .17em; }
+  .back-top { color: #d7bd8e; text-decoration: none; }
+
+  @media (min-width: 1500px) {
+    .hero { padding-left: max(148px, calc((100vw - 1180px)/2)); }
+    .scroll-cue { left: max(148px, calc((100vw - 1180px)/2)); }
+  }
+  @media (max-width: 900px) {
+    .hero { min-height: 760px; padding-left: 7vw; padding-right: 7vw; }
+    .hero-score { right: 7vw; bottom: 80px; }
+    .hero-side-note { display: none; }
+    .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(230px, 1fr)); }
+    .feature-main, .feature-experts { grid-column: auto; grid-row: auto; }
+    .manifesto { padding-inline: 7vw; }
+  }
+  @media (max-width: 640px) {
+    .site-header { top: 36px; padding: 17px 19px; }
+    .brand-mark { width: 34px; height: 34px; font-size: 19px; }
+    .brand-copy strong { font-size: 9px; }
+    .brand-copy small { font-size: 7px; }
+    .desktop-nav { display: none; }
+    .mobile-nav { display: block; }
+    .hero { min-height: 790px; align-items: flex-start; padding: 190px 24px 170px; }
+    .hero-backdrop {
+      background:
+        linear-gradient(90deg, rgba(13,10,17,.9), rgba(16,11,19,.56)),
+        linear-gradient(0deg, #111015 0%, transparent 48%, rgba(10,8,14,.25) 100%),
+        url('https://tvmag.ru/upload/iblock/a03/hw0423ryj2i.jpg') 56% center / cover no-repeat;
+    }
+    .hero h1 { margin-top: 23px; font-size: clamp(54px, 13vw, 76px); }
+    .hero-description { max-width: 390px; font-size: 13px; line-height: 1.75; }
+    .hero-actions { align-items: stretch; flex-direction: column; width: min(100%, 310px); }
+    .button { justify-content: space-between; min-height: 49px; }
+    .hero-score { right: 24px; bottom: 83px; width: 165px; padding: 13px 15px; }
+    .hero-score strong { font-size: 53px; }
+    .score-overline { font-size: 6px; }
+    .score-caption { font-size: 8px; padding-bottom: 6px; }
+    .scroll-cue { left: 24px; bottom: 31px; }
+    .numbers { grid-template-columns: 1fr 1fr; width: calc(100% - 48px); gap: 22px 13px; padding: 28px 0 32px; }
+    .numbers-intro { grid-column: 1/-1; }
+    .numbers-intro p br { display: none; }
+    .numbers-intro p { margin-top: 6px; }
+    .stat { padding-left: 13px; }
+    .stat strong { font-size: 35px; }
+    .stat span { font-size: 9px; }
+    .section { width: calc(100% - 48px); }
+    .archive-section { padding-top: 75px; padding-bottom: 76px; }
+    .section-heading { display: block; margin-bottom: 27px; }
+    .section-heading h2 { font-size: 43px; }
+    .section-intro { width: 100%; margin-top: 17px; font-size: 12px; }
+    .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(205px, 1fr)); gap: 9px; }
+    .feature-card { padding: 15px 14px; }
+    .feature-seasons, .feature-people, .feature-experts { min-height: 205px; }
+    .feature-index { font-size: 7px; letter-spacing: .12em; }
+    .feature-card h3 { font-size: 22px; }
+    .feature-card p { font-size: 9px; line-height: 1.45; }
+    .round-arrow { flex-basis: 28px; width: 28px; height: 28px; font-size: 13px; }
+    .hundred-art { top: 10%; }
+    .hundred-art span { font-size: 190px; }
+    .hundred-art i { right: 17%; top: 8%; }
+    .season-number { font-size: 85px; }
+    .people-word { font-size: 25px; }
+    .people-circle { width: 47px; height: 47px; font-size: 18px; }
+    .experts-ring { width: 125px; height: 125px; }
+    .experts-number { font-size: 58px; }
+    .experts-label { right: 10%; bottom: 25%; font-size: 6px; }
+    .manifesto { min-height: 340px; padding: 55px 24px; gap: 18px; align-items: flex-start; }
+    .manifesto-symbol { font-size: 53px; padding-top: 3px; }
+    .manifesto h2 { font-size: 39px; }
+    .manifesto p { font-size: 12px; }
+    .manifesto-mark { right: -12px; bottom: -52px; font-size: 230px; }
+    .about-section { grid-template-columns: 1fr; gap: 22px; padding-top: 72px; padding-bottom: 70px; }
+    .about-section h2 { font-size: 42px; }
+    .about-copy > p:first-child { font-size: 16px; }
+    .site-footer { width: calc(100% - 48px); flex-wrap: wrap; gap: 14px; }
+    .footer-note { order: 3; width: 100%; }
+  }
+  @media (max-width: 370px) {
+    .hero { padding-inline: 19px; }
+    .hero h1 { font-size: 51px; }
+    .hero-score { right: 19px; }
+    .section, .numbers, .site-footer { width: calc(100% - 38px); }
+    .feature-grid { grid-template-rows: repeat(2, minmax(190px, 1fr)); }
+    .feature-card { padding: 12px 11px; }
+    .feature-card h3 { font-size: 20px; }
+    .feature-card p { font-size: 8px; }
+    .feature-index { font-size: 6px; }
+    .round-arrow { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html) { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  }
+
+  .fan-disclaimer {
+    position: relative; z-index: 5; padding: 12px 20px; text-align: center;
+    color: #fff4df; background: #241c24; border-bottom: 1px solid #cda96d;
+    font-size: 10px; font-weight: 800; letter-spacing: .055em; text-shadow: 0 1px 8px #0008;
+  }
+  .hero-title-gradient em {
+    display: inline-block; font-style: normal;
+    background: linear-gradient(100deg, #f4dfb4 0%, #cda66b 22%, #fff0c9 43%, #b88b58 64%, #f3d8a4 82%, #c5a06b 100%);
+    background-size: 220% auto; background-clip: text; -webkit-background-clip: text;
+    color: transparent; animation: title-shimmer 7s linear infinite;
+  }
+  .hero-title-gradient span {
+    display: block; margin-top: 17px; color: rgba(255,250,242,.76);
+    font: 600 clamp(12px, 1.25vw, 16px)/1.4 'DM Sans', sans-serif;
+    letter-spacing: .18em; text-transform: uppercase;
+  }
+  @keyframes title-shimmer { to { background-position: 220% center; } }
+  .favorites-section { padding-top: 15px; padding-bottom: 78px; }
+  .favorites-heading { display: flex; align-items: end; justify-content: space-between; gap: 35px; margin-bottom: 26px; }
+  .favorites-heading h2 { margin: 12px 0 0; color: #f7f0e7; font: 500 clamp(36px, 4.5vw, 54px)/1.02 Georgia, serif; letter-spacing: -.045em; }
+  .favorites-heading h2 em { color: #d8bb85; font-weight: 400; }
+  .favorites-heading > p { width: min(360px, 42%); margin: 0 0 4px; color: #aaa1ac; font-size: 12px; line-height: 1.8; }
+  :global(.favorites-empty) { display: flex; align-items: center; gap: 20px; padding: 25px 28px; border: 1px solid #d8bb8538; border-radius: 4px; background: linear-gradient(110deg, #28212b, #19161f); }
+  :global(.favorites-empty strong) { color: #f3e8d8; font: 500 20px Georgia, serif; }
+  :global(.favorites-empty p) { max-width: 650px; margin: 7px 0 0; color: #aaa1ac; font-size: 11px; line-height: 1.7; }
+  @media (max-width: 640px) {
+    .fan-disclaimer { padding: 10px 16px; font-size: 9px; line-height: 1.5; }
+    .hero-title-gradient span { margin-top: 13px; font-size: 10px; }
+    .favorites-section { padding-top: 0; padding-bottom: 58px; }
+    .favorites-heading { display: block; }
+    .favorites-heading h2 { font-size: 40px; }
+    .favorites-heading > p { width: 100%; margin-top: 14px; }
+    :global(.favorites-empty) { align-items: flex-start; padding: 20px 17px; gap: 13px; }
+    :global(.favorites-empty strong) { font-size: 17px; }
+  }
+
+
+  .favorites-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+  }
+  :global(.favorite-card) { text-decoration: none; color: inherit;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    min-height: 150px;
+    padding: 25px 22px;
+    overflow: hidden;
+    border: 1px solid rgba(222, 185, 112, .88);
+    border-radius: 15px;
+    background: linear-gradient(180deg, rgba(46, 39, 34, .66) 0%, rgba(34, 29, 29, .48) 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 231, 183, .06), 0 12px 28px rgba(0, 0, 0, .18);
+    transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+  }
+  :global(.favorite-card)::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 28% 0 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(214, 174, 99, 0) 0%, rgba(185, 139, 65, .10) 58%, rgba(185, 139, 65, .25) 100%);
+  }
+  :global(.favorite-card:hover) {
+    transform: translateY(-3px);
+    border-color: #f0d49b;
+    box-shadow: inset 0 0 0 1px rgba(255, 231, 183, .12), 0 16px 34px rgba(0, 0, 0, .28);
+  }
+  :global(.favorite-place) {
+    position: absolute;
+    top: 13px;
+    right: 16px;
+    color: #f0d49b;
+    font: 700 11px/1 "DM Sans", Arial, sans-serif;
+    letter-spacing: .12em;
+  }
+  :global(.favorite-photo) {
+    display: grid;
+    place-items: center;
+    flex: 0 0 66px;
+    width: 66px;
+    height: 66px;
+    overflow: hidden;
+    border: 1px solid rgba(231, 199, 139, .72);
+    border-radius: 50%;
+    background: rgba(12, 11, 13, .38);
+    color: #fff2d8;
+    font: 600 22px Georgia, serif;
+  }
+  :global(.favorite-photo img) { width: 100%; height: 100%; object-fit: cover; }
+  :global(.favorite-info) { position: relative; z-index: 1; min-width: 0; padding: 10px 20px 0 0; }
+  :global(.favorite-name) {
+    margin: 0 0 10px;
+    color: #fff;
+    font: 800 18px/1.3 "DM Sans", Arial, sans-serif;
+    letter-spacing: -.015em;
+    overflow-wrap: anywhere;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, .85);
+  }
+  :global(.favorite-votes) {
+    color: #ffe0a6;
+    font: 700 27px/1 Georgia, serif;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, .7);
+  }
+  :global(.favorite-caption) {
+    margin-top: 6px;
+    color: #f4e4c9;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, .85);
+  }
+  :global(.favorites-empty) { grid-column: 1 / -1; }
+  @media (max-width: 900px) {
+    .favorites-grid { gap: 12px; }
+    :global(.favorite-card) { gap: 12px; padding: 22px 15px; }
+    :global(.favorite-photo) { flex-basis: 54px; width: 54px; height: 54px; }
+    :global(.favorite-name) { font-size: 16px; }
+  }
+  @media (max-width: 640px) {
+    .favorites-grid { grid-template-columns: 1fr; gap: 12px; }
+    :global(.favorite-card) { min-height: 112px; padding: 18px 20px; }
+    :global(.favorite-photo) { flex-basis: 58px; width: 58px; height: 58px; }
+    :global(.favorite-name) { font-size: 17px; }
+    :global(.favorite-votes) { font-size: 26px; }
+  }
+</style>
+
+
+<style is:global>
+  .event-feature {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(390px, .95fr);
+    align-items: center;
+    gap: clamp(28px, 5vw, 76px);
+    min-height: 390px;
+    padding: clamp(42px, 6vw, 78px) max(32px, calc((100vw - 1180px)/2));
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 83% 49%, rgba(185,145,83,.17), transparent 39%),
+      linear-gradient(115deg, #19151d 0%, #211a24 56%, #17151c 100%);
+    color: #f7f0e6;
+    border-top: 1px solid rgba(221,185,119,.28);
+    border-bottom: 1px solid rgba(221,185,119,.28);
+  }
+  .event-feature::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    opacity: .16;
+    pointer-events: none;
+    background-image: linear-gradient(rgba(226,202,159,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(226,202,159,.12) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: linear-gradient(90deg, transparent, #000 68%);
+  }
+  .event-feature-backdrop {
+    position: absolute;
+    z-index: -1;
+    width: 590px;
+    height: 590px;
+    right: -160px;
+    top: 50%;
+    border: 1px solid rgba(214,180,119,.12);
+    border-radius: 50%;
+    transform: translateY(-50%);
+    box-shadow: 0 0 0 30px rgba(214,180,119,.025), 0 0 0 80px rgba(214,180,119,.02);
+    pointer-events: none;
+  }
+  .event-feature-copy { position: relative; z-index: 2; min-width: 0; }
+  .event-feature-kicker {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    color: #d8bb85;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: .2em;
+  }
+  .event-feature-live-dot {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: #e0bd78;
+    box-shadow: 0 0 0 5px rgba(224,189,120,.12), 0 0 18px rgba(224,189,120,.45);
+  }
+  .event-feature-index {
+    margin-left: 8px;
+    padding-left: 16px;
+    border-left: 1px solid rgba(216,187,133,.32);
+    color: #938779;
+    font-size: 8px;
+    letter-spacing: .16em;
+  }
+  .event-feature-copy h2 {
+    max-width: 680px;
+    margin: 23px 0 18px;
+    color: #fff9ef;
+    font: 500 clamp(38px, 5vw, 62px)/1.02 Georgia, "Times New Roman", serif;
+    letter-spacing: -.045em;
+    overflow-wrap: anywhere;
+  }
+  .event-feature-details {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    color: #d0b887;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .06em;
+  }
+  .event-feature-date::before, .event-feature-time::before {
+    display: inline-block;
+    margin-right: 8px;
+    color: #a98a57;
+  }
+  .event-feature-date::before { content: "ДАТА"; }
+  .event-feature-time::before { content: "ВРЕМЯ"; }
+  .event-feature-participants {
+    margin-top: 17px;
+    color: #9f9689;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: .16em;
+  }
+  .event-feature-description {
+    margin: 22px 0 13px;
+    color: #a8a0a5;
+    font: italic 15px Georgia, "Times New Roman", serif;
+  }
+  .event-feature-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    min-height: 42px;
+    padding: 0 15px;
+    border: 1px solid rgba(216,187,133,.42);
+    border-radius: 3px;
+    color: #e7d1a9;
+    text-decoration: none;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: .16em;
+    transition: background .2s ease, border-color .2s ease, transform .2s ease;
+  }
+  .event-feature-action:hover {
+    transform: translateY(-2px);
+    border-color: #e2c58f;
+    background: rgba(216,187,133,.1);
+  }
+  .event-feature-action-arrow { font-size: 15px; line-height: 1; }
+  .event-feature-side {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    min-width: 0;
+    min-height: 230px;
+  }
+  .event-feature-participants-list-section {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 480px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(220,190,137,.24);
+  }
+  .event-feature-participants-list-section[hidden] { display: none; }
+  .event-feature-participants-heading {
+    margin-bottom: 11px;
+    color: #d8bb85;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: .18em;
+  }
+  .event-feature-participant-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 10px;
+  }
+  .event-feature-participant-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid rgba(220,190,137,.2);
+    border-radius: 8px;
+    background: linear-gradient(145deg, rgba(54,45,45,.82), rgba(29,26,33,.9));
+    color: inherit;
+    text-decoration: none;
+    box-shadow: 0 8px 20px rgba(0,0,0,.16);
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .event-feature-participant-card:hover,
+  .event-feature-participant-card:focus-visible {
+    transform: translateY(-3px);
+    border-color: rgba(232,202,146,.72);
+    box-shadow: 0 12px 25px rgba(0,0,0,.25);
+    outline: none;
+  }
+  .event-feature-participant-photo {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: linear-gradient(135deg, #6c5748, #302530);
+  }
+  .event-feature-participant-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .event-feature-participant-placeholder {
+    color: #e8cf9e;
+    font: 500 28px Georgia, "Times New Roman", serif;
+  }
+  .event-feature-participant-name {
+    display: block;
+    min-height: 38px;
+    padding: 9px 7px 10px;
+    color: #e8cf9e;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.35;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .event-feature-rings {
+    position: absolute;
+    width: min(100%, 470px);
+    aspect-ratio: 1;
+    border: 1px solid rgba(213,179,117,.16);
+    border-radius: 50%;
+    transform: scaleY(.65) rotate(-16deg);
+    box-shadow: 0 0 0 18px rgba(213,179,117,.025), 0 0 0 52px rgba(213,179,117,.02);
+  }
+  .event-feature-watermark {
+    position: absolute;
+    right: -3%;
+    top: -24%;
+    color: rgba(226,204,164,.055);
+    font: 500 clamp(190px, 26vw, 340px)/1 Georgia, serif;
+    letter-spacing: -.15em;
+    pointer-events: none;
+  }
+  .event-feature-timer {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 480px;
+    padding: clamp(20px, 2.5vw, 30px);
+    border: 1px solid rgba(220,190,137,.3);
+    border-radius: 13px;
+    background: linear-gradient(145deg, rgba(49,41,42,.93), rgba(29,26,33,.94));
+    box-shadow: 0 20px 60px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,245,222,.06);
+    backdrop-filter: blur(12px);
+  }
+  .event-feature-timer-label {
+    margin-bottom: 20px;
+    color: #bba77f;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: .2em;
+  }
+  .event-feature-countdown {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .event-countdown-unit {
+    display: grid;
+    gap: 9px;
+    justify-items: center;
+    min-width: 0;
+    padding: 13px 4px 11px;
+    border: 1px solid rgba(220,190,137,.17);
+    border-radius: 7px;
+    background: rgba(12,11,15,.28);
+  }
+  .event-countdown-unit strong {
+    color: #f2dfb9;
+    font: 500 clamp(27px, 3.1vw, 40px)/1 Georgia, serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.04em;
+  }
+  .event-countdown-unit span {
+    color: #998d7e;
+    font-size: 7px;
+    font-weight: 900;
+    letter-spacing: .13em;
+  }
+  .event-feature-timer-note {
+    margin-top: 17px;
+    color: #776e69;
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: .19em;
+    text-align: right;
+  }
+  @media (max-width: 900px) {
+    .event-feature {
+      grid-template-columns: 1fr;
+      gap: 28px;
+      padding: 58px 7vw;
+    }
+    .event-feature-side { min-height: 190px; }
+    .event-feature-timer { max-width: 560px; }
+    .event-feature-copy h2 { max-width: 720px; }
+    .event-feature-watermark { right: 8%; top: -30%; }
+  }
+  @media (max-width: 640px) {
+    .event-feature { gap: 24px; padding: 49px 24px 53px; }
+    .event-feature-kicker { font-size: 8px; letter-spacing: .15em; }
+    .event-feature-index { margin-left: 3px; padding-left: 10px; }
+    .event-feature-copy h2 { margin: 19px 0 15px; font-size: clamp(36px, 9vw, 48px); }
+    .event-feature-details { gap: 9px 14px; font-size: 9px; }
+    .event-feature-description { margin: 19px 0 12px; font-size: 14px; }
+    .event-feature-action { min-height: 40px; font-size: 7px; }
+    .event-feature-side { min-height: 160px; }
+    .event-feature-timer { padding: 17px 13px; border-radius: 10px; }
+    .event-feature-timer-label { margin-bottom: 13px; font-size: 7px; }
+    .event-feature-countdown { gap: 5px; }
+    .event-countdown-unit { gap: 7px; padding: 12px 2px 9px; }
+    .event-countdown-unit strong { font-size: clamp(23px, 7vw, 31px); }
+    .event-countdown-unit span { font-size: 6px; letter-spacing: .08em; }
+    .event-feature-timer-note { margin-top: 12px; font-size: 6px; }
+    .event-feature-watermark { right: -2%; top: -32%; font-size: 190px; }
+  }
+  @media (max-width: 370px) {
+    .event-feature { padding-inline: 19px; }
+    .event-feature-countdown { gap: 4px; }
+    .event-countdown-unit strong { font-size: 23px; }
+    .event-countdown-unit span { font-size: 5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .event-feature-action { transition: none; }
+  }
+</style>
+

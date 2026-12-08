@@ -1,0 +1,287 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { normalizeProfileName, slugifyProfileName } from "../../lib/profile-slug";
+
+export const prerender = false;
+
+type ArchiveEntry = Record<string, unknown>;
+type WinnerCard = {
+  season: string;
+  seasonLabel: string;
+  name: string;
+  slug: string;
+  photo: string;
+  unknown: boolean;
+};
+
+const API = "https://api.nukavsevmeste.org";
+const canonical = "https://nukavsevmeste.org/winners/";
+const title = "Победители сезонов — Ну-ка, все вместе! | Фан-архив";
+const description = "Победители сезонов шоу «Ну-ка, все вместе!»: фотографии, профили и история побед. Сезоны с пока неуказанным победителем отмечены отдельно.";
+
+function isHidden(value: unknown): boolean {
+  return value === true || value === 1 ||
+    ["true", "1"].includes(String(value ?? "").trim().toLowerCase());
+}
+
+function isWinner(value: unknown): boolean {
+  return value === true || value === 1 ||
+    ["true", "1", "yes"].includes(String(value ?? "").trim().toLowerCase());
+}
+
+function safeImage(value: unknown): string {
+  if (typeof value !== "string" || !value.trim()) return "";
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.toString() : "";
+  } catch {
+    return "";
+  }
+}
+
+function fullName(entry: ArchiveEntry): string {
+  const splitName = [entry.firstName ?? entry.first_name, entry.lastName ?? entry.last_name]
+    .map((part) => String(part ?? "").trim())
+    .filter(Boolean)
+    .join(" ");
+  return normalizeProfileName(splitName || String(entry.fullName ?? entry.name ?? "").trim());
+}
+
+function profilePhoto(entry: ArchiveEntry): string {
+  const photos = Array.isArray(entry.photos) ? entry.photos : [];
+  for (const candidate of [entry.primaryPhoto, ...photos, entry.photo]) {
+    const photo = safeImage(candidate);
+    if (photo) return photo;
+  }
+  return "";
+}
+
+function seasonCompare(a: string, b: string): number {
+  const aNumber = Number(a);
+  const bNumber = Number(b);
+  const aNumeric = a.trim() !== "" && Number.isFinite(aNumber);
+  const bNumeric = b.trim() !== "" && Number.isFinite(bNumber);
+  if (aNumeric && bNumeric) return aNumber - bNumber;
+  if (aNumeric) return -1;
+  if (bNumeric) return 1;
+  const aBattle = /битва/i.test(a);
+  const bBattle = /битва/i.test(b);
+  if (aBattle !== bBattle) return aBattle ? 1 : -1;
+  return a.localeCompare(b, "ru");
+}
+
+function seasonLabel(season: string): string {
+  const number = Number(season);
+  return season.trim() !== "" && Number.isFinite(number) ? "СЕЗОН " + season : season.toLocaleUpperCase("ru");
+}
+
+let winners: WinnerCard[] = [];
+let seasonCount = 0;
+let winnerCount = 0;
+let unavailable = false;
+
+try {
+  const response = await fetch(API + "/api/participants", {
+    headers: { accept: "application/json" },
+  });
+  if (!response.ok) throw new Error("Winner archive request failed");
+  const data = await response.json() as { participants?: ArchiveEntry[] };
+  const entries = (Array.isArray(data.participants) ? data.participants : [])
+    .filter((entry) => entry && !isHidden(entry.hidden));
+
+  const grouped = new Map<string, Map<string, { name: string; winner: boolean; photo: string }>>();
+  for (const entry of entries) {
+    const season = String(entry.season ?? "").trim();
+    const name = fullName(entry);
+    if (!season || !name) continue;
+
+    const personKey = name.normalize("NFKC").toLocaleLowerCase("ru").replace(/ё/g, "е");
+    const people = grouped.get(season) ?? new Map();
+    const existing = people.get(personKey) ?? { name, winner: false, photo: "" };
+    const flaggedWinner = isWinner(entry.winner);
+    const wasWinner = existing.winner;
+    existing.winner = existing.winner || flaggedWinner;
+    const photo = profilePhoto(entry);
+    if (photo && (!existing.photo || (flaggedWinner && !wasWinner))) existing.photo = photo;
+    people.set(personKey, existing);
+    grouped.set(season, people);
+  }
+
+  const seasons = [...new Set([...grouped.keys(), ...Array.from({ length: 8 }, (_, index) => String(index + 1))])].sort(seasonCompare);
+  seasonCount = seasons.length;
+  for (const season of seasons) {
+    const seasonWinners = [...(grouped.get(season)?.values() ?? [])]
+      .filter((person) => person.winner)
+      .sort((a, b) => a.name.localeCompare(b.name, "ru"));
+
+    if (seasonWinners.length) {
+      for (const person of seasonWinners) {
+        winners.push({
+          season,
+          seasonLabel: seasonLabel(season),
+          name: person.name,
+          slug: slugifyProfileName(person.name),
+          photo: person.photo,
+          unknown: false,
+        });
+      }
+      winnerCount += seasonWinners.length;
+    } else {
+      winners.push({
+        season,
+        seasonLabel: seasonLabel(season),
+        name: "Победитель пока не указан",
+        slug: "",
+        photo: "",
+        unknown: true,
+      });
+    }
+  }
+} catch (error) {
+  unavailable = true;
+  console.error("Winners archive unavailable", error);
+}
+
+const winnerSchema = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "Победители шоу «Ну-ка, все вместе!»",
+  description,
+  url: canonical,
+  mainEntity: {
+    "@type": "ItemList",
+    numberOfItems: winnerCount,
+    itemListElement: winners.filter((winner) => !winner.unknown).map((winner, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "Person",
+        name: winner.name,
+        url: canonical.replace("/winners/", "/profiles/" + winner.slug + "/"),
+        ...(winner.photo ? { image: winner.photo } : {}),
+      },
+    })),
+  },
+};
+const safeSchema = JSON.stringify(winnerSchema).replace(/</g, "\\u003c");
+const seasonCountLabel = seasonCount === 1 ? "сезон" : seasonCount >= 2 && seasonCount <= 4 ? "сезона" : "сезонов";
+const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((part) => part[0] ?? "").join("").toLocaleUpperCase("ru");
+
+function escapeHtml(value: unknown): string {
+  const entities: Record<string, string> = {
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  };
+  return String(value ?? "").replace(/[&<>"']/g, (character) => entities[character] ?? character);
+}
+
+const winnerMarkup = winners.map((winner) => {
+  const name = escapeHtml(winner.name);
+  const season = escapeHtml(winner.seasonLabel);
+  const slug = escapeHtml(winner.slug);
+  const photo = escapeHtml(winner.photo);
+  if (winner.unknown) {
+    return '<article class="winner-slide"><div class="winner-card winner-card-unknown" role="img" aria-label="Победитель ' + season + ' пока не указан"><div class="winner-card-info"><span class="winner-card-crown" aria-hidden="true">?</span><h2 class="winner-card-name">Победитель пока не указан</h2><span class="winner-card-season">' + season + '</span></div></div></article>';
+  }
+  const visual = photo
+    ? '<img class="winner-card-photo" src="' + photo + '" alt="Фото ' + name + '" loading="lazy" decoding="async">'
+    : '<span class="winner-card-placeholder" aria-hidden="true">' + escapeHtml(initials(winner.name)) + '</span>';
+  return '<article class="winner-slide"><a class="winner-card" href="/profiles/' + slug + '/" aria-label="Открыть профиль ' + name + '">' + visual + '<div class="winner-card-info"><span class="winner-card-crown" aria-hidden="true">♛</span><h2 class="winner-card-name">' + name + '</h2><span class="winner-card-season">' + season + '</span></div></a></article>';
+}).join("");
+---
+
+<BaseLayout title={title} description={description} canonical={canonical}>
+  <main class="winners-page">
+    <header class="winners-header">
+      <a class="site-brand" href="/" aria-label="На главную">
+        <span class="brand-symbol">♛</span><span>НУ-КА, ВСЕ ВМЕСТЕ!</span>
+      </a>
+      <nav class="site-nav" aria-label="Основная навигация">
+        <a href="/seasons/">Сезоны</a><a href="/profiles/">Все конкурсанты</a><a href="/rating/">Статистика</a><a class="is-active" href="/winners/" aria-current="page">Победители</a><a href="/experts/">Эксперты сотни</a>
+      </nav>
+    </header>
+    <section class="winners-intro" aria-labelledby="winners-title">
+      <div class="intro-copy">
+        <span class="section-kicker">ЗАЛ СЛАВЫ</span>
+        <h1 id="winners-title">Победители<span>.</span></h1>
+        <p>Имена участников, ставших победителями сезонов шоу «Ну-ка, все вместе!». Откройте карточку, чтобы перейти к профилю участника.</p>
+      </div>
+      <div class="intro-mark" aria-hidden="true">♛</div>
+    </section>
+    <section class="winners-section" aria-label="Победители по сезонам">
+      <div class="section-heading">
+        <div><span class="section-kicker">ИСТОРИЯ ШОУ</span><h2>Победители сезонов</h2></div>
+        <div class="winner-total"><strong>{winnerCount}</strong><span>победителей</span></div>
+      </div>
+      {unavailable ? (
+        <div class="empty-state" role="status"><strong>Не удалось загрузить победителей</strong><p>Попробуйте обновить страницу немного позже.</p></div>
+      ) : winners.length ? (
+        <div class="winner-grid">
+          {winners.map((winner) => (
+            <article class:list={["winner-cell", winner.unknown && "winner-cell-unknown"]}>
+              {winner.unknown ? (
+                <div class="winner-card winner-card-unknown" aria-label={"Победитель " + winner.seasonLabel + " пока не указан"}>
+                  <div class="unknown-content"><span class="unknown-mark" aria-hidden="true">?</span><h3>Победитель пока не указан</h3><span class="season-label">{winner.seasonLabel}</span></div>
+                </div>
+              ) : (
+                <a class="winner-card" href={"/profiles/" + winner.slug + "/"} aria-label={"Открыть профиль " + winner.name}>
+                  {winner.photo ? <img class="winner-photo" src={winner.photo} alt={"Фото " + winner.name} loading="lazy" decoding="async" /> : <span class="winner-photo-fallback" aria-hidden="true">{initials(winner.name)}</span>}
+                  <span class="winner-shade" aria-hidden="true"></span>
+                  <span class="winner-content"><span class="winner-crown" aria-hidden="true">♛</span><span class="winner-name">{winner.name}</span><span class="season-label">{winner.seasonLabel}</span></span>
+                </a>
+              )}
+            </article>
+          ))}
+        </div>
+      ) : <div class="empty-state" role="status">Победители пока не указаны.</div>}
+    </section>
+    <footer class="winners-footer"><span>НУ-КА, ВСЕ ВМЕСТЕ!</span><a href="/">Вернуться на главную</a></footer>
+  </main>
+  <script type="application/ld+json" set:html={safeSchema} />
+</BaseLayout>
+
+<style>
+  .winners-page{width:min(1180px,calc(100% - 64px));margin:0 auto;padding:0 0 48px;color:#f5f0e8;font-family:"DM Sans","Manrope",Arial,sans-serif}
+  .winners-header{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:88px;border-bottom:1px solid rgba(255,255,255,.12)}
+  .site-brand{display:inline-flex;align-items:center;gap:12px;flex:0 0 auto;color:#f8f1e7;text-decoration:none;font-size:10px;font-weight:800;letter-spacing:.13em}
+  .brand-symbol{display:grid;place-items:center;width:37px;height:37px;border:1px solid rgba(224,195,139,.72);color:#e3c58d;font:600 20px Georgia,serif;transform:rotate(45deg)}
+  .site-nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:clamp(12px,2.2vw,28px)}
+  .site-nav a{position:relative;padding:12px 0;color:#bcb3bf;text-decoration:none;font-size:10px;font-weight:800;letter-spacing:.045em;transition:color .2s}
+  .site-nav a:hover,.site-nav a.is-active{color:#f2d59d}
+  .site-nav a.is-active:after{position:absolute;right:0;bottom:4px;left:0;height:2px;border-radius:2px;background:#d6b77f;content:""}
+  .winners-intro{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:260px;overflow:hidden;margin:0 0 54px;padding:58px 0 42px;border-bottom:1px solid rgba(216,187,133,.2)}
+  .intro-copy{position:relative;z-index:1;max-width:730px}
+  .section-kicker{display:inline-block;color:#d8bb85;font-size:9px;font-weight:800;letter-spacing:.22em}
+  .winners-intro h1{margin:15px 0 17px;color:#f8f1e7;font:500 clamp(52px,8vw,88px)/.98 Georgia,serif;letter-spacing:-.06em}
+  .winners-intro h1 span{color:#d8bb85}
+  .winners-intro p{max-width:640px;margin:0;color:#aaa1ac;font-size:13px;line-height:1.85}
+  .intro-mark{position:absolute;right:4%;top:50%;transform:translateY(-50%);color:rgba(216,187,133,.055);font:300 clamp(170px,25vw,290px)/1 Georgia,serif;pointer-events:none;user-select:none}
+  .section-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:23px}
+  .section-heading h2{margin:10px 0 0;color:#f5eee5;font:500 clamp(31px,4vw,43px)/1.08 Georgia,serif;letter-spacing:-.04em}
+  .winner-total{display:flex;align-items:baseline;gap:8px;padding-bottom:4px;color:#938a98;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+  .winner-total strong{color:#f0d39a;font:600 23px Georgia,serif}
+  .winner-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:18px}
+  .winner-cell{min-width:0}
+  .winner-card{position:relative;isolation:isolate;display:block;width:100%;aspect-ratio:3/4;min-height:370px;overflow:hidden;border:1px solid rgba(216,187,133,.42);border-radius:14px;background:#26212a;color:#fffaf2;text-decoration:none;text-align:center;box-shadow:0 14px 38px rgba(0,0,0,.2);transition:transform .24s,border-color .24s,box-shadow .24s}
+  .winner-photo,.winner-photo-fallback{position:absolute;z-index:0;inset:0;display:block;width:100%;height:100%}
+  .winner-photo{object-fit:cover;object-position:center 25%;transition:transform .45s}
+  .winner-photo-fallback{display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#625044,#26212a 72%);color:#e3c58d;font:500 76px Georgia,serif}
+  .winner-shade{position:absolute;z-index:1;inset:0;background:linear-gradient(180deg,rgba(17,16,21,.02) 35%,rgba(17,16,21,.18) 54%,rgba(17,16,21,.94) 100%)}
+  .winner-content{position:absolute;z-index:2;inset:auto 0 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:46%;padding:24px 18px 27px;background:linear-gradient(180deg,rgba(17,16,21,0),rgba(17,16,21,.68) 28%,rgba(17,16,21,.97))}
+  .winner-crown{margin-bottom:9px;color:#e3c58d;font:600 31px/1 Georgia,serif;text-shadow:0 2px 8px #0009}
+  .winner-name{display:block;max-width:100%;color:#fffaf2;font:700 clamp(18px,2vw,25px)/1.2 "DM Sans",sans-serif;overflow-wrap:anywhere;text-shadow:0 2px 8px #000c}
+  .season-label{display:inline-block;margin-top:11px;padding:7px 12px;border:1px solid rgba(216,187,133,.52);border-radius:3px;background:rgba(216,187,133,.12);color:#e7d2a7;font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+  .winner-card:hover,.winner-card:focus-visible{transform:translateY(-4px);border-color:#e5c789;box-shadow:0 20px 44px rgba(0,0,0,.32),0 0 0 1px rgba(216,187,133,.35);outline:none}
+  .winner-card:hover .winner-photo,.winner-card:focus-visible .winner-photo{transform:scale(1.045)}
+  .winner-card-unknown{display:grid;place-items:center;border-style:dashed;background:radial-gradient(circle at 50% 28%,rgba(216,187,133,.13),transparent 40%),linear-gradient(145deg,#302934,#19171e)}
+  .unknown-content{position:relative;inset:auto;align-items:center;min-height:0;width:100%;padding:25px 18px;background:none}
+  .unknown-mark{display:grid;place-items:center;width:70px;height:70px;margin-bottom:17px;border:1px solid rgba(216,187,133,.58);border-radius:50%;color:#d8bb85;font:500 43px Georgia,serif}
+  .unknown-content h3{max-width:230px;margin:0;color:#f5eee5;font:500 21px/1.25 Georgia,serif}
+  .empty-state{padding:42px 20px;border:1px dashed rgba(216,187,133,.35);border-radius:12px;background:rgba(31,27,35,.65);text-align:center}
+  .empty-state strong{color:#f0e5d4;font:600 20px Georgia,serif}
+  .empty-state p{margin:8px 0 0;color:#978d99;font-size:11px}
+  .winners-footer{display:flex;justify-content:space-between;gap:16px;margin-top:50px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);color:#827986;font-size:8px;font-weight:800;letter-spacing:.15em}
+  .winners-footer a{color:#d4b77f;text-decoration:none}
+  @media(max-width:900px){.winners-page{width:min(calc(100% - 44px),760px)}.winner-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.winner-card{min-height:340px}}
+  @media(max-width:600px){.winners-page{width:calc(100% - 36px);padding-bottom:30px}.winners-header{align-items:flex-start;flex-direction:column;gap:13px;padding:18px 0}.site-nav{justify-content:flex-start;gap:8px 16px}.site-nav a{padding:5px 0;font-size:9px}.winners-intro{min-height:220px;margin-bottom:38px;padding:42px 0 32px}.winners-intro h1{font-size:clamp(48px,13vw,68px)}.winners-intro p{max-width:100%;font-size:11px}.intro-mark{right:-12%;opacity:.7}.section-heading{align-items:flex-start}.section-heading h2{font-size:31px}.winner-total{flex-direction:column;align-items:flex-end;gap:2px;font-size:7px}.winner-grid{grid-template-columns:1fr;gap:14px}.winner-cell{width:100%;max-width:440px;margin:0 auto}.winner-card{min-height:0;aspect-ratio:4/5;border-radius:11px}.winner-content{min-height:43%;padding:18px 14px 20px}.winner-name{font-size:clamp(20px,6vw,27px)}.winners-footer{flex-direction:column}}
+  @media(prefers-reduced-motion:reduce){.winner-card,.winner-photo{transition:none}}
+</style>

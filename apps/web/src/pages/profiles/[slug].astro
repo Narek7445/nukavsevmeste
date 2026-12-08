@@ -1,0 +1,312 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { normalizeProfileName, normalizeProfileSlug, slugifyProfileName } from "../../lib/profile-slug";
+
+export const prerender = false;
+
+const API = "https://api.nukavsevmeste.org";
+
+function hidden(value: unknown) {
+  return value === true || value === 1 || ["true", "1"].includes(String(value ?? "").trim().toLowerCase());
+}
+function isWinner(value: unknown) {
+  return value === true || value === 1 || ["true", "1", "yes"].includes(String(value ?? "").trim().toLowerCase());
+}
+function imageOf(person: Record<string, unknown>) {
+  const photos = Array.isArray(person.photos) ? person.photos : [];
+  for (const value of [person.primaryPhoto, ...photos, person.photo]) {
+    if (typeof value !== "string" || !value.trim()) continue;
+    try { const url = new URL(value); if (url.protocol === "https:") return url.toString(); } catch {}
+  }
+  return "";
+}
+const requestedSlug = Astro.params.slug ?? "";
+const slug = normalizeProfileSlug(requestedSlug);
+const fullNameOf = (item: Record<string, unknown>) => normalizeProfileName((String(item.firstName ?? item.first_name ?? "") + " " + String(item.lastName ?? item.last_name ?? "")).trim() || String(item.fullName ?? item.name ?? "").trim());
+let participant: Record<string, any> | null = null;
+let performances: Array<Record<string, any>> = [];
+let yes = 0;
+let no = 0;
+let gallery: Array<{src:string;season:string;episode:string}> = [];
+let winnerSeasons: string[] = [];
+
+try {
+  const response = await fetch(API + "/api/participants", { headers: { accept: "application/json" } });
+  if (!response.ok) throw new Error("Participants unavailable");
+  const data = await response.json() as { participants?: Array<Record<string, unknown>> };
+  const all = (data.participants ?? []).filter((item) => item && !hidden(item.hidden));
+  const grouped = new Map<string, Array<Record<string, unknown>>>();
+  for (const item of all) {
+    const name = fullNameOf(item);
+    if (!name || slugifyProfileName(name) !== slug) continue;
+    const list = grouped.get(slug) ?? [];
+    list.push(item);
+    grouped.set(slug, list);
+  }
+  const records = [...grouped.values()][0] ?? [];
+  winnerSeasons = [...new Set(records.filter((item) => isWinner(item.winner)).map((item) => String(item.season ?? "").trim()).filter(Boolean))].sort((a,b) => Number(b)-Number(a));
+  if (records.length) {
+    const first = records[0];
+    const name = fullNameOf(first);
+    const galleryMap = new Map<string,{src:string;season:string;episode:string}>();
+    for (const record of records) for (const value of [...(Array.isArray(record.photos) ? record.photos : []), record.photo]) {
+      if (typeof value !== "string") continue;
+      try {
+        const imageUrl = new URL(value);
+        if (imageUrl.protocol === "https:" && !galleryMap.has(imageUrl.toString())) galleryMap.set(imageUrl.toString(), {src:imageUrl.toString(),season:String(record.season ?? ""),episode:String(record.episode ?? "")});
+      } catch {}
+    }
+    gallery = [...galleryMap.values()];
+    participant = { name, photo: records.map(imageOf).find(Boolean) ?? gallery[0]?.src ?? "" };
+    const ids = records.map((item) => String(item.id ?? "")).filter((id) => /^[a-zA-Z0-9._-]{1,100}$/.test(id));
+    const pollMap: Record<string, {yes?: number; no?: number}> = {};
+    for (let offset = 0; offset < ids.length; offset += 80) {
+      const chunk = ids.slice(offset, offset + 80);
+      const pollResponse = await fetch(API + "/api/polls?ids=" + chunk.join(","), { headers: { accept: "application/json" } });
+      if (pollResponse.ok) {
+        const pollData = await pollResponse.json() as { polls?: Record<string, {yes?: number; no?: number}> };
+        Object.assign(pollMap, pollData.polls ?? {});
+      }
+    }
+    performances = records.map((item) => {
+      const vote = pollMap[String(item.id)] ?? {};
+      const performance = {
+        id: String(item.id ?? ""),
+        season: String(item.season ?? ""),
+        episode: String(item.episode ?? ""),
+        song: String(item.song ?? ""),
+        photo: imageOf(item),
+        score: item.score === null || item.score === undefined || item.score === "" ? null : Number(item.score),
+        yes: Math.max(0, Number(vote.yes) || 0),
+        no: Math.max(0, Number(vote.no) || 0),
+      };
+      yes += performance.yes;
+      no += performance.no;
+      return performance;
+    }).sort((a, b) => Number(b.season) - Number(a.season) || String(b.id).localeCompare(String(a.id), "ru"));
+  }
+} catch (error) {
+  console.error("Profile data unavailable", error);
+}
+
+if (!participant) Astro.response.status = 404;
+else if (requestedSlug !== slug) return Astro.redirect(`/profiles/${slug}/`, 301);
+const total = yes + no;
+const support = total ? Math.round(yes / total * 100) : 0;
+const seasons = [...new Set(performances.map((item) => item.season).filter(Boolean))].sort((a,b) => Number(b)-Number(a));
+const title = participant ? `${participant.name} — профиль участника шоу «Ну-ка, все вместе!»` : "Участник не найден — «Ну-ка, все вместе!»";
+const description = participant
+  ? `Профиль ${participant.name}: ${performances.length} выступлений в шоу «Ну-ка, все вместе!». Сезоны, песни, оценки и статистика голосования зрителей.`
+  : "Запрошенный профиль участника не найден в архиве шоу.";
+const canonical = `https://nukavsevmeste.org/profiles/${slug}/`;
+const personSchema = participant ? {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  url: canonical,
+  name: participant.name,
+  description,
+  mainEntity: {
+    "@type": "Person",
+    name: participant.name,
+    ...(participant.photo ? { image: participant.photo } : {}),
+  },
+} : null;
+const safeJsonLd = personSchema ? JSON.stringify(personSchema).replace(/</g, "\\u003c") : "";
+const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
+const seasonLabel = (value: string) => /битва/i.test(value) ? "Битва Сезонов" : value ? `${value} Сезон` : "Сезон не указан";
+const episodeLabel = (value: string) => value ? (/финал|полуфинал/i.test(value) ? value : `Выпуск ${value}`) : "Выпуск не указан";
+const scoreLabel = (value: number | null) => { if(value === null || !Number.isFinite(value)) return "Оценка не указана"; const n=Math.abs(value)%100,last=n%10; const word=n>10&&n<20?"баллов":last===1?"балл":last>=2&&last<=4?"балла":"баллов"; return `${value} ${word}`; };
+---
+<BaseLayout title={title} description={description} canonical={canonical}>
+  {personSchema && <script type="application/ld+json" set:html={safeJsonLd} />}
+  <main class="profile-page">
+    <header class="profile-header">
+      <a class="brand" href="/" aria-label="На главную"><span class="brand-mark">N</span><span>НУ-КА, ВСЕ ВМЕСТЕ!</span></a>
+      <nav aria-label="Основная навигация"><a href="/rating/">Рейтинг</a><a href="/profiles/">Участники</a><a href="/">Главная</a></nav>
+    </header>
+    {participant ? <>
+      <div class="breadcrumbs"><a href="/">Главная</a><span>/</span><a href="/profiles/">Участники</a><span>/</span><span>{participant.name}</span></div>
+      <section class={winnerSeasons.length ? "profile-hero winner-profile" : "profile-hero"}>
+        {winnerSeasons.length > 0 && <div class="winner-ornament" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none"><path d="M28 38h64l-7 43H35l-7-43Z" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="m28 42-15-17 7 38 17-6M92 42l15-17-7 38-17-6M39 91h42M48 102h24M43 82h34" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 48v22M49 59h22" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></div>}
+        <div class="portrait">
+          {participant.photo ? <img src={participant.photo} alt={`Фотография: ${participant.name}`} fetchpriority="high" /> : <span>{participant.name.split(/\s+/).slice(0,2).map((part: string) => part[0] ?? "").join("").toUpperCase()}</span>}
+        </div>
+        <div class="intro">
+          <span class="eyebrow">АРХИВ УЧАСТНИКОВ</span>
+          {winnerSeasons.length > 0 && <div class="winner-badges">{winnerSeasons.map((season) => <span>ПОБЕДИТЕЛЬ · {seasonLabel(season)}</span>)}</div>}
+          <h1>{participant.name}</h1>
+          <div class="micro-heading">СТАТИСТИКА</div>
+          <div class="stats">
+            <div><strong>{number(performances.length)}</strong><span>Выступлений</span></div>
+            <div><strong>{number(yes)}</strong><span>Голосов «Да»</span></div>
+            <div><strong>{support}%</strong><span>Поддержка зрителей</span></div>
+          </div>
+          <div class="micro-heading seasons-heading">СЕЗОНЫ</div>
+          <div class="season-list">{seasons.map((season) => <span>{seasonLabel(season)}</span>)}</div>
+        </div>
+      </section>
+      {gallery.length > 0 && <section class="gallery-section">
+        <div class="section-title"><div><span class="eyebrow">ФОТОГРАФИИ</span><h2>Галерея <em>участника.</em></h2></div><span>{gallery.length} фото</span></div>
+        <div class="gallery-grid">{gallery.map((photo, index) => <button class="gallery-item" type="button" data-gallery-index={index} aria-label={"Открыть фото " + (index + 1)}>
+          <img src={photo.src} alt={participant.name + " — фото " + (index + 1)} loading="lazy" />
+          <span class="gallery-episode">{episodeLabel(photo.episode)}</span>
+          <span class="gallery-season">{seasonLabel(photo.season)}</span>
+        </button>)}</div>
+      </section>}
+      <section class="performances">
+        <div class="section-title"><div><span class="eyebrow">ИСТОРИЯ УЧАСТИЯ</span><h2>Выступления <em>участника.</em></h2></div><span>{performances.length} записей</span></div>
+        {performances.length ? <div class="performance-grid">
+          {performances.map((item) => {
+            const votes = item.yes + item.no;
+            const rate = votes ? Math.round(item.yes / votes * 100) : 0;
+            const score = scoreLabel(item.score);
+            return <article class="performance-card">
+              {item.photo && <img class="performance-background" src={item.photo} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
+              <div class="tags"><span>{seasonLabel(item.season)}</span><span>{episodeLabel(item.episode)}</span><span>{score}</span></div>
+              <h3>{item.song ? `«${item.song.replace(/^«\s*|\s*»$/g, "")}»` : "Название песни не указано"}</h3>
+              <div class="vote-heading"><span>Поддержка зрителей</span><strong>{rate}%</strong></div>
+              <div class="progress"><span style={`width:${rate}%`}></span></div>
+              <div class="vote-stats"><span>{number(item.yes)} «Да»</span><span>{number(item.no)} «Нет»</span><span>{number(votes)} голосов</span></div>
+              <div class="vote-actions" data-performance-id={item.id}><button type="button" class="vote-button" data-choice="yes">Да, понравилось</button><button type="button" class="vote-button" data-choice="no">Нет, не понравилось</button><span class="vote-message" aria-live="polite"></span></div>
+            </article>;
+          })}
+        </div> : <div class="empty">Информация о выступлениях пока не добавлена.</div>}
+      </section>
+      <div class="lightbox" id="profile-lightbox" hidden role="dialog" aria-modal="true" aria-label="Галерея фотографий">
+        <button class="lightbox-close" type="button" aria-label="Закрыть">×</button>
+        <button class="lightbox-prev" type="button" aria-label="Предыдущее фото">‹</button>
+        <img class="lightbox-image" alt="" />
+        <button class="lightbox-next" type="button" aria-label="Следующее фото">›</button>
+        <span class="lightbox-counter"></span>
+      </div>
+    </> : <section class="not-found"><span class="eyebrow">404 — ПРОФИЛЬ НЕ НАЙДЕН</span><h1>Такого участника нет в архиве.</h1><p>Возможно, ссылка устарела или профиль был скрыт.</p><a href="/profiles/">Перейти к участникам</a></section>}
+    <footer><a class="brand" href="/"><span class="brand-mark">N</span><span>НУ-КА, ВСЕ ВМЕСТЕ!</span></a><span>Фанатский архив · Неофициальный проект</span></footer>
+  </main>
+</BaseLayout>
+
+<script define:vars={{ gallery }}>
+  const dialog = document.querySelector("#profile-lightbox");
+  const dialogImage = dialog?.querySelector(".lightbox-image");
+  const dialogCounter = dialog?.querySelector(".lightbox-counter");
+  let currentImage = 0;
+  const showImage = (index) => {
+    if (!dialog || !dialogImage || !gallery.length) return;
+    currentImage = (index + gallery.length) % gallery.length;
+    dialogImage.src = gallery[currentImage].src;
+    if (dialogCounter) dialogCounter.textContent = (currentImage + 1) + " / " + gallery.length;
+  };
+  document.querySelectorAll(".gallery-item").forEach(button => button.addEventListener("click", () => {
+    showImage(Number(button.dataset.galleryIndex) || 0);
+    dialog.hidden = false;
+    document.body.style.overflow = "hidden";
+  }));
+  const closeDialog = () => { if (dialog) dialog.hidden = true; document.body.style.overflow = ""; };
+  dialog?.querySelector(".lightbox-close")?.addEventListener("click", closeDialog);
+  dialog?.querySelector(".lightbox-prev")?.addEventListener("click", () => showImage(currentImage - 1));
+  dialog?.querySelector(".lightbox-next")?.addEventListener("click", () => showImage(currentImage + 1));
+  dialog?.addEventListener("click", event => { if (event.target === dialog) closeDialog(); });
+  document.addEventListener("keydown", event => {
+    if (!dialog || dialog.hidden) return;
+    if (event.key === "Escape") closeDialog();
+    if (event.key === "ArrowLeft") showImage(currentImage - 1);
+    if (event.key === "ArrowRight") showImage(currentImage + 1);
+  });
+  let voterId = "";
+  try {
+    voterId = localStorage.getItem("nuka-performance-voter-id") || "";
+    if (!voterId) { voterId = crypto.randomUUID().replace(/-/g, ""); localStorage.setItem("nuka-performance-voter-id", voterId); }
+  } catch {}
+  document.querySelectorAll(".vote-actions").forEach(container => {
+    const id = container.dataset.performanceId || "";
+    const buttons = Array.from(container.querySelectorAll(".vote-button"));
+    const message = container.querySelector(".vote-message");
+    let previousChoice = "";
+    try { previousChoice = localStorage.getItem("nuka-performance-vote:" + id) || ""; } catch {}
+    if (previousChoice) {
+      buttons.forEach(button => { button.disabled = true; if (button.dataset.choice === previousChoice) button.classList.add("selected"); });
+      if (message) message.textContent = "Ваш голос учтён";
+    }
+    buttons.forEach(button => button.addEventListener("click", async () => {
+      const choice = button.dataset.choice || "";
+      if (!voterId || !id || !["yes", "no"].includes(choice) || buttons.some(item => item.disabled)) return;
+      buttons.forEach(item => item.disabled = true);
+      if (message) message.textContent = "Отправляем голос…";
+      try {
+        const response = await fetch("https://api.nukavsevmeste.org/api/polls/vote", {
+          method: "POST", headers: { "content-type": "application/json", accept: "application/json" },
+          body: JSON.stringify({ performanceId: id, voterId, choice })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Не удалось отправить голос");
+        const card = container.closest(".performance-card");
+        const values = result.poll || {};
+        const yes = Math.max(0, Number(values.yes) || 0), no = Math.max(0, Number(values.no) || 0), total = yes + no;
+        const rate = total ? Math.round(yes / total * 100) : 0;
+        const stats = card?.querySelector(".vote-stats");
+        if (stats) stats.textContent = yes.toLocaleString("ru-RU") + " «Да» · " + no.toLocaleString("ru-RU") + " «Нет» · " + total.toLocaleString("ru-RU") + " голосов";
+        const heading = card?.querySelector(".vote-heading strong");
+        const bar = card?.querySelector(".progress span");
+        if (heading) heading.textContent = rate + "%";
+        if (bar) bar.style.width = rate + "%";
+        if (result.alreadyVoted) {
+          if (message) message.textContent = "Вы уже голосовали за это выступление";
+        } else {
+          try { localStorage.setItem("nuka-performance-vote:" + id, choice); } catch {}
+          button.classList.add("selected");
+          if (message) message.textContent = "Спасибо! Ваш голос учтён";
+        }
+      } catch (error) {
+        buttons.forEach(item => item.disabled = false);
+        if (message) message.textContent = error instanceof Error ? error.message : "Ошибка голосования";
+      }
+    }));
+  });
+</script>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+  .profile-page{width:min(1180px,calc(100% - 64px));margin:auto;padding:25px 0 55px}
+  .profile-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:5px 0 22px;border-bottom:1px solid rgba(216,187,133,.2)}
+  .brand{display:flex;align-items:center;gap:11px;color:#f4eee5;text-decoration:none;font-size:11px;font-weight:800;letter-spacing:.12em}
+  .brand-mark{display:grid;place-items:center;width:38px;height:38px;border:1px solid #d8bb85;border-radius:10px;color:#e6ca96;font:700 20px Georgia,serif}
+  nav{display:flex;gap:24px}nav a{color:#bdb2a5;text-decoration:none;font-size:11px;font-weight:700}nav a:hover,.breadcrumbs a:hover{color:#e6ca96}
+  .breadcrumbs{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0;color:#807782;font-size:10px}.breadcrumbs a{color:#b6a98f;text-decoration:none}
+  .profile-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(230px,.62fr) minmax(0,1.38fr);gap:clamp(25px,5vw,60px);align-items:center;padding:clamp(20px,4vw,42px);overflow:hidden;border:1px solid rgba(216,187,133,.42);border-radius:16px;background:radial-gradient(circle at 88% 8%,rgba(185,139,65,.2),transparent 36%),linear-gradient(125deg,#302731,#1d1922)}
+  .profile-hero>*{position:relative;z-index:1}
+  .winner-profile{border-color:rgba(235,198,116,.72);background:radial-gradient(ellipse at 85% 15%,rgba(231,185,91,.22),transparent 34%),radial-gradient(ellipse at 12% 100%,rgba(151,105,43,.2),transparent 42%),linear-gradient(125deg,#332b2b,#201a22)}
+  .winner-profile::before{content:"";position:absolute;z-index:0;inset:-45%;background:conic-gradient(from 0deg,transparent 0 25%,rgba(224,183,99,.11) 34%,transparent 48% 70%,rgba(244,213,151,.09) 82%,transparent 94%);filter:blur(34px);animation:winner-aura 18s linear infinite;pointer-events:none}
+  .winner-ornament{position:absolute!important;z-index:0!important;right:3%;top:50%;width:clamp(130px,22vw,250px);aspect-ratio:1;color:#e7c37d;opacity:.105;transform:translateY(-50%) rotate(-12deg);pointer-events:none}
+  .winner-ornament svg{width:100%;height:100%;filter:drop-shadow(0 0 18px #e3b85b)}
+  .winner-badges{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+  .winner-badges span{padding:7px 11px;border:1px solid rgba(240,207,135,.65);border-radius:999px;background:linear-gradient(110deg,rgba(122,88,39,.8),rgba(68,49,31,.86));box-shadow:0 0 18px rgba(224,180,91,.12),inset 0 1px rgba(255,255,255,.13);color:#ffe5a8;font-size:9px;font-weight:900;letter-spacing:.11em;text-transform:uppercase}
+  .portrait{display:grid;place-items:center;aspect-ratio:4/5;max-height:390px;overflow:hidden;border:1px solid rgba(230,197,132,.6);border-radius:12px;background:linear-gradient(145deg,#785d48,#3a2932);color:#fff2d8;font:800 46px Manrope,sans-serif}
+  .portrait img{width:100%;height:100%;object-fit:cover}
+  .eyebrow{color:#c9a66e;font-size:9px;font-weight:800;letter-spacing:.19em}
+  h1{margin:14px 0;color:#fff7eb;font:500 clamp(38px,6vw,70px)/.98 Georgia,serif;letter-spacing:-.05em;overflow-wrap:anywhere}
+  .intro>p,.not-found p{max-width:650px;color:#aaa0aa;font-size:13px;line-height:1.8}
+  .micro-heading{margin:24px 0 9px;color:#d8bb85;font-size:8px;font-weight:900;letter-spacing:.18em}.seasons-heading{margin-top:18px}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:0}
+  .stats>div{padding:13px 12px;border:1px solid rgba(216,187,133,.38);border-radius:11px;background:linear-gradient(145deg,#72552f,#382a20);box-shadow:inset 0 1px #ffffff20}
+  .stats strong{display:block;color:#fff0c9;font:800 clamp(19px,2.5vw,28px) Manrope,sans-serif;font-variant-numeric:tabular-nums}
+  .stats span{display:block;margin-top:6px;color:#ead8b7;font-size:8px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+  .season-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}.season-list span{padding:12px 19px;border:1px solid rgba(230,197,132,.5);border-radius:999px;background:linear-gradient(135deg,#785b33,#44301f);color:#fff0cb;font-size:16px;font-weight:800}
+  .tags span{padding:12px 19px;border:1px solid rgba(230,197,132,.5);border-radius:999px;background:linear-gradient(135deg,#785b33,#44301f);color:#fff0cb;font-size:16px;font-weight:800}
+  .gallery-section{padding-top:60px}.gallery-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.gallery-item{position:relative;display:block;aspect-ratio:1.25;min-width:0;padding:0;overflow:hidden;border:1px solid rgba(216,187,133,.35);border-radius:10px;background:#211c25;cursor:zoom-in;transition:border-color .2s,transform .2s}.gallery-item:hover{transform:translateY(-3px);border-color:#e6ca96}.gallery-item img{width:100%;height:100%;object-fit:cover;transition:transform .35s}.gallery-item::after{content:"";position:absolute;inset:48% 0 0;background:linear-gradient(180deg,transparent,rgba(180,130,48,.18) 20%,rgba(122,79,23,.82));pointer-events:none}.gallery-season{position:absolute;z-index:1;left:10px;right:10px;bottom:10px;color:#fff0c5;text-align:left;font-size:11px;font-weight:900;text-shadow:0 1px 8px #1a1008}.gallery-episode{position:absolute;z-index:2;top:9px;left:10px;color:#f0ce83;font-size:9px;font-weight:900;letter-spacing:.04em;text-shadow:0 1px 8px #000}.gallery-item:hover img{transform:scale(1.05)}
+  .lightbox[hidden]{display:none}.lightbox{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;gap:18px;padding:55px 5vw;background:rgba(8,7,11,.94);backdrop-filter:blur(10px)}.lightbox-image{max-width:min(78vw,1100px);max-height:82vh;object-fit:contain;border-radius:8px;box-shadow:0 20px 70px #0009}.lightbox button{display:grid;place-items:center;width:44px;height:44px;border:1px solid #d8bb8577;border-radius:50%;background:#28212b;color:#f0d39a;font:400 27px Georgia,serif;cursor:pointer}.lightbox-close{position:absolute;top:20px;right:24px}.lightbox-counter{position:absolute;bottom:22px;color:#e7d5b5;font-size:11px}
+  .vote-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.vote-button{padding:10px 13px;border:1px solid rgba(221,199,163,.58);border-radius:999px;background:linear-gradient(135deg,#c6b18f,#9e8868);color:#211b16;font:700 10px "DM Sans",sans-serif;cursor:pointer;transition:background .2s,border-color .2s,color .2s}.vote-button:hover:not(:disabled),.vote-button.selected{border-color:#f0dfc0;background:linear-gradient(135deg,#e0ceb0,#b7a17f);color:#17120d}.vote-button:disabled{opacity:.55;cursor:not-allowed}.vote-message{align-self:center;color:#c9a66e;font-size:9px}
+  .performances{padding-top:65px}.section-title{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:22px}.section-title h2{margin:10px 0 0;color:#f5eee5;font:500 clamp(32px,4.5vw,48px)/1.05 Georgia,serif;letter-spacing:-.04em}.section-title h2 em{color:#d8bb85;font-weight:400}.section-title>span{padding-bottom:5px;color:#968c98;font-size:10px}
+  .performance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+  .performance-card{position:relative;isolation:isolate;min-width:0;padding:20px;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:11px;background:linear-gradient(145deg,#29232c,#1b1820)}
+  .performance-background{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;opacity:.09;filter:grayscale(.45) saturate(.72);pointer-events:none;user-select:none}
+  .performance-card>:not(.performance-background){position:relative;z-index:1}
+  .tags{display:flex;flex-wrap:wrap;gap:7px}.performance-card h3{margin:18px 0;color:#fff6e9;font:500 22px/1.25 Georgia,serif;overflow-wrap:anywhere}
+  .vote-heading{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;color:#e0d5c9;font-size:10px}.vote-heading strong{color:#e8c98e;font-size:12px}
+  .progress{height:6px;overflow:hidden;border-radius:99px;background:#ffffff19}.progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#b88c52,#e9ca8e)}
+  .vote-stats{display:flex;flex-wrap:wrap;gap:7px 14px;margin-top:11px;color:#d2c6ba;font-size:9px}
+  .empty,.not-found{padding:42px;border:1px dashed rgba(216,187,133,.35);border-radius:12px;background:#1f1b23a6;color:#a69ba5;text-align:center}
+  .not-found{margin:70px auto;max-width:760px}.not-found h1{font-size:clamp(38px,6vw,60px)}.not-found a{display:inline-block;margin-top:16px;padding:12px 17px;border:1px solid #d8bb85;border-radius:8px;color:#e6ca96;text-decoration:none;font-size:11px;font-weight:800}
+  footer{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:65px;padding-top:20px;border-top:1px solid #ffffff1b;color:#827986;font-size:9px}
+  @media(max-width:700px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lightbox{gap:7px;padding:55px 10px}.lightbox-image{max-width:calc(100vw - 105px);max-height:75vh}.lightbox button{width:36px;height:36px;font-size:22px}.vote-actions{gap:6px}.vote-button{flex:1 1 125px;padding:10px 8px;font-size:9px}.profile-page{width:calc(100% - 36px);padding-top:17px}.profile-header{align-items:flex-start}.brand{font-size:9px;gap:8px}.brand-mark{width:32px;height:32px;font-size:17px}nav{gap:11px;padding-top:9px}nav a{font-size:9px}.profile-hero{grid-template-columns:1fr;gap:20px;padding:16px}.portrait{aspect-ratio:16/9;max-height:270px}.stats{gap:6px;margin-top:18px}.stats>div{padding:11px 8px}.stats strong{font-size:20px}.stats span{font-size:7px;letter-spacing:.04em}.performances{padding-top:45px}.section-title{align-items:flex-start;flex-direction:column}.performance-grid{grid-template-columns:1fr}.performance-card{padding:16px}.performance-card h3{font-size:20px}footer{align-items:flex-start;flex-direction:column}}
+  @keyframes winner-aura{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>

@@ -1,0 +1,49 @@
+name: v3 web checks
+
+on:
+  push:
+    branches: [v3]
+    paths:
+      - "apps/web/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/v3-web-checks.yml"
+  pull_request:
+    branches: [v3]
+    paths:
+      - "apps/web/**"
+      - "package.json"
+      - ".github/workflows/v3-web-checks.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v3-web-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Astro typecheck and production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Cache npm packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('package.json', 'apps/web/package.json', 'apps/api/package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+      - name: Install dependencies
+        run: npm install
+      - name: Check Astro and TypeScript
+        run: npm run check:web
+      - name: Build production frontend
+        run: npm run build:web
