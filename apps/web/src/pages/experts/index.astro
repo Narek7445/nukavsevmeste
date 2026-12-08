@@ -1,0 +1,434 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export const prerender = false;
+
+type RawExpert = Record<string, unknown>;
+type Expert = {
+  name: string;
+  photo: string;
+  bio: string;
+  tags: string[];
+  leader: boolean;
+  host: boolean;
+};
+
+const API = "https://api.nukavsevmeste.org";
+const asFlag = (value: unknown) =>
+  value === true || value === 1 || ["true", "1"].includes(String(value ?? "").trim().toLowerCase());
+
+function safeImage(value: unknown): string {
+  if (typeof value !== "string" || !value.trim()) return "";
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.toString() : "";
+  } catch {
+    return "";
+  }
+}
+
+function initials(name: string): string {
+  return name.split(/\s+/).slice(0, 2).map((part) => part[0] ?? "").join("").toLocaleUpperCase("ru");
+}
+
+function expertFrom(raw: RawExpert): Expert | null {
+  const name = String(raw.name ?? raw.fullName ?? "").trim();
+  if (!name) return null;
+  const rawTags = Array.isArray(raw.tags) ? raw.tags : [];
+  const tags = rawTags
+    .filter((tag): tag is string => typeof tag === "string")
+    .map((tag) => tag.trim())
+    .filter(Boolean)
+    .slice(0, 12);
+  return {
+    name,
+    photo: safeImage(raw.photo ?? raw.image ?? raw.photoUrl),
+    bio: String(raw.bio ?? raw.description ?? "").trim(),
+    tags,
+    leader: asFlag(raw.leader),
+    host: asFlag(raw.host),
+  };
+}
+
+let experts: Expert[] = [];
+let unavailable = false;
+try {
+  const response = await fetch(API + "/api/experts", {
+    headers: { accept: "application/json" },
+  });
+  if (!response.ok) throw new Error("Experts request failed");
+  const data = await response.json() as { experts?: RawExpert[] };
+  experts = (Array.isArray(data.experts) ? data.experts : [])
+    .map(expertFrom)
+    .filter((expert): expert is Expert => Boolean(expert))
+    .sort((a, b) => a.name.localeCompare(b.name, "ru"));
+} catch (error) {
+  unavailable = true;
+  console.error("Experts directory unavailable", error);
+}
+
+const leader = experts.find((expert) => expert.leader) ?? null;
+const host = experts.find((expert) => expert.host) ?? null;
+const regularExperts = experts.filter((expert) => !expert.leader && !expert.host);
+const totalExperts = experts.length;
+const title = "Эксперты шоу «Ну-ка, все вместе!» — Знакомьтесь, сотня!";
+const description = "Знакомьтесь с экспертами шоу «Ну-ка, все вместе!»: лидер экспертной сотни, ведущий, биографии, фотографии и интересные факты.";
+const canonical = "https://v3.nukavsevmeste.org/experts/";
+const collectionSchema = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "Эксперты шоу «Ну-ка, все вместе!»",
+  description,
+  url: canonical,
+  mainEntity: {
+    "@type": "ItemList",
+    numberOfItems: totalExperts,
+    itemListElement: experts.map((expert, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: { "@type": "Person", name: expert.name, ...(expert.photo ? { image: expert.photo } : {}) },
+    })),
+  },
+};
+const safeSchema = JSON.stringify(collectionSchema).replace(/</g, "\\u003c");
+---
+
+<BaseLayout title={title} description={description} canonical={canonical}>
+  <main class="experts-page">
+    <header class="page-header">
+      <a class="brand" href="/" aria-label="На главную">
+        <span class="brand-mark">N</span>
+        <span class="brand-copy">
+          <strong>НУ-КА, ВСЕ ВМЕСТЕ!</strong>
+          <small>НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</small>
+        </span>
+      </a>
+      <nav class="page-nav" aria-label="Навигация">
+        <a href="/">Главная</a>
+        <a href="/profiles/">Участники</a>
+        <a href="/rating/">Рейтинг зрителей</a>
+        <a class="active" href="/experts/" aria-current="page">Эксперты</a>
+      </nav>
+    </header>
+
+    <section class="experts-hero" aria-labelledby="experts-title">
+      <div class="hero-copy">
+        <span class="eyebrow"><span></span> ЗА КАЖДОЙ ОЦЕНКОЙ — ЛИЧНОСТЬ</span>
+        <h1 id="experts-title">Знакомьтесь,<br /><em>сотня!</em></h1>
+        <p>
+          Сто экспертов, сто музыкальных взглядов и одна сцена.
+          Познакомьтесь с людьми, которые слушают выступления,
+          делятся впечатлениями и создают атмосферу шоу.
+        </p>
+        <div class="hero-meta">
+          <span class="meta-number">{totalExperts || "100"}</span>
+          <span>ЭКСПЕРТЫ И ЛЮДИ<br />ЗА КУЛИСАМИ МУЗЫКИ</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span class="art-orbit orbit-one"></span>
+        <span class="art-orbit orbit-two"></span>
+        <span class="art-orbit orbit-three"></span>
+        <span class="art-number">100</span>
+        <span class="art-caption">ГОЛОСОВ<br />ОДНА СЦЕНА</span>
+      </div>
+    </section>
+
+    {#if unavailable}
+      <section class="directory-state" role="status">
+        <strong>Не удалось загрузить список экспертов</strong>
+        <p>Каталог временно недоступен. Попробуйте обновить страницу позже.</p>
+      </section>
+    {:else if totalExperts === 0}
+      <section class="directory-state" role="status">
+        <strong>Экспертная сотня скоро появится</strong>
+        <p>Список пока пуст. Загляните сюда позже.</p>
+      </section>
+    {:else}
+      {#if leader}
+        <section class="spotlight-section" aria-labelledby="leader-title">
+          <div class="section-heading">
+            <div>
+              <span class="section-kicker">ГЛАВНЫЙ ГОЛОС ПАНЕЛИ</span>
+              <h2 id="leader-title">Лидер <em>сотни.</em></h2>
+            </div>
+          </div>
+          <article class="spotlight-card leader-card">
+            <div class="spotlight-photo">
+              {#if leader.photo}
+                <img src={leader.photo} alt={leader.name} loading="eager" />
+              {:else}
+                <span class="photo-initials">{initials(leader.name)}</span>
+              {/if}
+            </div>
+            <div class="spotlight-content">
+              <span class="role-label">ЛИДЕР ЭКСПЕРТНОЙ СОТНИ</span>
+              <h3>{leader.name}</h3>
+              {leader.bio && <p class="spotlight-bio">{leader.bio}</p>}
+              {leader.tags.length > 0 && (
+                <div class="tag-list">
+                  {leader.tags.map((tag) => <span class="expert-tag">{tag}</span>)}
+                </div>
+              )}
+              <span class="spotlight-watermark" aria-hidden="true">100</span>
+            </div>
+          </article>
+        </section>
+      {/if}
+
+      {#if host}
+        <section class="spotlight-section host-section" aria-labelledby="host-title">
+          <div class="section-heading">
+            <div>
+              <span class="section-kicker">ЛИЦО И ГОЛОС ШОУ</span>
+              <h2 id="host-title">Ведущий <em>проекта.</em></h2>
+            </div>
+          </div>
+          <article class="spotlight-card host-card">
+            <div class="spotlight-photo">
+              {#if host.photo}
+                <img src={host.photo} alt={host.name} loading="eager" />
+              {:else}
+                <span class="photo-initials">{initials(host.name)}</span>
+              {/if}
+            </div>
+            <div class="spotlight-content">
+              <span class="role-label">ВЕДУЩИЙ ШОУ</span>
+              <h3>{host.name}</h3>
+              {host.bio
+                ? <p class="spotlight-bio">{host.bio}</p>
+                : <p class="spotlight-bio">Ведущий шоу «Ну-ка, все вместе!».</p>}
+              {host.tags.length > 0 && (
+                <div class="tag-list">
+                  {host.tags.map((tag) => <span class="expert-tag">{tag}</span>)}
+                </div>
+              )}
+              <span class="spotlight-watermark" aria-hidden="true">N.</span>
+            </div>
+          </article>
+        </section>
+      {/if}
+
+      <section class="directory-section" aria-labelledby="directory-title">
+        <div class="section-heading directory-heading">
+          <div>
+            <span class="section-kicker">ЛИЦА ЭКСПЕРТНОЙ СОТНИ</span>
+            <h2 id="directory-title">Знакомые <em>голоса.</em></h2>
+            <p>Эксперты, которые внимательно слушают каждое выступление.</p>
+          </div>
+          <span class="expert-count" id="expert-count">{regularExperts.length} экспертов</span>
+        </div>
+
+        {regularExperts.length > 0 ? (
+          <>
+            <label class="expert-search">
+              <span>ПОИСК ПО ЭКСПЕРТАМ</span>
+              <input id="expert-search" type="search" placeholder="Имя, фамилия или направление…" autocomplete="off" />
+            </label>
+            <div class="experts-grid" id="experts-grid">
+              {regularExperts.map((expert, index) => (
+                <article
+                  class:list={["expert-card", expert.bio && "has-bio"]}
+                  data-expert-card
+                  data-search={[expert.name, expert.bio, ...expert.tags].join(" ").toLocaleLowerCase("ru")}
+                >
+                  <div class="expert-photo">
+                    {expert.photo
+                      ? <img src={expert.photo} alt={expert.name} loading={index < 4 ? "eager" : "lazy"} decoding="async" />
+                      : <span class="photo-initials">{initials(expert.name)}</span>}
+                    <span class="expert-number">{String(index + 1).padStart(2, "0")}</span>
+                  </div>
+                  <div class="expert-content">
+                    <h3>{expert.name}</h3>
+                    {expert.tags.length > 0 && (
+                      <div class="tag-list">
+                        {expert.tags.map((tag) => <span class="expert-tag">{tag}</span>)}
+                      </div>
+                    )}
+                    {expert.bio && <p class="expert-bio">{expert.bio}</p>}
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div class="directory-empty" id="expert-no-results" hidden>
+              По вашему запросу эксперты не найдены.
+            </div>
+          </>
+        ) : (
+          <div class="directory-state compact">
+            {leader || host
+              ? "Лидер и ведущий представлены выше. Остальные эксперты скоро появятся."
+              : "Список экспертов скоро появится."}
+          </div>
+        )}
+      </section>
+    {/if}
+
+    <section class="page-bottom">
+      <div>
+        <span class="section-kicker">МУЗЫКА ОБЪЕДИНЯЕТ</span>
+        <h2>Сто мнений.<br /><em>Одна большая сцена.</em></h2>
+      </div>
+      <a class="back-link" href="/">Вернуться на главную <span aria-hidden="true">→</span></a>
+    </section>
+
+    <footer class="page-footer">
+      <a class="footer-brand" href="/">
+        <span class="brand-mark">N</span>
+        <span>НУ-КА, ВСЕ ВМЕСТЕ!</span>
+      </a>
+      <span>НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</span>
+      <a href="#experts-title">НАВЕРХ</a>
+    </footer>
+  </main>
+  <script type="application/ld+json" set:html={safeSchema} />
+</BaseLayout>
+
+<script>
+  const searchInput = document.querySelector<HTMLInputElement>("#expert-search");
+  const grid = document.querySelector<HTMLElement>("#experts-grid");
+  const count = document.querySelector<HTMLElement>("#expert-count");
+  const noResults = document.querySelector<HTMLElement>("#expert-no-results");
+  const cards = grid ? Array.from(grid.querySelectorAll<HTMLElement>("[data-expert-card]")) : [];
+  const normalize = (value: string) =>
+    value.toLocaleLowerCase("ru").normalize("NFKC").replace(/ё/g, "е").trim();
+
+  searchInput?.addEventListener("input", () => {
+    const query = normalize(searchInput.value);
+    let visible = 0;
+    cards.forEach((card) => {
+      const matches = normalize(card.dataset.search ?? "").includes(query);
+      card.hidden = !matches;
+      if (matches) visible += 1;
+    });
+    if (count) count.textContent = visible + (visible === 1 ? " эксперт" : " экспертов");
+    if (noResults) noResults.hidden = visible !== 0;
+  });
+</script>
+
+<style>
+  .experts-page { width: min(1240px, calc(100% - 64px)); margin: 0 auto; padding: 24px 0 54px; }
+  .page-header, .page-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .page-header { padding: 4px 0 22px; border-bottom: 1px solid rgba(255,255,255,.12); }
+  .brand, .footer-brand { display: inline-flex; align-items: center; gap: 11px; color: #f5eee5; text-decoration: none; }
+  .brand-mark { display: grid; place-items: center; width: 39px; height: 39px; flex: 0 0 auto; border: 1px solid rgba(216,187,133,.6); border-radius: 11px; background: linear-gradient(145deg,rgba(216,187,133,.16),transparent); color: #e6ca96; font: 700 19px Georgia,serif; }
+  .brand-copy { display: grid; gap: 4px; }
+  .brand-copy strong, .footer-brand > span:last-child { font-size: 11px; font-weight: 850; letter-spacing: .12em; }
+  .brand-copy small { color: #8f8490; font-size: 8px; font-weight: 700; letter-spacing: .14em; }
+  .page-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  .page-nav a { padding: 10px 12px; border-radius: 8px; color: #bdb2a5; text-decoration: none; font-size: 10px; font-weight: 750; transition: color .2s, background .2s; }
+  .page-nav a:hover, .page-nav a.active { background: rgba(216,187,133,.1); color: #e7ca91; }
+
+  .experts-hero { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 30px; min-height: 355px; margin: 30px 0 48px; padding: clamp(30px,6vw,72px); overflow: hidden; border: 1px solid rgba(216,187,133,.35); border-radius: 24px; background: radial-gradient(circle at 83% 25%,rgba(216,187,133,.15),transparent 29%),linear-gradient(120deg,#3d2c35,#241d28 62%,#302730); box-shadow: 0 24px 65px rgba(0,0,0,.25); }
+  .hero-copy { position: relative; z-index: 2; max-width: 670px; }
+  .eyebrow, .section-kicker { display: inline-flex; align-items: center; gap: 10px; color: #d5b77e; font-size: 9px; font-weight: 850; letter-spacing: .19em; }
+  .eyebrow > span { width: 25px; height: 1px; background: #d5b77e; }
+  .experts-hero h1 { margin: 17px 0 15px; color: #fff7eb; font: 500 clamp(48px,7vw,84px)/.97 Georgia,serif; letter-spacing: -.055em; }
+  .experts-hero h1 em, .section-heading h2 em, .page-bottom h2 em { color: #d9bc86; font-weight: 400; }
+  .hero-copy > p { max-width: 580px; margin: 0; color: #c9bdc0; font-size: 13px; line-height: 1.85; }
+  .hero-meta { display: flex; align-items: center; gap: 13px; margin-top: 27px; color: #d1c1a4; font-size: 9px; font-weight: 800; line-height: 1.6; letter-spacing: .12em; }
+  .meta-number { display: grid; place-items: center; width: 43px; height: 43px; border: 1px solid rgba(216,187,133,.6); border-radius: 50%; color: #e6ca96; font: 600 15px Georgia,serif; }
+  .hero-art { position: absolute; top: 0; right: 1%; width: 43%; height: 100%; display: grid; place-items: center; pointer-events: none; }
+  .art-number { position: absolute; color: rgba(239,211,160,.14); font: 700 clamp(150px,24vw,300px)/.8 Georgia,serif; letter-spacing: -.08em; }
+  .art-caption { position: absolute; right: 8%; bottom: 22%; color: rgba(245,228,198,.58); font-size: 9px; font-weight: 800; line-height: 1.7; letter-spacing: .22em; text-align: right; }
+  .art-orbit { position: absolute; width: min(28vw,310px); aspect-ratio: 1; border: 1px solid rgba(216,187,133,.21); border-radius: 50%; transform: rotate(-28deg) scaleY(.42); }
+  .orbit-two { width: min(34vw,380px); transform: rotate(55deg) scaleY(.42); }
+  .orbit-three { width: min(40vw,450px); transform: rotate(90deg) scaleY(.42); border-color: rgba(216,187,133,.12); }
+
+  .spotlight-section { margin: 0 0 42px; }
+  .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 0 0 17px; }
+  .section-heading h2, .page-bottom h2 { margin: 10px 0 0; color: #fff4e5; font: 500 clamp(29px,4vw,43px)/1.06 Georgia,serif; letter-spacing: -.035em; }
+  .section-heading p { margin: 9px 0 0; color: #a99da5; font-size: 11px; line-height: 1.7; }
+  .spotlight-card { display: grid; grid-template-columns: minmax(250px,36%) minmax(0,1fr); min-height: 340px; overflow: hidden; border: 1px solid rgba(216,187,133,.42); border-radius: 20px; background: radial-gradient(circle at 92% 14%,rgba(216,187,133,.12),transparent 36%),linear-gradient(120deg,#3e2c39,#231d27 75%); box-shadow: 0 18px 48px rgba(0,0,0,.24); }
+  .spotlight-photo { position: relative; display: grid; place-items: center; min-height: 340px; overflow: hidden; background: linear-gradient(145deg,#705747,#332631); color: #f2deb8; }
+  .spotlight-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .spotlight-photo:after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg,transparent 72%,#2b202b 100%),linear-gradient(0deg,rgba(24,18,25,.35),transparent 45%); }
+  .photo-initials { color: #f4dfb8; font: 700 clamp(50px,7vw,90px) Georgia,serif; }
+  .spotlight-content { position: relative; display: flex; flex-direction: column; justify-content: center; padding: clamp(25px,5vw,55px); overflow: hidden; }
+  .role-label { position: relative; z-index: 1; align-self: flex-start; padding: 8px 11px; border: 1px solid rgba(216,187,133,.55); border-radius: 99px; background: rgba(216,187,133,.1); color: #efd49d; font-size: 9px; font-weight: 850; letter-spacing: .13em; }
+  .spotlight-content h3 { position: relative; z-index: 1; margin: 17px 0 11px; color: #fff3e4; font: 500 clamp(31px,4.6vw,53px)/1.04 Georgia,serif; letter-spacing: -.04em; }
+  .spotlight-bio { position: relative; z-index: 1; max-width: 680px; margin: 0; color: #cfc1c2; font-size: 12px; line-height: 1.8; white-space: pre-line; }
+  .tag-list { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+  .expert-tag { display: inline-flex; align-items: center; padding: 6px 10px; border: 1px solid rgba(216,187,133,.35); border-radius: 99px; background: rgba(216,187,133,.09); color: #e7ca91; font-size: 9px; font-weight: 800; line-height: 1.4; }
+  .spotlight-watermark { position: absolute; right: 18px; bottom: 4px; color: rgba(239,211,160,.045); font: 700 clamp(100px,15vw,180px)/.8 Georgia,serif; pointer-events: none; }
+  .host-card { border-color: rgba(137,178,211,.4); background: radial-gradient(circle at 92% 14%,rgba(137,178,211,.13),transparent 36%),linear-gradient(120deg,#293a49,#20252f 75%); }
+  .host-card .role-label { border-color: rgba(137,178,211,.52); background: rgba(137,178,211,.1); color: #c7e1f7; }
+  .host-card .expert-tag { border-color: rgba(137,178,211,.38); background: rgba(137,178,211,.09); color: #c7e1f7; }
+  .host-card .spotlight-photo { background: linear-gradient(145deg,#4b6576,#2a303b); }
+
+  .directory-section { margin-top: 52px; }
+  .directory-heading { margin-bottom: 22px; }
+  .expert-count { flex: 0 0 auto; padding: 8px 12px; border: 1px solid rgba(216,187,133,.38); border-radius: 99px; color: #e5c98f; font-size: 10px; font-weight: 800; }
+  .expert-search { display: grid; gap: 8px; max-width: 450px; margin-bottom: 19px; }
+  .expert-search > span { color: #c8a971; font-size: 8px; font-weight: 850; letter-spacing: .15em; }
+  .expert-search input { width: 100%; height: 45px; padding: 0 14px; border: 1px solid rgba(255,255,255,.16); border-radius: 9px; outline: none; background: #211c25; color: #f5eee5; font: 500 11px inherit; }
+  .expert-search input:focus { border-color: #d8bb85; box-shadow: 0 0 0 3px rgba(216,187,133,.09); }
+  .expert-search input::placeholder { color: #837a84; }
+  .experts-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 17px; align-items: stretch; }
+  .expert-card { min-width: 0; overflow: hidden; border: 1px solid rgba(255,255,255,.13); border-radius: 15px; background: linear-gradient(145deg,#29232d,#1b1820); transition: transform .25s,border-color .25s,box-shadow .25s; }
+  .expert-card:hover { transform: translateY(-4px); border-color: rgba(216,187,133,.55); box-shadow: 0 16px 34px rgba(0,0,0,.3); }
+  .expert-card[hidden] { display: none !important; }
+  .expert-photo { position: relative; display: grid; place-items: center; aspect-ratio: 3/3.2; overflow: hidden; background: linear-gradient(145deg,#715849,#332631); color: #f2deb8; }
+  .expert-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .45s; }
+  .expert-card:hover .expert-photo img { transform: scale(1.04); }
+  .expert-photo:after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent,rgba(17,13,19,.28)); pointer-events: none; }
+  .expert-number { position: absolute; top: 12px; left: 12px; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid rgba(255,255,255,.48); border-radius: 50%; background: rgba(25,20,28,.68); color: #f2d79e; font: 600 12px Georgia,serif; backdrop-filter: blur(8px); }
+  .expert-content { padding: 15px 16px 18px; }
+  .expert-content h3 { margin: 0; color: #fff3e5; font: 500 clamp(16px,1.55vw,20px)/1.2 Georgia,serif; overflow-wrap: anywhere; }
+  .expert-content .tag-list { gap: 6px; margin-top: 11px; }
+  .expert-content .expert-tag { padding: 5px 8px; font-size: 8px; }
+  .expert-bio { margin: 11px 0 0; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); color: #c1b5bd; font-size: 10px; line-height: 1.65; white-space: pre-line; }
+  .directory-empty, .directory-state { padding: 38px 22px; border: 1px dashed rgba(216,187,133,.3); border-radius: 14px; color: #c5bac0; text-align: center; line-height: 1.7; }
+  .directory-empty[hidden] { display: none; }
+  .directory-state { margin: 25px 0; }
+  .directory-state strong { display: block; margin-bottom: 7px; color: #f1dfc0; font-size: 14px; }
+  .directory-state p { margin: 0; font-size: 11px; }
+  .directory-state.compact { margin-top: 0; }
+
+  .page-bottom { display: flex; align-items: end; justify-content: space-between; gap: 22px; margin-top: 72px; padding: 34px 0; border-top: 1px solid rgba(255,255,255,.12); }
+  .page-bottom h2 { font-size: clamp(28px,4vw,42px); }
+  .back-link { display: inline-flex; align-items: center; gap: 12px; padding: 13px 16px; border: 1px solid rgba(216,187,133,.42); border-radius: 9px; color: #e7ca91; text-decoration: none; font-size: 10px; font-weight: 800; transition: background .2s,border-color .2s; }
+  .back-link:hover { border-color: #d8bb85; background: rgba(216,187,133,.09); }
+  .page-footer { margin-top: 5px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.12); color: #837984; font-size: 8px; font-weight: 750; letter-spacing: .12em; }
+  .page-footer > a:last-child { color: #cbb17d; text-decoration: none; }
+
+  @media(max-width:1000px) {
+    .experts-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .spotlight-card { grid-template-columns: minmax(220px,38%) minmax(0,1fr); }
+  }
+  @media(max-width:720px) {
+    .experts-page { width: calc(100% - 36px); padding-top: 17px; }
+    .page-header { align-items: flex-start; flex-direction: column; }
+    .page-nav { justify-content: flex-start; gap: 3px; }
+    .page-nav a { padding: 8px 9px; font-size: 9px; }
+    .experts-hero { min-height: 330px; margin: 22px 0 39px; padding: 30px 24px; border-radius: 17px; }
+    .hero-copy { max-width: 100%; }
+    .hero-art { right: -20%; width: 65%; opacity: .55; }
+    .art-number { font-size: clamp(130px,34vw,220px); }
+    .art-caption { right: 8%; bottom: 13%; font-size: 7px; }
+    .experts-hero h1 { font-size: clamp(48px,12vw,70px); }
+    .hero-copy > p { max-width: 480px; font-size: 11px; }
+    .spotlight-card { grid-template-columns: 1fr; }
+    .spotlight-photo { min-height: 0; aspect-ratio: 16/9; }
+    .spotlight-photo img { object-position: center 35%; }
+    .spotlight-photo:after { background: linear-gradient(0deg,rgba(35,27,36,.3),transparent 45%); }
+    .spotlight-content { padding: 24px; }
+    .spotlight-content h3 { font-size: 36px; }
+    .experts-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; }
+    .expert-content { padding: 12px; }
+    .expert-content h3 { font-size: 15px; }
+    .expert-photo { aspect-ratio: 3/3.5; }
+    .page-bottom { align-items: flex-start; flex-direction: column; margin-top: 52px; }
+    .page-footer { flex-wrap: wrap; }
+  }
+  @media(max-width:390px) {
+    .experts-page { width: calc(100% - 26px); }
+    .experts-grid { gap: 8px; }
+    .expert-content { padding: 10px; }
+    .expert-content h3 { font-size: 14px; }
+    .expert-tag { font-size: 7px; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
