@@ -36,6 +36,7 @@ const navigation = [
   </head>
   <body>
     <div class="site-shell" id="top">
+      <div class="fan-disclaimer" role="note">Сайт не является официальным сайтом шоу «Ну-ка, все вместе!»</div>
       <header class="site-header">
         <a class="brand" href="/" aria-label="На главную">
           <span class="brand-mark">N</span>
@@ -58,8 +59,6 @@ const navigation = [
           </nav>
         </details>
       </header>
-
-      <div class="fan-disclaimer" role="note">Сайт не является официальным сайтом шоу «Ну-ка, все вместе!»</div>
 
       <main>
         <section class="hero" aria-labelledby="hero-title">
@@ -286,7 +285,7 @@ const navigation = [
   .site-header {
     position: absolute;
     z-index: 10;
-    top: 0; left: 0; right: 0;
+    top: 42px; left: 0; right: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -532,7 +531,7 @@ const navigation = [
     .manifesto { padding-inline: 7vw; }
   }
   @media (max-width: 640px) {
-    .site-header { padding: 17px 19px; }
+    .site-header { top: 36px; padding: 17px 19px; }
     .brand-mark { width: 34px; height: 34px; font-size: 19px; }
     .brand-copy strong { font-size: 9px; }
     .brand-copy small { font-size: 7px; }
