@@ -3,7 +3,7 @@ name: Deploy v3 website
 on:
   push:
     branches:
-      - v3
+      - main
     paths:
       - "apps/web/**"
       - "package.json"
