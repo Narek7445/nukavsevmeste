@@ -82,7 +82,9 @@ const description="Каталог участников шоу «Ну-ка, вс�
   const mode = sortSelect?.value || "performances";
   const visible = cards.filter(card => {
    if(!normalize(card.dataset.name).includes(query)) return false;
-   return season === "all" || countFor(stats.get(card.dataset.slug ?? ""),season).total > 0;
+   const counts=countFor(stats.get(card.dataset.slug ?? ""),season);
+   if(mode==="hundreds" && counts.hundreds===0) return false;
+   return season === "all" || counts.total > 0;
   });
   visible.sort((a,b) => {
    const aa=countFor(stats.get(a.dataset.slug ?? ""),season), bb=countFor(stats.get(b.dataset.slug ?? ""),season);
