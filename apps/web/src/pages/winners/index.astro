@@ -174,240 +174,352 @@ function escapeHtml(value: unknown): string {
   return String(value ?? "").replace(/[&<>"']/g, (character) => entities[character] ?? character);
 }
 
-const winnerMarkup = [...new Set(winners.map((winner) => winner.season))]
-  .sort(seasonCompare)
-  .map((season) => {
-    const seasonWinners = winners.filter((winner) => winner.season === season);
-    const seasonTitle = escapeHtml(seasonLabel(season));
-    const cards = seasonWinners.map((winner, index) => {
-      const name = escapeHtml(winner.name);
-      const slug = escapeHtml(winner.slug);
-      const photo = escapeHtml(winner.photo);
-      const unknown = winner.unknown;
-      const visualClass = unknown ? "winner-visual unknown-visual" : "winner-visual";
-      const visualContent = unknown
-        ? '<span class="unknown-mark">?</span>'
-        : photo
-          ? '<img src="' + photo + '" alt="' + name + '" loading="' + (index < 3 ? "eager" : "lazy") + '" decoding="async">'
-          : '<span class="winner-initials">' + escapeHtml(initials(winner.name)) + "</span>";
-      const hitArea = unknown
-        ? ""
-        : '<a class="winner-hit-area" href="/profiles/' + slug + '/" aria-label="Открыть профиль ' + name + '"><span class="visually-hidden">Открыть профиль</span></a>';
-      const titleText = unknown ? "Победитель пока не указан" : name;
-      const caption = unknown
-        ? "Информация о победителе этого сезона ещё не добавлена в архив."
-        : "Победитель сезона · история выступлений и профиль участника";
-      const profileLink = unknown
-        ? ""
-        : '<span class="profile-link">ПЕРЕЙТИ К ПРОФИЛЮ <span aria-hidden="true">→</span></span>';
-      return '<article class="winner-card' + (unknown ? ' unknown-card' : '') + '">' +
-        hitArea +
-        '<div class="' + visualClass + '">' + visualContent +
-        '<span class="winner-index">' + String(index + 1).padStart(2, "0") + '</span>' +
-        (unknown ? "" : '<span class="winner-overlay">ОТКРЫТЬ ПРОФИЛЬ</span>') +
-        '</div><div class="winner-details"><h3>' + titleText + '</h3><p>' + caption + '</p>' + profileLink +
-        '</div></article>';
-    }).join("");
-    const count = seasonWinners.filter((winner) => !winner.unknown).length;
-    const countLabel = count === 1 ? "1 ПОБЕДИТЕЛЬ" : count >= 2 && count <= 4 ? count + " ПОБЕДИТЕЛЯ" : count + " ПОБЕДИТЕЛЕЙ";
-    return '<section class="season-group" aria-label="' + seasonTitle + '"><header class="season-group-heading"><h3>' + seasonTitle + '</h3><span>' + (count ? countLabel : "ПОБЕДИТЕЛЬ НЕ УКАЗАН") + '</span></header><div class="winners-grid">' + cards + '</div></section>';
-  }).join("");
-
----
+const winnerMarkup = winners.map((winner) => {
+  const name = escapeHtml(winner.name);
+  const season = escapeHtml(winner.seasonLabel);
+  const slug = escapeHtml(winner.slug);
+  const photo = escapeHtml(winner.photo);
+  if (winner.unknown) {
+    return '<article class="winner-slide"><div class="winner-card winner-card-unknown" role="img" aria-label="Победитель ' + season + ' пока не указан"><div class="winner-card-info"><span class="winner-card-crown" aria-hidden="true">?</span><h2 class="winner-card-name">Победитель пока не указан</h2><span class="winner-card-season">' + season + '</span></div></div></article>';
+  }
+  const visual = photo
+    ? '<img class="winner-card-photo" src="' + photo + '" alt="Фото ' + name + '" loading="lazy" decoding="async">'
+    : '<span class="winner-card-placeholder" aria-hidden="true">' + escapeHtml(initials(winner.name)) + '</span>';
+  return '<article class="winner-slide"><a class="winner-card" href="/profiles/' + slug + '/" aria-label="Открыть профиль ' + name + '">' + visual + '<div class="winner-card-info"><span class="winner-card-crown" aria-hidden="true">♛</span><h2 class="winner-card-name">' + name + '</h2><span class="winner-card-season">' + season + '</span></div></a></article>';
+}).join("");
 
 <BaseLayout title={title} description={description} canonical={canonical}>
   <main class="winners-page">
     <header class="page-header">
       <a class="brand" href="/" aria-label="На главную">
-        <span class="brand-mark">N</span>
-        <span class="brand-copy">
-          <strong>НУ-КА, ВСЕ ВМЕСТЕ!</strong>
-          <small>НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</small>
-        </span>
+        <span class="brand-mark">♛</span>
+        <span>НУ-КА, ВСЕ ВМЕСТЕ!</span>
       </a>
       <nav class="page-nav" aria-label="Навигация">
-        <a href="/">Главная</a>
-        <a href="/profiles/">Участники</a>
-        <a href="/rating/">Рейтинг зрителей</a>
-        <a href="/experts/">Эксперты</a>
+        <a href="/seasons/">Сезоны</a>
+        <a href="/profiles/">Все конкурсанты</a>
+        <a href="/rating/">Статистика</a>
         <a class="active" href="/winners/" aria-current="page">Победители</a>
+        <a href="/experts/">Эксперты сотни</a>
+        <a href="/">На главную</a>
       </nav>
     </header>
 
     <section class="winners-hero" aria-labelledby="winners-title">
-      <div class="hero-copy">
-        <span class="eyebrow"><span></span> ЗОЛОТЫЕ ГОЛОСА · ГЛАВНЫЕ ИМЕНА</span>
-        <h1 id="winners-title">История<br /><em>победителей.</em></h1>
-        <p>
-          Каждый сезон дарит зрителям выступления, которые остаются в памяти.
-          Здесь собраны участники, отмеченные победителями в архиве шоу.
-        </p>
-        <div class="hero-stats">
-          <div><strong>{winnerCount}</strong><span>ПОБЕДИТЕЛЕЙ</span></div>
-          <span class="hero-divider"></span>
-          <div><strong>{seasonCount}</strong><span>СЕЗОНОВ В АРХИВЕ</span></div>
-        </div>
-      </div>
-      <div class="hero-art" aria-hidden="true">
-        <span class="art-ring ring-one"></span>
-        <span class="art-ring ring-two"></span>
-        <span class="art-ring ring-three"></span>
-        <span class="art-number">01</span>
-        <span class="art-caption">ЗАЛ<br />СЛАВЫ</span>
-      </div>
+      <span class="eyebrow">Золотые голоса · Главные имена</span>
+      <h1 id="winners-title">Победители.</h1>
+      <p>Участники, отмеченные победителями в архиве шоу. Если победитель сезона пока не указан, его место остаётся открытым — вместо имени стоит вопросительный знак.</p>
     </section>
 
-    <section class="winners-content" aria-labelledby="winners-list-title">
-      <div class="section-heading">
-        <div>
-          <span class="section-kicker">СЕЗОН ЗА СЕЗОНОМ</span>
-          <h2 id="winners-list-title">Зал <em>славы.</em></h2>
-          <p>Победители, чьи имена отмечены в архиве выступлений.</p>
-        </div>
-        <span class="archive-count">{seasonCount} {seasonCountLabel}</span>
-      </div>
+    <div class="winner-summary">
+      <span>Победители по сезонам</span>
+      <strong>{winnerCount} отмечено победителей</strong>
+    </div>
 
+    <section class="winner-carousel" aria-label="Победители по сезонам">
       {unavailable ? (
-        <div class="state-card" role="status">
-          <strong>Не удалось загрузить архив победителей</strong>
-          <p>Данные временно недоступны. Попробуйте обновить страницу позже.</p>
-        </div>
-      ) : winners.length > 0 ? (
-        <div class="season-groups" set:html={winnerMarkup}></div>
+        <div class="winner-empty" role="status">Не удалось загрузить список победителей. Попробуйте обновить страницу позже.</div>
+      ) : winners.length ? (
+        <div class="winner-grid" set:html={winnerMarkup}></div>
       ) : (
-        <div class="state-card" role="status">
-          <strong>Победители пока не указаны</strong>
-          <p>Когда данные появятся в архиве, они будут собраны на этой странице.</p>
-        </div>
+        <div class="winner-empty" role="status">Победители пока не указаны.</div>
       )}
-
-    </section>
-
-    <section class="page-bottom">
-      <div>
-        <span class="section-kicker">КАЖДЫЙ СЕЗОН — НОВАЯ ИСТОРИЯ</span>
-        <h2>Голоса, которые<br /><em>остаются с нами.</em></h2>
-      </div>
-      <a class="back-link" href="/profiles/">Открыть архив участников <span aria-hidden="true">→</span></a>
     </section>
 
     <footer class="page-footer">
-      <a class="footer-brand" href="/">
-        <span class="brand-mark">N</span>
-        <span>НУ-КА, ВСЕ ВМЕСТЕ!</span>
-      </a>
-      <span>НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</span>
-      <a href="#winners-title">НАВЕРХ</a>
+      <span>НУ-КА, ВСЕ ВМЕСТЕ!</span>
+      <span>ЗАЛ СЛАВЫ</span>
     </footer>
   </main>
   <script type="application/ld+json" set:html={safeSchema} />
 </BaseLayout>
 
 <style>
-  .winners-page { width: min(1240px, calc(100% - 64px)); margin: 0 auto; padding: 24px 0 54px; }
-  .page-header, .page-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-  .page-header { padding: 4px 0 22px; border-bottom: 1px solid rgba(255,255,255,.12); }
-  .brand, .footer-brand { display: inline-flex; align-items: center; gap: 11px; color: #f5eee5; text-decoration: none; }
-  .brand-mark { display: grid; place-items: center; width: 39px; height: 39px; flex: 0 0 auto; border: 1px solid rgba(216,187,133,.6); border-radius: 11px; background: linear-gradient(145deg,rgba(216,187,133,.16),transparent); color: #e6ca96; font: 700 19px Georgia,serif; }
-  .brand-copy { display: grid; gap: 4px; }
-  .brand-copy strong, .footer-brand > span:last-child { font-size: 11px; font-weight: 850; letter-spacing: .12em; }
-  .brand-copy small { color: #8f8490; font-size: 8px; font-weight: 700; letter-spacing: .14em; }
-  .page-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
-  .page-nav a { padding: 10px 12px; border-radius: 8px; color: #bdb2a5; text-decoration: none; font-size: 10px; font-weight: 750; transition: color .2s, background .2s; }
-  .page-nav a:hover, .page-nav a.active { background: rgba(216,187,133,.1); color: #e7ca91; }
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap');
 
-  .winners-hero { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 30px; min-height: 355px; margin: 30px 0 48px; padding: clamp(30px,6vw,72px); overflow: hidden; border: 1px solid rgba(216,187,133,.35); border-radius: 24px; background: radial-gradient(circle at 83% 25%,rgba(216,187,133,.15),transparent 29%),linear-gradient(120deg,#3d2c35,#241d28 62%,#302730); box-shadow: 0 24px 65px rgba(0,0,0,.25); }
-  .hero-copy { position: relative; z-index: 2; max-width: 670px; }
-  .eyebrow, .section-kicker { display: inline-flex; align-items: center; gap: 10px; color: #d5b77e; font-size: 9px; font-weight: 850; letter-spacing: .19em; }
-  .eyebrow > span { width: 25px; height: 1px; background: #d5b77e; }
-  .winners-hero h1 { margin: 17px 0 15px; color: #fff7eb; font: 500 clamp(48px,7vw,84px)/.97 Georgia,serif; letter-spacing: -.055em; }
-  .winners-hero h1 em, .section-heading h2 em, .page-bottom h2 em { color: #d9bc86; font-weight: 400; }
-  .hero-copy > p { max-width: 580px; margin: 0; color: #c9bdc0; font-size: 13px; line-height: 1.85; }
-  .hero-stats { display: flex; align-items: center; gap: 22px; margin-top: 29px; }
-  .hero-stats > div { display: grid; gap: 5px; }
-  .hero-stats strong { color: #f0d7a8; font: 500 30px/1 Georgia,serif; }
-  .hero-stats span { color: #bcaeaa; font-size: 8px; font-weight: 800; letter-spacing: .14em; }
-  .hero-stats .hero-divider { width: 1px; height: 37px; background: rgba(216,187,133,.35); }
-  .hero-art { position: absolute; top: 0; right: 1%; display: grid; place-items: center; width: 43%; height: 100%; pointer-events: none; }
-  .art-number { position: absolute; color: rgba(239,211,160,.14); font: 700 clamp(170px,27vw,320px)/.8 Georgia,serif; letter-spacing: -.08em; }
-  .art-caption { position: absolute; right: 8%; bottom: 22%; color: rgba(245,228,198,.58); font-size: 9px; font-weight: 800; line-height: 1.7; letter-spacing: .22em; text-align: right; }
-  .art-ring { position: absolute; width: min(27vw,300px); aspect-ratio: 1; border: 1px solid rgba(216,187,133,.22); border-radius: 50%; transform: rotate(-28deg) scaleY(.42); }
-  .ring-two { width: min(34vw,380px); transform: rotate(55deg) scaleY(.42); }
-  .ring-three { width: min(40vw,445px); transform: rotate(90deg) scaleY(.42); border-color: rgba(216,187,133,.12); }
-
-  .winners-content { margin-top: 0; }
-  .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin: 0 0 21px; }
-  .section-heading h2, .page-bottom h2 { margin: 10px 0 0; color: #fff4e5; font: 500 clamp(29px,4vw,43px)/1.06 Georgia,serif; letter-spacing: -.035em; }
-  .section-heading p { margin: 9px 0 0; color: #a99da5; font-size: 11px; line-height: 1.7; }
-  .archive-count { flex: 0 0 auto; padding: 8px 12px; border: 1px solid rgba(216,187,133,.38); border-radius: 99px; color: #e5c98f; font-size: 10px; font-weight: 800; }
-  .winners-grid[hidden], .state-card[hidden] { display: none !important; }
-  .season-groups { display: grid; gap: 28px; }
-  .season-group { min-width: 0; }
-  .season-group-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0 0 13px; padding: 0 2px 12px; border-bottom: 1px solid rgba(216,187,133,.2); }
-  .season-group-heading h3 { margin: 0; color: #f0d7a8; font: 500 22px/1.2 Georgia,serif; }
-  .season-group-heading span { color: #bcaeaa; font-size: 8px; font-weight: 850; letter-spacing: .13em; text-align: right; }
-  .winners-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: stretch; gap: 18px; }
-  .winner-card { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid rgba(216,187,133,.3); border-radius: 17px; background: linear-gradient(145deg,#29232d,#1b1820); color: inherit; text-decoration: none; box-shadow: 0 12px 32px rgba(0,0,0,.18); transition: transform .25s,border-color .25s,box-shadow .25s; }
-  a.winner-card:hover, a.winner-card:focus-visible { transform: translateY(-5px); border-color: rgba(230,199,139,.75); box-shadow: 0 20px 42px rgba(0,0,0,.3); outline: none; }
-  .winner-hit-area { position: absolute; inset: 0; z-index: 5; border-radius: inherit; }
-  .winner-hit-area:focus-visible { outline: 3px solid #e6ca96; outline-offset: -4px; }
-  .winner-visual { position: relative; display: grid; place-items: center; aspect-ratio: 4/4.1; overflow: hidden; background: linear-gradient(145deg,#705747,#332631); color: #f2deb8; }
-  .winner-visual img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; transition: transform .5s; }
-  a.winner-card:hover .winner-visual img, a.winner-card:focus-visible .winner-visual img { transform: scale(1.045); }
-  .winner-initials { color: #f4dfb8; font: 700 clamp(55px,8vw,90px) Georgia,serif; }
-  .winner-index { position: absolute; top: 13px; left: 13px; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(255,255,255,.45); border-radius: 50%; background: rgba(25,20,28,.65); color: #f2d79e; font: 600 12px Georgia,serif; backdrop-filter: blur(8px); }
-  .winner-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(135deg,rgba(201,155,79,.8),rgba(83,54,37,.82)); color: #fff8e9; font-size: 10px; font-weight: 850; letter-spacing: .15em; opacity: 0; transition: opacity .25s; }
-  a.winner-card:hover .winner-overlay, a.winner-card:focus-visible .winner-overlay { opacity: 1; }
-  .winner-details { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 17px 18px 19px; }
-  .winner-season { display: inline-flex; padding: 6px 9px; border: 1px solid rgba(216,187,133,.35); border-radius: 99px; background: rgba(216,187,133,.09); color: #e7ca91; font-size: 8px; font-weight: 850; letter-spacing: .14em; }
-  .winner-details h3 { margin: 13px 0 7px; color: #fff3e5; font: 500 clamp(19px,2vw,24px)/1.2 Georgia,serif; overflow-wrap: anywhere; }
-  .winner-details p { margin: 0; color: #aa9fa6; font-size: 10px; line-height: 1.65; }
-  .profile-link { display: flex; align-items: center; gap: 9px; margin-top: auto; padding-top: 17px; color: #d9bc86; font-size: 8px; font-weight: 850; letter-spacing: .13em; }
-  .profile-link span { font-size: 14px; transition: transform .2s; }
-  a.winner-card:hover .profile-link span { transform: translateX(4px); }
-  .unknown-card { border-style: dashed; background: linear-gradient(145deg,#302832,#211c25); }
-  .unknown-visual { aspect-ratio: 4/4.1; background: radial-gradient(circle at 50% 42%,rgba(216,187,133,.12),transparent 34%),linear-gradient(145deg,#423440,#24202a); }
-  .unknown-mark { display: grid; place-items: center; width: 88px; height: 88px; border: 1px solid rgba(216,187,133,.55); border-radius: 50%; background: rgba(216,187,133,.08); color: #e6ca96; font: 500 52px Georgia,serif; }
-  .unknown-card .winner-details h3 { color: #e5d5bd; font-size: 19px; }
-  .state-card { padding: 38px 22px; border: 1px dashed rgba(216,187,133,.3); border-radius: 14px; color: #c5bac0; text-align: center; line-height: 1.7; }
-  .state-card strong { display: block; margin-bottom: 7px; color: #f1dfc0; font-size: 14px; }
-  .state-card p { margin: 0; font-size: 11px; }
-
-  .page-bottom { display: flex; align-items: end; justify-content: space-between; gap: 22px; margin-top: 72px; padding: 34px 0; border-top: 1px solid rgba(255,255,255,.12); }
-  .page-bottom h2 { font-size: clamp(28px,4vw,42px); }
-  .back-link { display: inline-flex; align-items: center; gap: 12px; padding: 13px 16px; border: 1px solid rgba(216,187,133,.42); border-radius: 9px; color: #e7ca91; text-decoration: none; font-size: 10px; font-weight: 800; transition: background .2s,border-color .2s; }
-  .back-link:hover { border-color: #d8bb85; background: rgba(216,187,133,.09); }
-  .page-footer { margin-top: 5px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.12); color: #837984; font-size: 8px; font-weight: 750; letter-spacing: .12em; }
-  .page-footer > a:last-child { color: #cbb17d; text-decoration: none; }
-  @media(max-width:1000px) { .winners-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-  @media(max-width:720px) {
-    .winners-page { width: calc(100% - 36px); padding-top: 17px; }
-    .page-header { align-items: flex-start; flex-direction: column; }
-    .page-nav { justify-content: flex-start; gap: 3px; }
-    .page-nav a { padding: 8px 9px; font-size: 9px; }
-    .winners-hero { min-height: 330px; margin: 22px 0 39px; padding: 30px 24px; border-radius: 17px; }
-    .hero-copy { max-width: 100%; }
-    .hero-art { right: -20%; width: 65%; opacity: .55; }
-    .art-number { font-size: clamp(130px,34vw,220px); }
-    .art-caption { right: 8%; bottom: 13%; font-size: 7px; }
-    .winners-hero h1 { font-size: clamp(48px,12vw,70px); }
-    .hero-copy > p { max-width: 480px; font-size: 11px; }
-    .section-heading { align-items: flex-start; flex-direction: column; }
-    .winners-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; }
-    .winner-details { padding: 12px; }
-    .winner-details h3 { font-size: 16px; }
-    .winner-details p { font-size: 9px; }
-    .winner-visual, .unknown-visual { aspect-ratio: 3/3.5; }
-    .page-bottom { align-items: flex-start; flex-direction: column; margin-top: 52px; }
-    .page-footer { flex-wrap: wrap; }
+  :global(html) { background: #f5efe9; }
+  :global(body) {
+    color: #2b2030;
+    background:
+      radial-gradient(circle at 8% 10%, #ead9d0, transparent 30%),
+      radial-gradient(circle at 95% 45%, #e6d9e5, transparent 32%),
+      #f5efe9;
+    font-family: "DM Sans", sans-serif;
   }
-  @media(max-width:390px) {
-    .winners-page { width: calc(100% - 26px); }
-    .winners-grid { grid-template-columns: 1fr; }
-    .winner-visual, .unknown-visual { aspect-ratio: 4/3.2; }
-    .winner-details { padding: 16px; }
+  .winners-page {
+    width: min(1220px, 100%);
+    margin: 0 auto;
+    padding: 24px clamp(15px, 4vw, 52px) 70px;
+    color: #2b2030;
   }
-  @media(prefers-reduced-motion:reduce) {
-    .winner-card, .winner-visual img, .winner-overlay, .profile-link span { transition: none !important; }
+  .page-header, .page-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .page-header { padding-bottom: 20px; border-bottom: 1px solid #e6d9cf; }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+    color: #2b2030;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -.04em;
+  }
+  .brand-mark {
+    display: grid;
+    place-items: center;
+    width: 39px;
+    height: 39px;
+    border-radius: 12px;
+    background: #321d32;
+    color: #f5d99f;
+    font: 25px Georgia, serif;
+  }
+  .page-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+  .page-nav a {
+    padding: 9px 13px;
+    border: 1px solid #e6d9cf;
+    border-radius: 99px;
+    color: #71334b;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 800;
+    transition: background .2s, color .2s, border-color .2s;
+  }
+  .page-nav a:hover, .page-nav a.active { background: #71334b; border-color: #71334b; color: #fff; }
+
+  .winners-hero {
+    position: relative;
+    overflow: hidden;
+    margin: 28px 0 28px;
+    padding: clamp(28px, 6vw, 66px);
+    border-radius: 27px;
+    background: linear-gradient(120deg, #211a2d, #4b293f 62%, #805044);
+    color: white;
+    box-shadow: 0 20px 50px #321a2b25;
+  }
+  .winners-hero::after {
+    content: "♛";
+    position: absolute;
+    right: 5%;
+    top: 50%;
+    transform: translateY(-55%) rotate(9deg);
+    color: #ffffff19;
+    font: clamp(150px, 26vw, 300px)/1 Georgia, serif;
+    pointer-events: none;
+  }
+  .eyebrow {
+    position: relative;
+    z-index: 1;
+    color: #e6c991;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+  }
+  .winners-hero h1 {
+    position: relative;
+    z-index: 1;
+    margin: 13px 0 12px;
+    color: #fff;
+    font: 600 clamp(45px, 8vw, 86px)/.95 Georgia, serif;
+    letter-spacing: -.055em;
+  }
+  .winners-hero p {
+    position: relative;
+    z-index: 1;
+    max-width: 620px;
+    margin: 0;
+    color: #f1e5e8;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .winner-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 0 2px 17px;
+    color: #897c87;
+    font-size: 12px;
+  }
+  .winner-summary strong { color: #71334b; font-size: 16px; }
+  .winner-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+  }
+  .winner-slide { position: relative; display: flex; min-width: 0; align-items: stretch; justify-content: center; }
+  .winner-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    min-height: 430px;
+    border: 1px solid #d9b979;
+    border-radius: 24px;
+    background: linear-gradient(145deg, #6c4b5a, #302039);
+    box-shadow: 0 22px 55px #160c2c55;
+    color: inherit;
+    text-decoration: none;
+    text-align: center;
+    transition: transform .28s ease, border-color .28s ease, box-shadow .28s ease;
+  }
+  .winner-card-photo, .winner-card-placeholder {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .winner-card-photo { object-fit: cover; object-position: center 28%; transition: transform .55s cubic-bezier(.2,.7,.2,1), filter .28s ease; }
+  .winner-card-placeholder {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(145deg, #6c4b5a, #302039);
+    color: #f2deb8;
+    font: 700 76px Georgia, serif;
+  }
+  .winner-card::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(180deg, #1c10101c 0%, #1c101008 28%, #1c101080 100%);
+  }
+  .winner-card-info {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    width: 100%;
+    padding: 20px 20px 34px;
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(245,218,170,.98) 0%, rgba(239,211,164,.88) 22%, rgba(226,193,143,.54) 43%, rgba(208,171,125,.2) 62%, rgba(190,151,108,0) 82%);
+  }
+  .winner-card-crown {
+    margin: 0 auto 8px;
+    color: #fff;
+    font-size: 39px;
+    font-weight: 900;
+    line-height: 1;
+    text-shadow: 0 2px 6px #392127c9;
+  }
+  .winner-card-name {
+    margin: 0;
+    color: #fff;
+    font: 900 clamp(23px, 4vw, 34px)/1.12 "DM Sans", sans-serif;
+    overflow-wrap: anywhere;
+    text-shadow: 0 2px 7px #392127d9;
+  }
+  .winner-card-season {
+    margin-top: 10px;
+    padding: 8px 14px;
+    border: 1px solid #ffffffa6;
+    border-radius: 99px;
+    background: #39212770;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    text-shadow: 0 1px 3px #392127a6;
+  }
+  .winner-card:hover, .winner-card:focus-visible {
+    transform: translateY(-4px);
+    border-color: #f0d49a;
+    box-shadow: 0 25px 62px #160c2c70, 0 0 0 2px #d9b979a6, 0 0 25px #d9b97945;
+    outline: none;
+  }
+  .winner-card:hover::after, .winner-card:focus-visible::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset: 10px;
+    border: 2px solid rgba(245,216,157,.92);
+    border-radius: 17px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 0 18px rgba(240,212,154,.28);
+    pointer-events: none;
+  }
+  .winner-card:hover .winner-card-photo, .winner-card:focus-visible .winner-card-photo { transform: scale(1.035); filter: saturate(1.06); }
+  .winner-card:hover .winner-card-crown, .winner-card:focus-visible .winner-card-crown { transform: translateY(-2px) scale(1.09); text-shadow: 0 3px 10px #392127ed, 0 0 16px #f5d99f99; }
+  .winner-card:hover .winner-card-name, .winner-card:focus-visible .winner-card-name { transform: scale(1.035); text-shadow: 0 3px 10px #392127ed, 0 0 18px #f5d99f88; }
+  .winner-card:hover .winner-card-season, .winner-card:focus-visible .winner-card-season { transform: translateY(-2px) scale(1.045); border-color: #fff; background: #392127a8; }
+  .winner-card-crown, .winner-card-name, .winner-card-season { transition: transform .28s cubic-bezier(.2,.7,.2,1), text-shadow .28s ease; }
+
+  .winner-card-unknown {
+    cursor: default;
+    border-style: dashed;
+    border-color: #d9b979;
+    background: linear-gradient(145deg, #49384d, #211a2d);
+  }
+  .winner-card-unknown .winner-card-info {
+    background: linear-gradient(to top, rgba(37,25,43,.97), rgba(53,36,58,.82) 55%, rgba(53,36,58,.48));
+  }
+  .winner-card-unknown .winner-card-crown {
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+    margin-bottom: 18px;
+    border: 1px solid #d9b979;
+    border-radius: 50%;
+    background: #ffffff12;
+    color: #f2d69f;
+    font: 600 52px Georgia, serif;
+  }
+  .winner-card-unknown .winner-card-name { max-width: 260px; font-size: clamp(19px, 2.8vw, 27px); }
+  .winner-empty {
+    grid-column: 1 / -1;
+    padding: 48px 20px;
+    border: 1px dashed #d7c7bb;
+    border-radius: 18px;
+    background: #fff9;
+    color: #897c87;
+    text-align: center;
+  }
+  .page-footer {
+    margin-top: 45px;
+    padding-top: 17px;
+    border-top: 1px solid #e6d9cf;
+    color: #9a8e89;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 900px) {
+    .winner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    .winner-card { min-height: 390px; }
+  }
+  @media (max-width: 720px) {
+    .page-header { align-items: flex-start; }
+    .brand { font-size: 12px; }
+    .brand-mark { width: 34px; height: 34px; }
+    .page-nav { gap: 5px; }
+    .page-nav a { padding: 8px 9px; font-size: 10px; }
+    .winners-hero { margin: 18px 0 22px; border-radius: 20px; }
+    .winner-grid { grid-template-columns: 1fr; gap: 14px; }
+    .winner-card { min-height: clamp(360px, 112vw, 500px); border-radius: 19px; }
+    .winner-card-info { padding: 16px 13px 27px; }
+    .winner-card-name { font-size: clamp(21px, 6vw, 29px); }
+    .page-footer { align-items: flex-start; flex-direction: column; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .winner-card, .winner-card-photo, .winner-card-crown, .winner-card-name, .winner-card-season { transition: none; }
   }
 </style>
