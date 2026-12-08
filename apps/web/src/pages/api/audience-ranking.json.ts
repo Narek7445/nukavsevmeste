@@ -77,9 +77,9 @@ export const GET: APIRoute = async () => {
       })
       .filter((group) => group.total > 0)
       .sort((a, b) =>
-        b.percent - a.percent ||
         b.yes - a.yes ||
         b.total - a.total ||
+        b.percent - a.percent ||
         a.name.localeCompare(b.name, "ru")
       )
       .slice(0, 3)
