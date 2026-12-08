@@ -126,6 +126,10 @@ const episodeLabel = (value: string) => value ? (/финал/i.test(value) ? val
           <div class="season-list">{seasons.map((season) => <span>{seasonLabel(season)}</span>)}</div>
         </div>
       </section>
+      {gallery.length > 0 && <section class="gallery-section">
+        <div class="section-title"><div><span class="eyebrow">ФОТОГРАФИИ</span><h2>Галерея <em>участника.</em></h2></div><span>{gallery.length} фото</span></div>
+        <div class="gallery-grid">{gallery.map((src, index) => <button class="gallery-item" type="button" data-gallery-index={index} aria-label={"Открыть фото " + (index + 1)}><img src={src} alt={participant.name + " — фото " + (index + 1)} loading="lazy" /></button>)}</div>
+      </section>}
       <section class="performances">
         <div class="section-title"><div><span class="eyebrow">ИСТОРИЯ УЧАСТИЯ</span><h2>Выступления <em>участника.</em></h2></div><span>{performances.length} записей</span></div>
         {performances.length ? <div class="performance-grid">
@@ -139,6 +143,7 @@ const episodeLabel = (value: string) => value ? (/финал/i.test(value) ? val
               <div class="vote-heading"><span>Поддержка зрителей</span><strong>{rate}%</strong></div>
               <div class="progress"><span style={`width:${rate}%`}></span></div>
               <div class="vote-stats"><span>{number(item.yes)} «Да»</span><span>{number(item.no)} «Нет»</span><span>{number(votes)} голосов</span></div>
+              <div class="vote-actions" data-performance-id={item.id}><button type="button" class="vote-button" data-choice="yes">Да, понравилось</button><button type="button" class="vote-button" data-choice="no">Нет, не понравилось</button><span class="vote-message" aria-live="polite"></span></div>
             </article>;
           })}
         </div> : <div class="empty">Информация о выступлениях пока не добавлена.</div>}
