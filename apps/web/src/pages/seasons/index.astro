@@ -6,11 +6,14 @@ export const prerender = false;
 
 type ArchiveEntry = Record<string, unknown>;
 type Guest = { name: string; photo: string };
-type EpisodeGroup = { episode: string; entries: ArchiveEntry[]; guests: Guest[] };
+type PerformanceCard = {
+  name: string; photo: string; song: string; score: number | null;
+  battle: boolean; slug: string; initials: string; scoreClass: string;
+};
+type EpisodeGroup = { episode: string; entries: ArchiveEntry[]; guests: Guest[]; cards: PerformanceCard[] };
 
 const API = "https://api.nukavsevmeste.org";
 const requestedSeason = String(Astro.url.searchParams.get("season") ?? "").trim();
-const requestedEpisode = String(Astro.url.searchParams.get("episode") ?? "").trim();
 
 function isTrue(value: unknown): boolean {
   return value === true || value === 1 ||
@@ -127,7 +130,30 @@ try {
           name: String((guest as Record<string, unknown>)?.name ?? "").trim(),
           photo: safeImage((guest as Record<string, unknown>)?.photo),
         })).filter((guest) => guest.name && guest.photo);
-        return { episode, entries: episodeEntries, guests };
+        const cards = episodeEntries.map((entry) => {
+          const name = fullName(entry) || "Участник не указан";
+          const rawScore = entry.score;
+          const score = rawScore === null || rawScore === undefined || rawScore === ""
+            ? null
+            : Number.isFinite(Number(rawScore)) ? Number(rawScore) : null;
+          return {
+            name,
+            photo: imageOf(entry),
+            song: String(entry.song ?? "").trim() || "Название песни не указано",
+            score,
+            battle: isTrue(entry.battle),
+            slug: slugifyProfileName(name),
+            initials: name.split(" ").slice(0, 2).map((part) => part[0] ?? "").join("").toLocaleUpperCase("ru"),
+            scoreClass: score === 100 ? "score-block perfect" : score === null ? "score-block missing" : "score-block",
+          };
+        });
+        return {
+          episode,
+          entries: episodeEntries,
+          guests,
+          cards,
+          episodeNumber: /^\d+$/.test(episode) ? String(Number(episode)).padStart(2, "0") : "—",
+        };
       });
   }
 } catch (error) {
@@ -201,96 +227,88 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
       </div>
     </section>
 
-    {unavailable ? (
+    {unavailable && (
       <section class="empty-state error-state">
         <span class="eyebrow">АРХИВ ВРЕМЕННО НЕДОСТУПЕН</span>
         <h2>Не удалось загрузить выпуски.</h2>
         <p>Попробуйте обновить страницу немного позже.</p>
       </section>
-    ) : !selectedSeason ? (
+    )}
+    {!unavailable && !selectedSeason && (
       <section class="empty-state">
         <span class="eyebrow">АРХИВ ПОКА ПУСТ</span>
         <h2>Выпуски скоро появятся.</h2>
         <p>Информация о сезонах пока не добавлена.</p>
       </section>
-    ) : (
-      <section class="archive-heading">
-        <div>
-          <span class="eyebrow">АРХИВ СЕЗОНА</span>
-          <h2>{seasonLabel(selectedSeason)} <em>в деталях.</em></h2>
-          <p>{groups.length} {countWord(groups.length, "выпуск", "выпуска", "выпусков")} · {participantCount} {countWord(participantCount, "участник", "участника", "участников")} · {performanceCount} {countWord(performanceCount, "выступление", "выступления", "выступлений")}</p>
-        </div>
-        <a class="all-seasons-link" href="/seasons/">Все сезоны <span aria-hidden="true">↗</span></a>
-      </section>
+    )}
+    {!unavailable && selectedSeason && (
+      <>
+        <section class="archive-heading">
+          <div>
+            <span class="eyebrow">АРХИВ СЕЗОНА</span>
+            <h2>{seasonLabel(selectedSeason)} <em>в деталях.</em></h2>
+            <p>{groups.length} {countWord(groups.length, "выпуск", "выпуска", "выпусков")} · {participantCount} {countWord(participantCount, "участник", "участника", "участников")} · {performanceCount} {countWord(performanceCount, "выступление", "выступления", "выступлений")}</p>
+          </div>
+          <a class="all-seasons-link" href="/seasons/">Все сезоны <span aria-hidden="true">↗</span></a>
+        </section>
 
-      {groups.map((group, groupIndex) => (
-        <section class="episode-section" id={"episode-" + groupIndex} data-episode={group.episode}>
-          <header class="episode-heading">
-            <span class="episode-number">{/^\d+$/.test(group.episode) ? String(Number(group.episode)).padStart(2, "0") : "—"}</span>
-            <div class="episode-title-wrap">
-              <span class="eyebrow">ВЫПУСК {String(groupIndex + 1).padStart(2, "0")}</span>
-              <h3>{episodeLabel(group.episode)}</h3>
-              <p>{group.entries.length} {countWord(group.entries.length, "выступление", "выступления", "выступлений")}</p>
-            </div>
-            {group.guests.length > 0 && (
-              <div class="guest-list">
-                <span class="guest-label">ЗВЁЗДНЫЕ ГОСТИ</span>
-                <div>
-                  {group.guests.map((guest) => (
-                    <span class="guest-chip">
-                      <img src={guest.photo} alt="" loading="lazy" />
-                      {guest.name}
-                    </span>
-                  ))}
-                </div>
+        {groups.map((group, groupIndex) => (
+          <section class="episode-section" id={"episode-" + groupIndex} data-episode={group.episode}>
+            <header class="episode-heading">
+              <span class="episode-number">{group.episodeNumber}</span>
+              <div class="episode-title-wrap">
+                <span class="eyebrow">ВЫПУСК {String(groupIndex + 1).padStart(2, "0")}</span>
+                <h3>{episodeLabel(group.episode)}</h3>
+                <p>{group.entries.length} {countWord(group.entries.length, "выступление", "выступления", "выступлений")}</p>
               </div>
-            )}
-          </header>
+              {group.guests.length > 0 && (
+                <div class="guest-list">
+                  <span class="guest-label">ЗВЁЗДНЫЕ ГОСТИ</span>
+                  <div>
+                    {group.guests.map((guest) => (
+                      <span class="guest-chip">
+                        <img src={guest.photo} alt="" loading="lazy" />
+                        {guest.name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </header>
 
-          <div class="performance-grid">
-            {group.entries.map((entry, index) => {
-              const name = fullName(entry) || "Участник не указан";
-              const photo = imageOf(entry);
-              const rawScore = entry.score;
-              const score = rawScore === null || rawScore === undefined || rawScore === ""
-                ? null
-                : Number.isFinite(Number(rawScore)) ? Number(rawScore) : null;
-              const battle = isTrue(entry.battle);
-              const slug = slugifyProfileName(name);
-              const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0] ?? "").join("").toLocaleUpperCase("ru");
-              return (
-                <a class="performance-card" href={"/profiles/" + slug + "/"} aria-label={"Открыть профиль участника " + name}>
+            <div class="performance-grid">
+              {group.cards.map((card, index) => (
+                <a class="performance-card" href={"/profiles/" + card.slug + "/"} aria-label={"Открыть профиль участника " + card.name}>
                   <div class="performance-photo">
-                    {photo ? <img src={photo} alt={"Фотография: " + name} loading="lazy" decoding="async" /> : <span class="photo-placeholder">{initials || "N"}</span>}
+                    {card.photo ? <img src={card.photo} alt={"Фотография: " + card.name} loading="lazy" decoding="async" /> : <span class="photo-placeholder">{card.initials || "N"}</span>}
                     <span class="photo-index">{String(index + 1).padStart(2, "0")}</span>
                   </div>
                   <div class="card-body">
                     <div class="card-meta">
-                      <span>{battle ? "БАТТЛ" : "ВЫСТУПЛЕНИЕ"}</span>
+                      <span>{card.battle ? "БАТТЛ" : "ВЫСТУПЛЕНИЕ"}</span>
                       <span>{seasonLabel(selectedSeason)}</span>
                     </div>
-                    <h4>{name}</h4>
+                    <h4>{card.name}</h4>
                     <div class="song-block">
                       <span>ИСПОЛНЕННАЯ ПЕСНЯ</span>
-                      <p>{String(entry.song ?? "").trim() || "Название песни не указано"}</p>
+                      <p>{card.song}</p>
                     </div>
                     <div class="card-bottom">
                       <span class="episode-chip">{episodeLabel(group.episode)}</span>
-                      <div class:list={["score-block", { perfect: score === 100, missing: score === null }]}>
-                        <strong>{score === null ? "—" : number(score)}</strong>
-                        <span>{score === null ? "нет оценки" : scoreWord(score)}</span>
+                      <div class={card.scoreClass}>
+                        <strong>{card.score === null ? "—" : number(card.score)}</strong>
+                        <span>{card.score === null ? "нет оценки" : scoreWord(card.score)}</span>
                       </div>
                     </div>
                   </div>
-                  <span class="card-open">ОТКРЫТЬ ПРОФИЛЬ <span aria-hidden="true">↗</span></span>
+                  <span class="card-open">ОТКРЫТЬ ПРОФИЛЬ</span>
                 </a>
-              );
-            })}
-          </div>
-        </section>
-      ))}
+              ))}
+            </div>
+          </section>
+        ))}
+      </>
     )}
-
     <footer class="page-footer">
       <a class="brand" href="/"><span class="brand-mark">N</span><span>НУ-КА, ВСЕ ВМЕСТЕ!</span></a>
       <span>НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</span>
@@ -305,9 +323,9 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
 
   const requestedEpisode = new URLSearchParams(window.location.search).get("episode");
   if (requestedEpisode) {
-    const normalize = (value: string) => value.trim().toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/\s+/g, " ");
-    const target = [...document.querySelectorAll<HTMLElement>(".episode-section")]
-      .find((section) => normalize(section.dataset.episode ?? "") === normalize(requestedEpisode));
+    const normalize = (value) => value.trim().toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/\s+/g, " ");
+    const target = Array.from(document.querySelectorAll(".episode-section"))
+      .find((section) => normalize(section.dataset.episode || "") === normalize(requestedEpisode));
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 </script>
