@@ -110,7 +110,7 @@ const description="Каталог участников шоу «Ну-ка, вс�
    const p=card.querySelector<HTMLElement>("[data-performances]");
    const personStats=stats.get(card.dataset.slug ?? "");
    const rawSeasons=personStats?.seasons?.length ? personStats.seasons : (personStats?.performances ?? []).map((item: PerformanceStat)=>item.season);
-   const seasonLabels=Array.from(new Set(rawSeasons.map((value: string | number)=>seasonName(value)).filter(Boolean)))
+   const seasonLabels=Array.from(new Set(rawSeasons.map((value: string | number | null | undefined)=>seasonName(value)).filter((value): value is string => Boolean(value))))
     .sort((a,b)=>a==="Битва Сезонов"?1:b==="Битва Сезонов"?-1:Number.parseInt(a)-Number.parseInt(b));
    if(seasonNode) { seasonNode.replaceChildren(); seasonLabels.forEach(label=>{const badge=document.createElement("span");badge.className="season-badge";badge.textContent=label;seasonNode.append(badge);}); }
    if(p) p.textContent=counts.total+" "+pluralPerformances(counts.total);
