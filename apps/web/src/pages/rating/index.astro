@@ -195,11 +195,30 @@ const description = "Народный рейтинг участников шоу
       function renderRanking() {
         const season = $("rating-season").value;
         const query = $("rating-search").value.trim().toLocaleLowerCase("ru");
-        const list = state.ranking.filter((person) => {
-          const matchesSeason = season === "all" || person.seasons.includes(season);
-          const matchesName = !query || person.name.toLocaleLowerCase("ru").includes(query);
-          return matchesSeason && matchesName;
-        });
+        const list = state.ranking.map((person) => {
+          const performances = person.performances.filter((entry) => season === "all" || entry.season === season);
+          const yes = performances.reduce((sum, entry) => sum + (Number(entry.yes) || 0), 0);
+          const no = performances.reduce((sum, entry) => sum + (Number(entry.no) || 0), 0);
+          const total = yes + no;
+          return {
+            ...person,
+            yes,
+            no,
+            total,
+            percent: total ? yes / total : 0,
+            performancesCount: performances.length,
+            seasons: [...new Set(performances.map((entry) => entry.season).filter(Boolean))],
+          };
+        }).filter((person) =>
+          person.yes > 0 &&
+          (!query || person.name.toLocaleLowerCase("ru").includes(query))
+        ).sort((a, b) =>
+          b.yes - a.yes ||
+          b.total - a.total ||
+          b.percent - a.percent ||
+          a.name.localeCompare(b.name, "ru")
+        );
+
         state.filtered = list;
         $("rating-count").textContent = list.length + " " + plural(list.length, "участник", "участника", "участников");
         renderLeaders(list);
