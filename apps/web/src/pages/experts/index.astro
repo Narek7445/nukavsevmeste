@@ -134,135 +134,133 @@ const safeSchema = JSON.stringify(collectionSchema).replace(/</g, "\\u003c");
       </div>
     </section>
 
-    {#if unavailable}
+    {unavailable ? (
       <section class="directory-state" role="status">
         <strong>Не удалось загрузить список экспертов</strong>
         <p>Каталог временно недоступен. Попробуйте обновить страницу позже.</p>
       </section>
-    {:else if totalExperts === 0}
+    ) : totalExperts === 0 ? (
       <section class="directory-state" role="status">
         <strong>Экспертная сотня скоро появится</strong>
         <p>Список пока пуст. Загляните сюда позже.</p>
       </section>
-    {:else}
-      {#if leader}
-        <section class="spotlight-section" aria-labelledby="leader-title">
-          <div class="section-heading">
-            <div>
-              <span class="section-kicker">ГЛАВНЫЙ ГОЛОС ПАНЕЛИ</span>
-              <h2 id="leader-title">Лидер <em>сотни.</em></h2>
+    ) : (
+      <>
+        {leader && (
+          <section class="spotlight-section" aria-labelledby="leader-title">
+            <div class="section-heading">
+              <div>
+                <span class="section-kicker">ГЛАВНЫЙ ГОЛОС ПАНЕЛИ</span>
+                <h2 id="leader-title">Лидер <em>сотни.</em></h2>
+              </div>
             </div>
-          </div>
-          <article class="spotlight-card leader-card">
-            <div class="spotlight-photo">
-              {#if leader.photo}
-                <img src={leader.photo} alt={leader.name} loading="eager" />
-              {:else}
-                <span class="photo-initials">{initials(leader.name)}</span>
-              {/if}
-            </div>
-            <div class="spotlight-content">
-              <span class="role-label">ЛИДЕР ЭКСПЕРТНОЙ СОТНИ</span>
-              <h3>{leader.name}</h3>
-              {leader.bio && <p class="spotlight-bio">{leader.bio}</p>}
-              {leader.tags.length > 0 && (
-                <div class="tag-list">
-                  {leader.tags.map((tag) => <span class="expert-tag">{tag}</span>)}
-                </div>
-              )}
-              <span class="spotlight-watermark" aria-hidden="true">100</span>
-            </div>
-          </article>
-        </section>
-      {/if}
-
-      {#if host}
-        <section class="spotlight-section host-section" aria-labelledby="host-title">
-          <div class="section-heading">
-            <div>
-              <span class="section-kicker">ЛИЦО И ГОЛОС ШОУ</span>
-              <h2 id="host-title">Ведущий <em>проекта.</em></h2>
-            </div>
-          </div>
-          <article class="spotlight-card host-card">
-            <div class="spotlight-photo">
-              {#if host.photo}
-                <img src={host.photo} alt={host.name} loading="eager" />
-              {:else}
-                <span class="photo-initials">{initials(host.name)}</span>
-              {/if}
-            </div>
-            <div class="spotlight-content">
-              <span class="role-label">ВЕДУЩИЙ ШОУ</span>
-              <h3>{host.name}</h3>
-              {host.bio
-                ? <p class="spotlight-bio">{host.bio}</p>
-                : <p class="spotlight-bio">Ведущий шоу «Ну-ка, все вместе!».</p>}
-              {host.tags.length > 0 && (
-                <div class="tag-list">
-                  {host.tags.map((tag) => <span class="expert-tag">{tag}</span>)}
-                </div>
-              )}
-              <span class="spotlight-watermark" aria-hidden="true">N.</span>
-            </div>
-          </article>
-        </section>
-      {/if}
-
-      <section class="directory-section" aria-labelledby="directory-title">
-        <div class="section-heading directory-heading">
-          <div>
-            <span class="section-kicker">ЛИЦА ЭКСПЕРТНОЙ СОТНИ</span>
-            <h2 id="directory-title">Знакомые <em>голоса.</em></h2>
-            <p>Эксперты, которые внимательно слушают каждое выступление.</p>
-          </div>
-          <span class="expert-count" id="expert-count">{regularExperts.length} экспертов</span>
-        </div>
-
-        {regularExperts.length > 0 ? (
-          <>
-            <label class="expert-search">
-              <span>ПОИСК ПО ЭКСПЕРТАМ</span>
-              <input id="expert-search" type="search" placeholder="Имя, фамилия или направление…" autocomplete="off" />
-            </label>
-            <div class="experts-grid" id="experts-grid">
-              {regularExperts.map((expert, index) => (
-                <article
-                  class:list={["expert-card", expert.bio && "has-bio"]}
-                  data-expert-card
-                  data-search={[expert.name, expert.bio, ...expert.tags].join(" ").toLocaleLowerCase("ru")}
-                >
-                  <div class="expert-photo">
-                    {expert.photo
-                      ? <img src={expert.photo} alt={expert.name} loading={index < 4 ? "eager" : "lazy"} decoding="async" />
-                      : <span class="photo-initials">{initials(expert.name)}</span>}
-                    <span class="expert-number">{String(index + 1).padStart(2, "0")}</span>
+            <article class="spotlight-card leader-card">
+              <div class="spotlight-photo">
+                {leader.photo
+                  ? <img src={leader.photo} alt={leader.name} loading="eager" />
+                  : <span class="photo-initials">{initials(leader.name)}</span>}
+              </div>
+              <div class="spotlight-content">
+                <span class="role-label">ЛИДЕР ЭКСПЕРТНОЙ СОТНИ</span>
+                <h3>{leader.name}</h3>
+                {leader.bio && <p class="spotlight-bio">{leader.bio}</p>}
+                {leader.tags.length > 0 && (
+                  <div class="tag-list">
+                    {leader.tags.map((tag) => <span class="expert-tag">{tag}</span>)}
                   </div>
-                  <div class="expert-content">
-                    <h3>{expert.name}</h3>
-                    {expert.tags.length > 0 && (
-                      <div class="tag-list">
-                        {expert.tags.map((tag) => <span class="expert-tag">{tag}</span>)}
-                      </div>
-                    )}
-                    {expert.bio && <p class="expert-bio">{expert.bio}</p>}
-                  </div>
-                </article>
-              ))}
-            </div>
-            <div class="directory-empty" id="expert-no-results" hidden>
-              По вашему запросу эксперты не найдены.
-            </div>
-          </>
-        ) : (
-          <div class="directory-state compact">
-            {leader || host
-              ? "Лидер и ведущий представлены выше. Остальные эксперты скоро появятся."
-              : "Список экспертов скоро появится."}
-          </div>
+                )}
+                <span class="spotlight-watermark" aria-hidden="true">100</span>
+              </div>
+            </article>
+          </section>
         )}
-      </section>
-    {/if}
+
+        {host && (
+          <section class="spotlight-section host-section" aria-labelledby="host-title">
+            <div class="section-heading">
+              <div>
+                <span class="section-kicker">ЛИЦО И ГОЛОС ШОУ</span>
+                <h2 id="host-title">Ведущий <em>проекта.</em></h2>
+              </div>
+            </div>
+            <article class="spotlight-card host-card">
+              <div class="spotlight-photo">
+                {host.photo
+                  ? <img src={host.photo} alt={host.name} loading="eager" />
+                  : <span class="photo-initials">{initials(host.name)}</span>}
+              </div>
+              <div class="spotlight-content">
+                <span class="role-label">ВЕДУЩИЙ ШОУ</span>
+                <h3>{host.name}</h3>
+                {host.bio
+                  ? <p class="spotlight-bio">{host.bio}</p>
+                  : <p class="spotlight-bio">Ведущий шоу «Ну-ка, все вместе!».</p>}
+                {host.tags.length > 0 && (
+                  <div class="tag-list">
+                    {host.tags.map((tag) => <span class="expert-tag">{tag}</span>)}
+                  </div>
+                )}
+                <span class="spotlight-watermark" aria-hidden="true">N.</span>
+              </div>
+            </article>
+          </section>
+        )}
+
+        <section class="directory-section" aria-labelledby="directory-title">
+          <div class="section-heading directory-heading">
+            <div>
+              <span class="section-kicker">ЛИЦА ЭКСПЕРТНОЙ СОТНИ</span>
+              <h2 id="directory-title">Знакомые <em>голоса.</em></h2>
+              <p>Эксперты, которые внимательно слушают каждое выступление.</p>
+            </div>
+            <span class="expert-count" id="expert-count">{regularExperts.length} экспертов</span>
+          </div>
+
+          {regularExperts.length > 0 ? (
+            <>
+              <label class="expert-search">
+                <span>ПОИСК ПО ЭКСПЕРТАМ</span>
+                <input id="expert-search" type="search" placeholder="Имя, фамилия или направление…" autocomplete="off" />
+              </label>
+              <div class="experts-grid" id="experts-grid">
+                {regularExperts.map((expert, index) => (
+                  <article
+                    class:list={["expert-card", expert.bio && "has-bio"]}
+                    data-expert-card
+                    data-search={[expert.name, expert.bio, ...expert.tags].join(" ").toLocaleLowerCase("ru")}
+                  >
+                    <div class="expert-photo">
+                      {expert.photo
+                        ? <img src={expert.photo} alt={expert.name} loading={index < 4 ? "eager" : "lazy"} decoding="async" />
+                        : <span class="photo-initials">{initials(expert.name)}</span>}
+                      <span class="expert-number">{String(index + 1).padStart(2, "0")}</span>
+                    </div>
+                    <div class="expert-content">
+                      <h3>{expert.name}</h3>
+                      {expert.tags.length > 0 && (
+                        <div class="tag-list">
+                          {expert.tags.map((tag) => <span class="expert-tag">{tag}</span>)}
+                        </div>
+                      )}
+                      {expert.bio && <p class="expert-bio">{expert.bio}</p>}
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <div class="directory-empty" id="expert-no-results" hidden>
+                По вашему запросу эксперты не найдены.
+              </div>
+            </>
+          ) : (
+            <div class="directory-state compact">
+              {leader || host
+                ? "Лидер и ведущий представлены выше. Остальные эксперты скоро появятся."
+                : "Список экспертов скоро появится."}
+            </div>
+          )}
+        </section>
+      </>
+    )}
 
     <section class="page-bottom">
       <div>
@@ -361,7 +359,7 @@ const safeSchema = JSON.stringify(collectionSchema).replace(/</g, "\\u003c");
   .expert-count { flex: 0 0 auto; padding: 8px 12px; border: 1px solid rgba(216,187,133,.38); border-radius: 99px; color: #e5c98f; font-size: 10px; font-weight: 800; }
   .expert-search { display: grid; gap: 8px; max-width: 450px; margin-bottom: 19px; }
   .expert-search > span { color: #c8a971; font-size: 8px; font-weight: 850; letter-spacing: .15em; }
-  .expert-search input { width: 100%; height: 45px; padding: 0 14px; border: 1px solid rgba(255,255,255,.16); border-radius: 9px; outline: none; background: #211c25; color: #f5eee5; font: 500 11px inherit; }
+  .expert-search input { width: 100%; height: 45px; padding: 0 14px; border: 1px solid rgba(255,255,255,.16); border-radius: 9px; outline: none; background: #211c25; color: #f5eee5; font: inherit; font-size: 11px; }
   .expert-search input:focus { border-color: #d8bb85; box-shadow: 0 0 0 3px rgba(216,187,133,.09); }
   .expert-search input::placeholder { color: #837a84; }
   .experts-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 17px; align-items: stretch; }
