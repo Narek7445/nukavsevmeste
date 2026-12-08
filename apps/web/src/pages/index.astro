@@ -314,6 +314,7 @@ const navigation = [
       });
       let activeEvent = null;
       let activeSignature = "";
+      let eventParticipants = [];
       let countdownTimer = 0;
       let refreshTimer = 0;
       let loading = false;
@@ -336,7 +337,83 @@ const navigation = [
 
       const formatNumber = (value) => String(value).padStart(2, "0");
 
-      function renderEvent(event, totalEvents) {
+      function profileSlug(value) {
+        const nameAliases = { "дар я манакова": "Дарья Манакова" };
+        const rawName = String(value ?? "")
+          .normalize("NFKC")
+          .replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        const canonicalName = nameAliases[rawName.toLocaleLowerCase("ru")] || rawName;
+        const transliteration = {
+          а:"a", б:"b", в:"v", г:"g", д:"d", е:"e", ё:"e", ж:"zh", з:"z", и:"i", й:"y",
+          к:"k", л:"l", м:"m", н:"n", о:"o", п:"p", р:"r", с:"s", т:"t", у:"u", ф:"f",
+          х:"kh", ц:"ts", ч:"ch", ш:"sh", щ:"shch", ъ:"", ы:"y", ь:"", э:"e", ю:"yu", я:"ya"
+        };
+        const latin = Array.from(canonicalName.toLocaleLowerCase("ru"), character =>
+          transliteration[character] ?? character
+        ).join("");
+        const slug = latin.replace(/[^a-z0-9]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 150);
+        return ({ "dar-ya-manakova": "darya-manakova" })[slug] || slug || "participant";
+      }
+
+      function isHiddenParticipant(person) {
+        const value = person?.hidden;
+        return value === true || value === 1 || ["true", "1"].includes(String(value ?? "").trim().toLowerCase());
+      }
+
+      function renderEventProfiles(section, profileKeys, participants) {
+        const heading = create("div", "event-feature-participants-heading", "УЧАСТНИКИ СОБЫТИЯ");
+        const grid = create("div", "event-feature-participant-grid");
+        const groups = new Map();
+
+        (Array.isArray(participants) ? participants : []).filter(person => person && !isHiddenParticipant(person)).forEach(person => {
+          const firstName = String(person.firstName ?? person.first_name ?? "");
+          const lastName = String(person.lastName ?? person.last_name ?? "");
+          const name = (firstName + " " + lastName).trim();
+          const key = name.toLocaleLowerCase("ru");
+          if (!key) return;
+          if (!groups.has(key)) groups.set(key, { name, items: [] });
+          groups.get(key).items.push(person);
+        });
+
+        (Array.isArray(profileKeys) ? profileKeys : []).forEach(profileKey => {
+          const person = groups.get(String(profileKey ?? "").toLocaleLowerCase("ru"));
+          if (!person) return;
+
+          const card = create("a", "event-feature-participant-card");
+          card.href = "/profiles/" + profileSlug(person.name) + "/";
+          card.setAttribute("aria-label", "Открыть профиль: " + person.name);
+
+          const photo = person.items.find(item => item.primaryPhoto)?.primaryPhoto ||
+            person.items.flatMap(item => [
+              ...(Array.isArray(item.photos) ? item.photos : []),
+              item.photo || ""
+            ]).find(Boolean) || "";
+          const photoWrap = create("span", "event-feature-participant-photo");
+
+          if (photo) {
+            const image = create("img");
+            image.src = photo;
+            image.alt = "Фото: " + person.name;
+            image.loading = "lazy";
+            photoWrap.append(image);
+          } else {
+            const initials = person.name.split(/\s+/).slice(0, 2)
+              .map(part => part[0] || "").join("").toLocaleUpperCase("ru");
+            photoWrap.append(create("span", "event-feature-participant-placeholder", initials));
+          }
+
+          photoWrap.append(create("span", "event-feature-participant-name", person.name));
+          card.append(photoWrap);
+          grid.append(card);
+        });
+
+        section.replaceChildren(heading, grid);
+        section.hidden = grid.children.length === 0;
+      }
+
+      function renderEvent(event, totalEvents, participants) {
         const date = new Date(event.dateTime);
         const section = create("section", "event-feature");
         section.id = "event-feature-slot";
@@ -373,14 +450,7 @@ const navigation = [
         arrow.setAttribute("aria-hidden", "true");
         action.append(arrow);
 
-        content.append(kicker, title, details);
-        const profiles = Array.isArray(event.profiles) ? event.profiles.filter(Boolean) : [];
-        if (profiles.length) {
-          content.append(create("div", "event-feature-participants", profiles.length + " " + (
-            profiles.length === 1 ? "УЧАСТНИК СОБЫТИЯ" : "УЧАСТНИКОВ СОБЫТИЯ"
-          )));
-        }
-        content.append(description, action);
+        content.append(kicker, title, details, description, action);
 
         const timer = create("div", "event-feature-timer");
         timer.setAttribute("role", "timer");
@@ -407,7 +477,10 @@ const navigation = [
         timer.append(timerNote);
 
         const side = create("div", "event-feature-side");
-        side.append(rings, watermark, timer);
+        const participantsSection = create("div", "event-feature-participants-list-section");
+        participantsSection.hidden = true;
+        renderEventProfiles(participantsSection, event.profiles, participants);
+        side.append(rings, watermark, timer, participantsSection);
 
         section.append(backdrop, content, side);
         const currentSlot = document.getElementById("event-feature-slot") || slot;
@@ -469,12 +542,25 @@ const navigation = [
         if (loading) return;
         loading = true;
         try {
-          const response = await fetch(API, {
-            headers: { accept: "application/json" },
-            cache: "no-store"
-          });
+          const [response, peopleResponse] = await Promise.all([
+            fetch(API, {
+              headers: { accept: "application/json" },
+              cache: "no-store"
+            }),
+            fetch("https://api.nukavsevmeste.org/api/participants", {
+              headers: { accept: "application/json" },
+              cache: "no-store"
+            }).catch(() => null)
+          ]);
           if (!response.ok) throw new Error("Events unavailable");
           const data = await response.json();
+          let peopleData = { participants: [] };
+          if (peopleResponse?.ok) {
+            try { peopleData = await peopleResponse.json(); } catch { peopleData = { participants: [] }; }
+          }
+          eventParticipants = Array.isArray(peopleData.participants)
+            ? peopleData.participants.filter(person => person && !isHiddenParticipant(person))
+            : [];
           const now = Date.now();
           const events = (Array.isArray(data.events) ? data.events : [])
             .filter((event) => event && typeof event.title === "string" &&
@@ -495,10 +581,13 @@ const navigation = [
           });
           if (signature !== activeSignature) {
             activeSignature = signature;
-            renderEvent(next, events.length);
+            renderEvent(next, events.length, eventParticipants);
             if (!countdownTimer) countdownTimer = window.setInterval(updateCountdown, 1000);
           } else {
             activeEvent = next;
+            const current = document.getElementById("event-feature-slot");
+            const participantsSection = current?.querySelector(".event-feature-participants-list-section");
+            if (participantsSection) renderEventProfiles(participantsSection, next.profiles, eventParticipants);
             updateCountdown();
             const index = document.querySelector(".event-feature-index");
             if (index) index.textContent = "01 / " + formatNumber(events.length);
@@ -1147,10 +1236,80 @@ const navigation = [
   .event-feature-action-arrow { font-size: 15px; line-height: 1; }
   .event-feature-side {
     position: relative;
-    display: grid;
-    place-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
     min-width: 0;
     min-height: 230px;
+  }
+  .event-feature-participants-list-section {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 480px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(220,190,137,.24);
+  }
+  .event-feature-participants-list-section[hidden] { display: none; }
+  .event-feature-participants-heading {
+    margin-bottom: 11px;
+    color: #d8bb85;
+    font-size: 8px;
+    font-weight: 900;
+    letter-spacing: .18em;
+  }
+  .event-feature-participant-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 10px;
+  }
+  .event-feature-participant-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid rgba(220,190,137,.2);
+    border-radius: 8px;
+    background: linear-gradient(145deg, rgba(54,45,45,.82), rgba(29,26,33,.9));
+    color: inherit;
+    text-decoration: none;
+    box-shadow: 0 8px 20px rgba(0,0,0,.16);
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+  .event-feature-participant-card:hover,
+  .event-feature-participant-card:focus-visible {
+    transform: translateY(-3px);
+    border-color: rgba(232,202,146,.72);
+    box-shadow: 0 12px 25px rgba(0,0,0,.25);
+    outline: none;
+  }
+  .event-feature-participant-photo {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: linear-gradient(135deg, #6c5748, #302530);
+  }
+  .event-feature-participant-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .event-feature-participant-placeholder {
+    color: #e8cf9e;
+    font: 500 28px Georgia, "Times New Roman", serif;
+  }
+  .event-feature-participant-name {
+    display: block;
+    min-height: 38px;
+    padding: 9px 7px 10px;
+    color: #e8cf9e;
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1.35;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
   .event-feature-rings {
     position: absolute;
