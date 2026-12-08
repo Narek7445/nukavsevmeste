@@ -706,9 +706,9 @@ input[type=file]{color:#9ca6b2}
  <a class="admin-sidebar-brand" href="/" aria-label="Вернуться на сайт"><span class="admin-sidebar-mark">N</span><span><strong>NUKA ARCHIVE</strong><small>ADMIN WORKSPACE</small></span></a>
  <label class="admin-nav-search"><span class="admin-search-mark">⌕</span><input id="adminNavSearch" type="search" placeholder="Найти раздел..." autocomplete="off" aria-label="Поиск по разделам"><kbd>/</kbd></label>
  <div class="admin-nav-title" data-nav-heading="content">КОНТЕНТ</div>
- <button class="admin-tab active" type="button" data-admin-tab="archive" data-nav-group="content"><span class="admin-nav-icon">AR</span><span class="admin-nav-label">Архив выступлений</span><kbd>1</kbd></button>
- <button class="admin-tab" type="button" data-admin-tab="profiles" data-nav-group="content"><span class="admin-nav-icon">PR</span><span class="admin-nav-label">Профили</span><kbd>2</kbd></button>
- <button class="admin-tab" type="button" data-admin-tab="articles" data-nav-group="content"><span class="admin-nav-icon">ST</span><span class="admin-nav-label">Статьи</span><kbd>3</kbd></button>
+ <button class="admin-tab active" type="button" data-admin-tab="archive" data-nav-group="content"><span class="admin-nav-icon">AR</span><span class="admin-nav-label">Архив выступлений</span><kbd>Alt 1</kbd></button>
+ <button class="admin-tab" type="button" data-admin-tab="profiles" data-nav-group="content"><span class="admin-nav-icon">PR</span><span class="admin-nav-label">Профили</span><kbd>Alt 2</kbd></button>
+ <button class="admin-tab" type="button" data-admin-tab="articles" data-nav-group="content"><span class="admin-nav-icon">ST</span><span class="admin-nav-label">Статьи</span><kbd>Alt 3</kbd></button>
  <div class="admin-nav-title" data-nav-heading="community">СООБЩЕСТВО</div>
  <button class="admin-tab" type="button" data-admin-tab="events" data-nav-group="community"><span class="admin-nav-icon">EV</span><span class="admin-nav-label">События</span></button>
  <button class="admin-tab" type="button" data-admin-tab="feedback" data-nav-group="community"><span class="admin-nav-icon">FB</span><span class="admin-nav-label">Отзывы</span></button>
@@ -945,7 +945,7 @@ input[type=file]{color:#9ca6b2}
   ...tabs.map((button,index)=>({kind:'tab',id:button.dataset.adminTab,title:copy[button.dataset.adminTab]?.[0]||button.textContent.trim(),description:'Открыть раздел панели',icon:button.querySelector('.admin-nav-icon')?.textContent||String(index+1)})),
   {kind:'new',title:'Добавить выступление',description:'Открыть мастер создания новой записи',icon:'+'},
   {kind:'draft',title:'Продолжить черновик',description:'Восстановить автоматически сохранённую запись',icon:'DR'},
-  {kind:'refresh',title:'Обновить текущий раздел',description:'Повторно загрузить данные активного раздела',icon:'↻'},
+  {kind:'reload',title:'Перезагрузить панель',description:'Обновить данные и восстановить последний раздел',icon:'↻'},
   {kind:'site',title:'Открыть публичный сайт',description:'Посмотреть сайт в новой вкладке',icon:'↗'}
  ];
  let visibleCommands=[],activeCommand=0;
@@ -959,8 +959,8 @@ input[type=file]{color:#9ca6b2}
   }else if(item.kind==='draft'){
    const button=document.getElementById('resumeDraft');
    if(button&&!button.hidden)button.click();else document.getElementById('toast')&&(document.getElementById('toast').textContent='Сохранённый черновик не найден',document.getElementById('toast').hidden=false);
-  }else if(item.kind==='refresh'){
-   document.querySelector('.admin-tab.active')?.click();
+  }else if(item.kind==='reload'){
+   window.location.reload();
   }else if(item.kind==='site'){
    window.open('/','_blank','noopener');
   }
@@ -1009,6 +1009,11 @@ input[type=file]{color:#9ca6b2}
   const typing=target instanceof HTMLElement&&(target.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(target.tagName));
   if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
    event.preventDefault();openCommands();return;
+  }
+  if(event.altKey&&/^[1-9]$/.test(event.key)){
+   const target=tabs[Number(event.key)-1];
+   if(target){event.preventDefault();activate(target.dataset.adminTab);}
+   return;
   }
   if(event.key==='/'&&!typing&&!commandDialog?.open){
    event.preventDefault();navSearch?.focus();return;
