@@ -164,6 +164,7 @@ const winnerSchema = {
   },
 };
 const safeSchema = JSON.stringify(winnerSchema).replace(/</g, "\\u003c");
+const seasonCountLabel = seasonCount === 1 ? "сезон" : seasonCount >= 2 && seasonCount <= 4 ? "сезона" : "сезонов";
 const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((part) => part[0] ?? "").join("").toLocaleUpperCase("ru");
 
 function escapeHtml(value: unknown): string {
@@ -256,7 +257,7 @@ const winnerMarkup = winners.map((winner, index) => {
           <h2 id="winners-list-title">Зал <em>славы.</em></h2>
           <p>Победители, чьи имена отмечены в архиве выступлений.</p>
         </div>
-        <span class="archive-count">{seasonCount} {seasonCount === 1 ? "сезон" : seasonCount >= 2 && seasonCount <= 4 ? "сезона" : "сезонов"}</span>
+        <span class="archive-count">{seasonCount} {seasonCountLabel}</span>
       </div>
 
       <div class="state-card" role="status" hidden={!unavailable}>
