@@ -1,0 +1,182 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export const prerender = false;
+
+const API = "https://api.nukavsevmeste.org";
+const slugMap: Record<string, string> = {
+  а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya"
+};
+function slugify(value: string) {
+  return value.toLocaleLowerCase("ru").replace(/[а-яё]/g, (char) => slugMap[char] ?? char).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 150) || "participant";
+}
+function hidden(value: unknown) {
+  return value === true || value === 1 || ["true", "1"].includes(String(value ?? "").trim().toLowerCase());
+}
+function imageOf(person: Record<string, unknown>) {
+  const photos = Array.isArray(person.photos) ? person.photos : [];
+  for (const value of [...photos, person.photo]) {
+    if (typeof value !== "string" || !value.trim()) continue;
+    try { const url = new URL(value); if (url.protocol === "https:") return url.toString(); } catch {}
+  }
+  return "";
+}
+const slug = Astro.params.slug ?? "";
+let participant: Record<string, any> | null = null;
+let performances: Array<Record<string, any>> = [];
+let yes = 0;
+let no = 0;
+
+try {
+  const response = await fetch(API + "/api/participants", { headers: { accept: "application/json" } });
+  if (!response.ok) throw new Error("Participants unavailable");
+  const data = await response.json() as { participants?: Array<Record<string, unknown>> };
+  const all = (data.participants ?? []).filter((item) => item && !hidden(item.hidden));
+  const grouped = new Map<string, Array<Record<string, unknown>>>();
+  for (const item of all) {
+    const name = (String(item.firstName ?? "") + " " + String(item.lastName ?? "")).trim();
+    if (slugify(name) !== slug) continue;
+    const key = name.normalize("NFKC").trim().toLocaleLowerCase("ru").replace(/ё/g, "е");
+    const list = grouped.get(key) ?? [];
+    list.push(item);
+    grouped.set(key, list);
+  }
+  const records = [...grouped.values()][0] ?? [];
+  if (records.length) {
+    const first = records[0];
+    const name = (String(first.firstName ?? "") + " " + String(first.lastName ?? "")).trim();
+    participant = { name, photo: records.map(imageOf).find(Boolean) ?? "" };
+    const ids = records.map((item) => String(item.id ?? "")).filter((id) => /^[a-zA-Z0-9._-]{1,100}$/.test(id));
+    const pollMap: Record<string, {yes?: number; no?: number}> = {};
+    for (let offset = 0; offset < ids.length; offset += 80) {
+      const chunk = ids.slice(offset, offset + 80);
+      const pollResponse = await fetch(API + "/api/polls?ids=" + chunk.join(","), { headers: { accept: "application/json" } });
+      if (pollResponse.ok) {
+        const pollData = await pollResponse.json() as { polls?: Record<string, {yes?: number; no?: number}> };
+        Object.assign(pollMap, pollData.polls ?? {});
+      }
+    }
+    performances = records.map((item) => {
+      const vote = pollMap[String(item.id)] ?? {};
+      const performance = {
+        id: String(item.id ?? ""),
+        season: String(item.season ?? ""),
+        episode: String(item.episode ?? ""),
+        song: String(item.song ?? ""),
+        score: item.score === null || item.score === undefined || item.score === "" ? null : Number(item.score),
+        yes: Math.max(0, Number(vote.yes) || 0),
+        no: Math.max(0, Number(vote.no) || 0),
+      };
+      yes += performance.yes;
+      no += performance.no;
+      return performance;
+    }).sort((a, b) => Number(b.season) - Number(a.season) || String(b.id).localeCompare(String(a.id), "ru"));
+  }
+} catch (error) {
+  console.error("Profile data unavailable", error);
+}
+
+if (!participant) Astro.response.status = 404;
+const total = yes + no;
+const support = total ? Math.round(yes / total * 100) : 0;
+const seasons = [...new Set(performances.map((item) => item.season).filter(Boolean))].sort((a,b) => Number(b)-Number(a));
+const title = participant ? `${participant.name} — профиль участника шоу «Ну-ка, все вместе!»` : "Участник не найден — «Ну-ка, все вместе!»";
+const description = participant
+  ? `Профиль ${participant.name}: ${performances.length} выступлений в шоу «Ну-ка, все вместе!». Сезоны, песни, оценки и статистика голосования зрителей.`
+  : "Запрошенный профиль участника не найден в архиве шоу.";
+const canonical = `https://v3.nukavsevmeste.org/profiles/${slug}/`;
+const personSchema = participant ? {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  url: canonical,
+  name: participant.name,
+  description,
+  mainEntity: {
+    "@type": "Person",
+    name: participant.name,
+    ...(participant.photo ? { image: participant.photo } : {}),
+  },
+} : null;
+const safeJsonLd = personSchema ? JSON.stringify(personSchema).replace(/</g, "\\u003c") : "";
+const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
+const seasonLabel = (value: string) => value ? `Сезон ${value}` : "Сезон не указан";
+const episodeLabel = (value: string) => value ? (/финал/i.test(value) ? value : `Выпуск ${value}`) : "Выпуск не указан";
+---
+<BaseLayout title={title} description={description} canonical={canonical}>
+  {personSchema && <script type="application/ld+json" set:html={safeJsonLd} />}
+  <main class="profile-page">
+    <header class="profile-header">
+      <a class="brand" href="/" aria-label="На главную"><span class="brand-mark">N</span><span>НУ-КА, ВСЕ ВМЕСТЕ!</span></a>
+      <nav aria-label="Основная навигация"><a href="/rating/">Рейтинг</a><a href="/profiles/">Участники</a><a href="/">Главная</a></nav>
+    </header>
+    {participant ? <>
+      <div class="breadcrumbs"><a href="/">Главная</a><span>/</span><a href="/profiles/">Участники</a><span>/</span><span>{participant.name}</span></div>
+      <section class="profile-hero">
+        <div class="portrait">
+          {participant.photo ? <img src={participant.photo} alt={`Фотография: ${participant.name}`} fetchpriority="high" /> : <span>{participant.name.split(/\s+/).slice(0,2).map((part: string) => part[0] ?? "").join("").toUpperCase()}</span>}
+        </div>
+        <div class="intro">
+          <span class="eyebrow">АРХИВ УЧАСТНИКОВ</span>
+          <h1>{participant.name}</h1>
+          <p>История участия в шоу «Ну-ка, все вместе!»: выступления, оценки и поддержка зрителей.</p>
+          <div class="stats">
+            <div><strong>{number(performances.length)}</strong><span>Выступлений</span></div>
+            <div><strong>{number(yes)}</strong><span>Голосов «Да»</span></div>
+            <div><strong>{support}%</strong><span>Поддержка зрителей</span></div>
+          </div>
+          <div class="season-list">{seasons.map((season) => <span>{seasonLabel(season)}</span>)}</div>
+        </div>
+      </section>
+      <section class="performances">
+        <div class="section-title"><div><span class="eyebrow">ИСТОРИЯ УЧАСТИЯ</span><h2>Выступления <em>участника.</em></h2></div><span>{performances.length} записей</span></div>
+        {performances.length ? <div class="performance-grid">
+          {performances.map((item) => {
+            const votes = item.yes + item.no;
+            const rate = votes ? Math.round(item.yes / votes * 100) : 0;
+            const score = item.score === null || !Number.isFinite(item.score) ? "Оценка не указана" : `${item.score} баллов`;
+            return <article class="performance-card">
+              <div class="tags"><span>{seasonLabel(item.season)}</span><span>{episodeLabel(item.episode)}</span><span>{score}</span></div>
+              <h3>{item.song ? `«${item.song.replace(/^«\s*|\s*»$/g, "")}»` : "Название песни не указано"}</h3>
+              <div class="vote-heading"><span>Поддержка зрителей</span><strong>{rate}%</strong></div>
+              <div class="progress"><span style={`width:${rate}%`}></span></div>
+              <div class="vote-stats"><span>{number(item.yes)} «Да»</span><span>{number(item.no)} «Нет»</span><span>{number(votes)} голосов</span></div>
+            </article>;
+          })}
+        </div> : <div class="empty">Информация о выступлениях пока не добавлена.</div>}
+      </section>
+    </> : <section class="not-found"><span class="eyebrow">404 — ПРОФИЛЬ НЕ НАЙДЕН</span><h1>Такого участника нет в архиве.</h1><p>Возможно, ссылка устарела или профиль был скрыт.</p><a href="/profiles/">Перейти к участникам</a></section>}
+    <footer><a class="brand" href="/"><span class="brand-mark">N</span><span>НУ-КА, ВСЕ ВМЕСТЕ!</span></a><span>Фанатский архив · Неофициальный проект</span></footer>
+  </main>
+</BaseLayout>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+  .profile-page{width:min(1180px,calc(100% - 64px));margin:auto;padding:25px 0 55px}
+  .profile-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:5px 0 22px;border-bottom:1px solid rgba(216,187,133,.2)}
+  .brand{display:flex;align-items:center;gap:11px;color:#f4eee5;text-decoration:none;font-size:11px;font-weight:800;letter-spacing:.12em}
+  .brand-mark{display:grid;place-items:center;width:38px;height:38px;border:1px solid #d8bb85;border-radius:10px;color:#e6ca96;font:700 20px Georgia,serif}
+  nav{display:flex;gap:24px}nav a{color:#bdb2a5;text-decoration:none;font-size:11px;font-weight:700}nav a:hover,.breadcrumbs a:hover{color:#e6ca96}
+  .breadcrumbs{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0;color:#807782;font-size:10px}.breadcrumbs a{color:#b6a98f;text-decoration:none}
+  .profile-hero{display:grid;grid-template-columns:minmax(230px,.62fr) minmax(0,1.38fr);gap:clamp(25px,5vw,60px);align-items:center;padding:clamp(20px,4vw,42px);border:1px solid rgba(216,187,133,.42);border-radius:16px;background:radial-gradient(circle at 88% 8%,rgba(185,139,65,.2),transparent 36%),linear-gradient(125deg,#302731,#1d1922)}
+  .portrait{display:grid;place-items:center;aspect-ratio:4/5;max-height:390px;overflow:hidden;border:1px solid rgba(230,197,132,.6);border-radius:12px;background:linear-gradient(145deg,#785d48,#3a2932);color:#fff2d8;font:800 46px Manrope,sans-serif}
+  .portrait img{width:100%;height:100%;object-fit:cover}
+  .eyebrow{color:#c9a66e;font-size:9px;font-weight:800;letter-spacing:.19em}
+  h1{margin:14px 0;color:#fff7eb;font:500 clamp(38px,6vw,70px)/.98 Georgia,serif;letter-spacing:-.05em;overflow-wrap:anywhere}
+  .intro>p,.not-found p{max-width:650px;color:#aaa0aa;font-size:13px;line-height:1.8}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:25px}
+  .stats>div{padding:14px 12px;border:1px solid rgba(216,187,133,.2);border-radius:9px;background:#100e142e}
+  .stats strong{display:block;color:#f0d39a;font:800 clamp(19px,2.5vw,28px) Manrope,sans-serif;font-variant-numeric:tabular-nums}
+  .stats span{display:block;margin-top:6px;color:#a59aa4;font-size:8px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+  .season-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}.season-list span,.tags span{padding:7px 9px;border:1px solid rgba(216,187,133,.24);border-radius:6px;background:#b98b4112;color:#ddc99f;font-size:9px;font-weight:800}
+  .performances{padding-top:65px}.section-title{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:22px}.section-title h2{margin:10px 0 0;color:#f5eee5;font:500 clamp(32px,4.5vw,48px)/1.05 Georgia,serif;letter-spacing:-.04em}.section-title h2 em{color:#d8bb85;font-weight:400}.section-title>span{padding-bottom:5px;color:#968c98;font-size:10px}
+  .performance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.performance-card{min-width:0;padding:20px;border:1px solid rgba(255,255,255,.12);border-radius:11px;background:linear-gradient(145deg,#29232c,#1b1820)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}.performance-card h3{margin:18px 0;color:#fff6e9;font:500 22px/1.25 Georgia,serif;overflow-wrap:anywhere}
+  .vote-heading{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;color:#a39aa3;font-size:10px}.vote-heading strong{color:#e8c98e;font-size:12px}
+  .progress{height:6px;overflow:hidden;border-radius:99px;background:#ffffff19}.progress span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#b88c52,#e9ca8e)}
+  .vote-stats{display:flex;flex-wrap:wrap;gap:7px 14px;margin-top:11px;color:#968c98;font-size:9px}
+  .empty,.not-found{padding:42px;border:1px dashed rgba(216,187,133,.35);border-radius:12px;background:#1f1b23a6;color:#a69ba5;text-align:center}
+  .not-found{margin:70px auto;max-width:760px}.not-found h1{font-size:clamp(38px,6vw,60px)}.not-found a{display:inline-block;margin-top:16px;padding:12px 17px;border:1px solid #d8bb85;border-radius:8px;color:#e6ca96;text-decoration:none;font-size:11px;font-weight:800}
+  footer{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:65px;padding-top:20px;border-top:1px solid #ffffff1b;color:#827986;font-size:9px}
+  @media(max-width:700px){.profile-page{width:calc(100% - 36px);padding-top:17px}.profile-header{align-items:flex-start}.brand{font-size:9px;gap:8px}.brand-mark{width:32px;height:32px;font-size:17px}nav{gap:11px;padding-top:9px}nav a{font-size:9px}.profile-hero{grid-template-columns:1fr;gap:20px;padding:16px}.portrait{aspect-ratio:16/9;max-height:270px}.stats{gap:6px;margin-top:18px}.stats>div{padding:11px 8px}.stats strong{font-size:20px}.stats span{font-size:7px;letter-spacing:.04em}.performances{padding-top:45px}.section-title{align-items:flex-start;flex-direction:column}.performance-grid{grid-template-columns:1fr}.performance-card{padding:16px}.performance-card h3{font-size:20px}footer{align-items:flex-start;flex-direction:column}}
+  @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
