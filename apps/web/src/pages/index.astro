@@ -410,7 +410,8 @@ const navigation = [
         side.append(rings, watermark, timer);
 
         section.append(backdrop, content, side);
-        slot.replaceWith(section);
+        const currentSlot = document.getElementById("event-feature-slot") || slot;
+        currentSlot.replaceWith(section);
         activeEvent = event;
         updateCountdown();
       }
@@ -434,6 +435,10 @@ const navigation = [
         if (!Number.isFinite(target)) return;
         const distance = target - Date.now();
         if (distance <= 0) {
+          if (countdownTimer) {
+            window.clearInterval(countdownTimer);
+            countdownTimer = 0;
+          }
           loadEvents();
           return;
         }
