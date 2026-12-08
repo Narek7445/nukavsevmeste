@@ -404,8 +404,8 @@ const navigation = [
             photoWrap.append(create("span", "event-feature-participant-placeholder", initials));
           }
 
-          photoWrap.append(create("span", "event-feature-participant-name", person.name));
-          card.append(photoWrap);
+          const name = create("span", "event-feature-participant-name", person.name);
+          card.append(photoWrap, name);
           grid.append(card);
         });
 
