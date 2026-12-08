@@ -340,22 +340,389 @@ input,textarea{width:100%;border:1px solid #d9ccc3;border-radius:5px;background:
 @media(max-width:600px){.article-star-guest-card{width:min(100%,270px);aspect-ratio:4/5;min-height:0;margin:18px 0}.article-star-guest-copy{padding:16px}.article-star-guest-copy strong{font-size:20px}.article-star-guest-copy small{font-size:8px;letter-spacing:.14em}}
 </style>
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+
+<style id="admin-v3-workspace">
+:root{
+ --bg:#0b0d11;--paper:#14171e;--ink:#edf0f4;--muted:#969eaa;--wine:#d6b477;--wine2:#f0dfbd;--gold:#d6b477;--line:#292e38;--green:#8bc3a2;--red:#d98989;--shadow:0 22px 70px #0005;
+ color-scheme:dark
+}
+html,body{min-height:100%;background:#0b0d11;color:var(--ink)}
+body{background:radial-gradient(ellipse at 78% -12%,#34291d 0,transparent 34%),radial-gradient(ellipse at 7% 38%,#17202a 0,transparent 38%),#0b0d11;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+body:before{display:none}
+.fan-disclaimer{position:relative;z-index:1200;min-height:30px;padding:7px 18px;background:#101319;border:0;border-bottom:1px solid #252a33;color:#a5abb4;font-size:10px;letter-spacing:.04em}
+.fan-disclaimer strong{color:#e1c58f}
+.fan-disclaimer-icon{display:none}
+.shell:has(#app:not([hidden])){width:100%;max-width:none;margin:0;padding:24px 42px 76px 310px}
+#app{width:min(1680px,100%);margin:0 auto}
+#app[hidden]{display:none!important}
+#app [hidden]{display:none!important}
+a{color:inherit}
+.admin-tabs{
+ position:fixed;z-index:1100;inset:0 auto 0 0;width:276px;height:100dvh;min-height:100vh;
+ display:flex;flex-direction:column;align-items:stretch;gap:5px;overflow-y:auto;overflow-x:hidden;
+ margin:0;padding:24px 15px 18px;border:0;border-right:1px solid #282d36;border-radius:0;
+ background:linear-gradient(180deg,#12151b 0%,#101319 100%);box-shadow:14px 0 44px #0002;
+ scrollbar-width:thin;scrollbar-color:#343b47 transparent
+}
+.admin-sidebar-brand{display:flex;align-items:center;gap:12px;padding:3px 9px 23px;margin-bottom:13px;border-bottom:1px solid #292e38;text-decoration:none}
+.admin-sidebar-mark{width:43px;height:43px;display:grid;place-items:center;border:1px solid #806b48;border-radius:13px;background:linear-gradient(145deg,#3b3020,#211d18);color:#f0d7a8;font:700 24px Georgia,serif;box-shadow:0 7px 22px #0004}
+.admin-sidebar-brand strong{display:block;color:#f1ede5;font-size:12px;font-weight:900;letter-spacing:.16em}
+.admin-sidebar-brand small{display:block;margin-top:4px;color:#808994;font-size:8px;font-weight:800;letter-spacing:.18em}
+.admin-nav-search{height:42px;display:flex;align-items:center;gap:9px;margin:0 2px 18px;padding:0 10px;border:1px solid #303641;border-radius:10px;background:#181c24;color:#858d99}
+.admin-nav-search input{min-width:0;height:100%;padding:0;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;color:#e8eaf0;font-size:11px}
+.admin-nav-search input::placeholder{color:#78818d}
+.admin-nav-search kbd,.admin-command-trigger kbd,.admin-command-foot kbd,.admin-command-search kbd{padding:3px 6px;border:1px solid #363e49;border-radius:5px;background:#20252e;color:#aeb6c1;font:700 9px ui-monospace,monospace;white-space:nowrap}
+.admin-search-mark{font-size:20px;line-height:1}
+.admin-nav-title{width:auto;margin:8px 9px 6px;padding:0;color:#78818e;font-size:8px;font-weight:900;letter-spacing:.2em}
+.admin-tab{
+ width:100%;min-height:44px;display:flex;align-items:center;gap:11px;padding:7px 10px;
+ border:1px solid transparent;border-radius:10px;background:transparent;color:#a8afb9;
+ text-align:left;font-size:11px;font-weight:700;letter-spacing:0;white-space:normal;
+ transition:background .18s,border-color .18s,color .18s,transform .18s
+}
+.admin-tab:hover{transform:translateX(2px);border-color:#343b46;background:#1b2029;color:#f2eee7}
+.admin-tab.active{border-color:#5b4d35;background:linear-gradient(100deg,#3b3020,#29251f);color:#f0d6a5;box-shadow:inset 2px 0 #d5b477}
+.admin-nav-icon{width:28px;height:28px;display:grid;place-items:center;flex:0 0 28px;border:1px solid #323944;border-radius:8px;background:#1a1f27;color:#9ba4b0;font:800 8px ui-monospace,monospace;letter-spacing:.04em}
+.admin-tab.active .admin-nav-icon{border-color:#7b6846;background:#50412b;color:#ffe2ae}
+.admin-nav-label{flex:1;min-width:0}
+.admin-tab>kbd{margin-left:auto;padding:3px 6px;border:1px solid #363e49;border-radius:5px;background:#1b2028;color:#7f8996;font:700 9px ui-monospace,monospace}
+.admin-tab.draft-resume{margin:12px 0 0;border:1px solid #715b37;background:#302719;color:#f1d39b}
+.admin-tab.draft-resume .admin-nav-icon{border-color:#8b7042;background:#47371f;color:#ffdda2}
+.admin-sidebar-spacer{flex:1;min-height:18px}
+.admin-sidebar-footer{display:flex;align-items:center;gap:10px;margin:18px 6px 11px;padding:13px 10px;border:1px solid #2d3540;border-radius:11px;background:#171c23}
+.admin-live-dot,.status .dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#78b694;box-shadow:0 0 0 4px #78b69418}
+.admin-sidebar-footer strong{display:block;color:#cbd2da;font-size:10px}
+.admin-sidebar-footer small{display:block;margin-top:3px;color:#76818e;font-size:9px}
+.admin-sidebar-site{display:flex;justify-content:space-between;align-items:center;margin:0 6px;padding:11px 10px;border-radius:9px;color:#aab3bf;text-decoration:none;font-size:10px;font-weight:800}
+.admin-sidebar-site:hover{background:#202630;color:#f2d59f}
+#draftNote{margin:0 0 16px;color:#96bda5;font-size:10px}
+.top{
+ position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center;gap:18px;
+ min-height:74px;margin:0 -8px 0;padding:11px 8px 15px;border:0;border-bottom:1px solid #2a3039;
+ background:linear-gradient(180deg,#0d0f14ed,#0d0f14d9);backdrop-filter:blur(18px)
+}
+.top .brand{gap:12px}
+.brand-mark{width:38px;height:38px;border:1px solid #685638;border-radius:11px;background:#292319;color:#f0d5a0;box-shadow:none;font:700 21px Georgia,serif}
+.top .eyebrow{color:#a98d5d;font-size:8px;letter-spacing:.2em}
+.top .brand h1{margin-top:3px;color:#f3f0e9;font:700 18px/1.15 Inter,ui-sans-serif,system-ui,sans-serif;letter-spacing:-.02em}
+.top-actions{display:flex;align-items:center;gap:10px}
+.admin-command-trigger{display:flex;align-items:center;gap:15px;padding:9px 10px 9px 13px;border:1px solid #313844;border-radius:9px;background:#171c24;color:#b8c0ca;font-size:10px;font-weight:700;cursor:pointer}
+.admin-command-trigger:hover{border-color:#8b744a;background:#211f1a;color:#f0d6a5}
+.version-pill{padding:8px 10px;border:1px solid #49402f;border-radius:8px;background:#211e18;color:#d5bc8c;font-size:9px;letter-spacing:.11em}
+.hero{padding:34px 0 19px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.hero .eyebrow{color:#a68c60;font-size:8px}
+.hero h2{margin:7px 0 0;color:#f4efe5;font:600 clamp(30px,4vw,43px)/1.04 Georgia,serif;letter-spacing:-.045em}
+.hero p{margin:9px 0 0;color:#8e98a5;font-size:12px;line-height:1.6}
+.status{display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid #2c3b34;border-radius:99px;background:#14201a;color:#91bba0;font-size:9px;font-weight:800;letter-spacing:.08em}
+.status .dot{width:6px;height:6px;box-shadow:none}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 24px}
+.stat{position:relative;overflow:hidden;min-width:0;padding:17px 19px;border:1px solid #2b323d;border-radius:13px;background:linear-gradient(145deg,#191e26,#141820);box-shadow:0 9px 26px #0002}
+.stat:after{content:"";position:absolute;right:-24px;top:-36px;width:96px;height:96px;border:1px solid #806b4422;border-radius:50%;box-shadow:0 0 0 13px #806b4410,0 0 0 27px #806b4408}
+.stat small{color:#88929e;font-size:8px;letter-spacing:.16em}
+.stat strong{margin-top:7px;color:#eddbb8;font:600 30px Georgia,serif;font-variant-numeric:tabular-nums}
+.layout{gap:18px}
+.panel,.community-card{border:1px solid #2a303a;border-radius:14px;background:#151920;box-shadow:0 15px 42px #0002}
+.panel-head,.community-card-head{padding:19px 21px;border-color:#2a303a}
+.panel-head h3,.community-card-head h3{color:#eee6d8}
+.panel-head p,.community-card-head p{color:#8d97a3}
+.panel-body{padding:21px}
+.section-label{color:#bda273}
+.section-label:before{background:#bd9b63}
+label{color:#a7b0bc;font-size:9px;letter-spacing:.11em}
+input,textarea,select{color-scheme:dark}
+#app input:not([type=checkbox]):not([type=radio]):not([type=file]),#app textarea,#app select,#login input{
+ min-width:0;border:1px solid #343c48;border-radius:9px;background:#11161d;color:#e6eaf0;outline:none;
+ font:500 13px Inter,ui-sans-serif,system-ui,sans-serif;transition:border-color .18s,box-shadow .18s,background .18s
+}
+#app input:not([type=checkbox]):not([type=radio]):not([type=file]),#login input{min-height:42px;padding:10px 12px}
+#app textarea{padding:11px 12px;line-height:1.6}
+#app select{min-height:42px;padding:9px 12px}
+#app input::placeholder,#app textarea::placeholder{color:#626d7a}
+#app input:focus,#app textarea:focus,#app select:focus,#login input:focus{border-color:#ae8b51;box-shadow:0 0 0 3px #c5a36a20;background:#141a22}
+#app input[type=checkbox],#app input[type=radio]{accent-color:#d0ad70}
+input[type=file]{color:#9ca6b2}
+.help{color:#87929f}
+.btn{min-height:40px;padding:10px 15px;border:1px solid #94774a;border-radius:9px;background:linear-gradient(135deg,#d6b477,#a9844d);color:#18150f;font-size:9px;font-weight:900;letter-spacing:.09em;box-shadow:0 5px 16px #0002}
+.btn:hover{border-color:#f0d7a8;background:linear-gradient(135deg,#e7ca91,#bb955a);color:#17130e;transform:translateY(-1px)}
+.btn:disabled{opacity:.45}
+.btn.ghost{border-color:#3a424e;background:#1a2029;color:#bac3ce;box-shadow:none}
+.btn.ghost:hover{border-color:#887249;background:#26251f;color:#f2d8a7}
+.btn.danger,.btn.ghost.danger{border-color:#764348;background:#2b191d;color:#e6a0a0}
+.btn.danger:hover,.btn.ghost.danger:hover{background:#432126;color:#ffd0d0}
+.error{color:#e29c9c}
+.empty{color:#8994a2}
+.record,.person-record{border-color:#2b323c}
+.record-name,.feedback-admin-name{color:#ecdfc8}
+.record-meta,.feedback-admin-meta,.feedback-admin-date{color:#86919e}
+.score{background:#242b34;color:#bec8d3}
+.score.perfect{background:#3b3020;color:#edcc8d}
+.photo-preview img{border-color:#343c48;background:#1a2028}
+.version-entry{border-color:#303743;border-radius:12px;background:#171c24}
+.version-entry-head strong{color:#efdfc3}
+.version-entry-date{color:#89939f}
+.version-tag{background:#30291e;color:#e1c38e}
+.community-summary{background:transparent}
+.community-metric{border:1px solid #2b333e;border-radius:10px;background:#1b212a}
+.community-metric small{color:#8c96a3}
+.community-metric strong{color:#edd9b2}
+.country-bar{background:#2b323c}
+.country-bar span{background:linear-gradient(90deg,#927348,#dfc18b)}
+.country-count{color:#929ca8}
+.feedback-admin-item{border-color:#2b323c}
+.feedback-admin-message{color:#d7dce2}
+.community-empty{color:#8b95a2}
+.archive-workspace,.profile-workspace,.events-workspace,.experts-workspace,.polls-workspace,.articles-workspace{
+ margin:7px 0 28px;padding:clamp(17px,2.4vw,30px);border:1px solid #2a303a;border-radius:17px;
+ background:linear-gradient(145deg,#171c24,#12161d);box-shadow:0 18px 55px #0002
+}
+.archive-toolbar h2,.admin-season-head h2,.polls-intro h2,.articles-intro h2,.events-intro h2,.experts-intro h2{color:#f0e5d1}
+.archive-toolbar p,.polls-intro p,.articles-intro p,.events-intro p,.experts-intro p{color:#8f99a6}
+.archive-filters{border-color:#303844;border-radius:13px;background:#1b212a}
+.archive-filters label{color:#9aa4b0}
+.archive-filters select,.archive-filters input{border-color:#36404d;border-radius:9px;background:#11161d;color:#e5e9ef}
+.archive-total{color:#8f99a6}.archive-total strong{color:#ebd2a2}
+.admin-season-head{border-color:#303743}
+.add-season,.guest-manage-button{border-color:#635338;background:#28251f;color:#e6c98f}
+.add-season:hover,.guest-manage-button:hover{background:#393021}
+.add-episode{border-color:#655338;background:#28251e;color:#ebd09b;box-shadow:none}
+.admin-performance-card,.event-admin-card,.poll-admin-card,.expert-admin-card,.article-admin-item,.profile-result,.event-profile-option,.guest-person,.guest-section-title,.article-attachment-row{
+ border-color:#303743!important;border-radius:12px!important;background:#1b212a!important;color:#e1e5eb!important;box-shadow:none
+}
+.admin-performance-card:hover{border-color:#7b6747!important;background:#222832!important;box-shadow:0 12px 30px #0003}
+.admin-card-body h4,.admin-song,.poll-admin-card strong,.event-admin-main strong,.article-admin-copy strong{color:#ede1cd}
+.admin-song-label,.admin-card-body .card-overline{color:#8d99a6}
+.admin-score{border-color:#3a414d;background:#252c36;color:#cdd5df}
+.admin-score.perfect{border-color:#78623e;background:#352d20;color:#f0d59d}
+.admin-card-bottom .record-actions .btn{box-shadow:none}
+.events-intro,.articles-intro{color:#e8e2d7}
+.event-editor,.expert-editor,.poll-editor,.article-form-card,.article-preview-pane,.feedback-editor{
+ border-color:#303743!important;border-radius:13px!important;background:#1a2028!important;color:#dfe4eb!important;box-shadow:none
+}
+.event-form-title{border-color:#303743!important;background:#1a2028!important;color:#eee4d3}
+.event-form-title strong{color:#eee4d3}
+.event-form-title small{color:#8994a1}
+.event-form-icon{border-color:#5d4d34!important;background:#2b261e!important;color:#e1c187!important}
+.event-form-grid{border-color:#303743}
+.event-form-actions{background:transparent}
+.event-profile-results,.event-selected-profiles,.expert-tag-picker,.guest-current-list,.guest-catalog-list,.article-attachment-list,.article-admin-list{color:#dfe4eb}
+.event-profile-option:hover,.article-chooser-option:hover{border-color:#887149!important;background:#28271f!important}
+.event-profile-option.selected{border-color:#8b7145!important;background:#30291e!important;color:#f0d5a0!important}
+.event-selected-chip{border-color:#665338!important;background:#29251e!important;color:#ead09e!important}
+.events-timezone,.events-count,.articles-count{border-color:#4b412f!important;background:#29241b!important;color:#e4c991!important}
+.event-admin-status{border-color:#385846!important;background:#1b3025!important;color:#92c3a3!important}
+.event-admin-status.past{border-color:#454b54!important;background:#262c34!important;color:#9da6b1!important}
+.event-admin-actions button,.poll-admin-actions button,.article-admin-buttons button{
+ border-color:#3a424e;background:#242b35;color:#c9d0d9
+}
+.event-admin-actions button:hover,.poll-admin-actions button:hover,.article-admin-buttons button:hover{border-color:#8d7448;background:#302b22;color:#f0d39b}
+.event-admin-actions .delete,.poll-admin-actions .delete{color:#e4a0a0}
+.poll-editor{background:#1a2028!important}
+.poll-admin-card small{color:#939eaa}
+.articles-workspace{padding:clamp(17px,2.4vw,30px)}
+.article-form-card{background:#181e26!important}
+.article-form-card h3{color:#ebdfc9}
+.article-form-card input,.article-form-card textarea,.article-form-card select{border-color:#36404c;background:#11161d;color:#e2e7ed}
+.article-toolbar button,.article-upload-chip,.article-attach-choice{
+ border-color:#39414c;background:#222933;color:#d4bd91
+}
+.article-toolbar button:hover,.article-upload-chip:hover,.article-attach-choice:hover{border-color:#8d7449;background:#302b22;color:#f1d59d}
+.article-upload-chip>span,.article-attach-choice>span{background:#342c20;color:#dfc08b}
+.article-preview-pane{background:#11161d!important}
+.article-preview{color:#e0e4e9}
+.article-preview h1,.article-preview-body h2,.article-preview-body h3{color:#ebd6ad}
+.article-preview-summary{color:#a4aebb}
+.article-preview-body blockquote{border-color:#b48e50;background:#232831;color:#bdc4ce}
+.article-preview-body a{color:#dfbd7e}
+.article-preview-attachment,.article-inline-attachment,.article-inline-episode{border-color:#343c48;background:#1b212a;color:#e0e5eb}
+.article-preview-event-follow{border-color:#8b7047;background:#43341f;color:#f0d7a8}
+.article-admin-thumb{background:#242a33}
+.article-status{background:#2a303a;color:#aeb8c5}
+.article-status.published{background:#1d3328;color:#95c9a6}
+.article-admin-item{background:#191f27!important}
+.entry-dialog,.wizard-dialog,.profile-dialog,.guest-dialog,.modal-panel,.article-chooser-panel{
+ border-color:#39414d!important;background:#151a22!important;color:#e4e8ee!important
+}
+.entry-dialog .dialog-top,.wizard-dialog .dialog-top,.profile-dialog .dialog-top,.guest-dialog .dialog-top,.article-chooser-head{
+ border-color:#303743!important;background:#171d25!important;color:#eee4d3
+}
+.entry-dialog label,.wizard-dialog label,.profile-dialog label,.guest-dialog label{color:#aeb7c2}
+.entry-dialog .help,.wizard-dialog .help,.profile-dialog .help,.guest-dialog .help{color:#8793a0}
+.entry-dialog input,.entry-dialog textarea,.entry-dialog select,.wizard-dialog input,.wizard-dialog textarea,.wizard-dialog select,
+.profile-dialog input,.profile-dialog textarea,.guest-dialog input,.guest-dialog textarea{
+ border-color:#39424e;background:#10151c;color:#e7ebf0
+}
+.entry-dialog .dialog-close,.dialog-close{border-color:#3b4551;background:#212832;color:#cbd3dd}
+.bulk-meta-field{border-color:#5a4a31;background:#252319;box-shadow:none}
+.bulk-meta-field>label{color:#ddc38f}
+.bulk-meta-control{border-color:#625239;background:#151a20;color:#e5e9ef}
+.bulk-meta-field .help{color:#a8997d}
+.bulk-delete-toolbar{border-color:#663f43;background:#261a1d}
+.version-readonly{background:#1a2028!important}
+.toast{z-index:20000;left:auto;right:24px;bottom:24px;max-width:min(420px,calc(100% - 32px));transform:none;border:1px solid #716044;border-radius:11px;background:#20251f;color:#e8e1d3;box-shadow:0 18px 50px #0007;font-size:12px}
+.login{width:min(460px,calc(100% - 28px));margin:10vh auto;padding:clamp(25px,5vw,42px);border:1px solid #343b47;border-radius:19px;background:linear-gradient(145deg,#191e26,#11151c);box-shadow:0 30px 100px #0008;color:#e9edf2}
+.login .brand{margin-bottom:34px}
+.login .brand-mark{width:48px;height:48px;border-radius:14px}
+.login .eyebrow{color:#b89a65}
+.login h2{color:#f2e5cc;font:600 31px Georgia,serif}
+.login p{color:#929ca8}
+.login label{color:#b4bdc8}
+.login input{background:#0f141b!important;border-color:#38414d!important}
+#login .btn{min-height:42px}
+.admin-command-dialog{width:min(640px,calc(100% - 24px));max-width:none;max-height:min(760px,88vh);padding:0;border:1px solid #424b57;border-radius:17px;background:#151a22;color:#e7ebf1;box-shadow:0 35px 120px #000a}
+.admin-command-dialog::backdrop{background:#07090dcc;backdrop-filter:blur(8px)}
+.admin-command-panel{display:flex;flex-direction:column;max-height:min(760px,88vh)}
+.admin-command-head{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:21px 22px 16px;border-bottom:1px solid #303743}
+.admin-command-head .eyebrow{color:#ae905d;font-size:8px}
+.admin-command-head h2{margin:5px 0 0;color:#f0e4cf;font:600 24px Georgia,serif}
+.admin-command-head>button{width:34px;height:34px;border:1px solid #3b4551;border-radius:9px;background:#202630;color:#b9c2ce;font-size:22px;cursor:pointer}
+.admin-command-search{display:flex;align-items:center;gap:10px;margin:15px 17px 11px;padding:0 12px;border:1px solid #414b59;border-radius:10px;background:#0f141b}
+.admin-command-search>span{color:#b99c6a;font-size:20px}
+.admin-command-search input{flex:1;min-width:0;height:44px;padding:0;border:0!important;background:transparent!important;box-shadow:none!important;color:#edf0f4;font-size:13px}
+.admin-command-results{display:grid;gap:4px;max-height:min(430px,55vh);overflow:auto;padding:4px 12px 14px}
+.admin-command-item{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:#d8dfe7;text-align:left;cursor:pointer}
+.admin-command-item:hover,.admin-command-item[aria-selected=true]{border-color:#685637;background:#28251f;color:#f1d8a8}
+.admin-command-item-icon{width:30px;height:30px;display:grid;place-items:center;border:1px solid #39414d;border-radius:8px;background:#202630;color:#cbb181;font:800 8px ui-monospace,monospace}
+.admin-command-item-copy{flex:1;min-width:0}
+.admin-command-item-copy strong{display:block;font-size:11px}
+.admin-command-item-copy small{display:block;margin-top:3px;color:#8793a0;font-size:9px}
+.admin-command-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid #303743;color:#8c97a4;font-size:9px}
+.admin-command-foot span{display:flex;align-items:center;gap:4px}
+.admin-nav-search:focus-within{border-color:#8e7448;box-shadow:0 0 0 3px #c5a36a19}
+#app :focus-visible,.admin-tabs :focus-visible{outline:2px solid #d4b477;outline-offset:3px}
+#app ::selection,.admin-command-dialog ::selection{background:#78603a;color:#fff}
+#app ::-webkit-scrollbar,.admin-tabs::-webkit-scrollbar,.admin-command-results::-webkit-scrollbar{width:9px;height:9px}
+#app ::-webkit-scrollbar-thumb,.admin-tabs::-webkit-scrollbar-thumb,.admin-command-results::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:9px;background:#3a424d;background-clip:padding-box}
+#app .admin-performance-grid{gap:12px}
+#app .admin-season{margin-bottom:27px}
+#app .admin-episode-head .episode-title-wrap h3{color:#eee3d1}
+#app .admin-episode-head .episode-title-wrap span{color:#8793a0}
+#app .admin-card-photo{background:#242b34}
+#app .admin-card-photo:after{background:linear-gradient(0deg,#10151acc,transparent 70%)}
+#app .profile-search-intro,#app .profile-search-results{color:#dce2e9}
+#app .profile-search-empty{color:#8994a1}
+#app .event-profile-option img,#app .guest-person img{border-color:#3b4551}
+#app .event-profile-avatar{background:#30271d;color:#e6c88f}
+#app .expert-admin-card{background:#1b212a!important}
+#app .expert-admin-info strong{color:#eee2d0}
+#app .expert-admin-bio{color:#aab3be}
+#app .expert-admin-tag{border-color:#5b4b31;background:#29251e;color:#ddc28e}
+#app .guest-hint{border-color:#5a4b33;background:#28231b;color:#d8c392}
+#app .guest-file-label{border-color:#67563b;background:#1c222a;color:#d7bb86}
+#app .guest-new-submit{background:#b48e52;color:#18140e}
+#app .article-chooser{background:#080a0dbd}
+#app .article-chooser-head strong{color:#ecdfc9}
+#app .article-chooser-option{border-color:#343d49;background:#1b212a;color:#dfe4ea}
+#app .article-chooser-option small{color:#929daa}
+#app .article-inline-episode{background:#1b212a}
+#app .article-episode-title{color:#e4c990}
+#app .article-episode-person strong{color:white}
+#app .archive-export{border-color:#303743}
+#app .archive-total strong{font-variant-numeric:tabular-nums}
+#app .add-main{border:1px solid #806a45;border-radius:12px;background:linear-gradient(135deg,#d5b477,#a27c45);color:#17130e;box-shadow:0 8px 22px #0004}
+#app .add-main:hover{background:linear-gradient(135deg,#edd09a,#bb9459)}
+#app .event-admin-card,#app .poll-admin-card,#app .article-admin-item{transition:border-color .18s,background .18s}
+#app .records{scrollbar-width:thin;scrollbar-color:#3b4450 transparent}
+@media(max-width:1100px){
+ .shell:has(#app:not([hidden])){padding-left:258px;padding-right:24px}
+ .admin-tabs{width:232px;padding:20px 11px 16px}
+ .admin-sidebar-mark{width:39px;height:39px}
+ .admin-tab{min-height:42px}
+ .stats{gap:9px}
+}
+@media(max-width:760px){
+ .shell:has(#app:not([hidden])){padding:16px 14px calc(104px + env(safe-area-inset-bottom))}
+ .admin-tabs{
+  inset:auto 0 0;width:100%;height:calc(80px + env(safe-area-inset-bottom));min-height:80px;
+  flex-direction:row;align-items:center;justify-content:flex-start;gap:6px;overflow-x:auto;overflow-y:hidden;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));border:0;border-top:1px solid #303743;border-radius:16px 16px 0 0;
+  background:#11151cf5;box-shadow:0 -12px 35px #0007;scrollbar-width:none;backdrop-filter:blur(18px)
+ }
+ .admin-tabs::-webkit-scrollbar{display:none}
+ .admin-sidebar-brand,.admin-nav-search,.admin-nav-title,.admin-sidebar-spacer,.admin-sidebar-footer,.admin-sidebar-site{display:none}
+ .admin-tab{flex:0 0 92px;width:92px;min-width:92px;min-height:56px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:6px 5px;border-radius:10px;text-align:center}
+ .admin-nav-icon{width:23px;height:20px;flex:none;border:0;background:transparent;color:#8994a2;font-size:8px}
+ .admin-tab.active .admin-nav-icon{background:transparent;color:#f0d6a5}
+ .admin-nav-label{flex:none;font-size:9px;line-height:1.1}
+ .admin-tab>kbd{display:none}
+ .admin-tab.draft-resume{flex:0 0 112px;width:112px;min-width:112px;margin:0}
+ .top{position:relative;top:auto;align-items:flex-start;padding:5px 0 13px}
+ .top .brand{min-width:0}
+ .top .brand h1{font-size:15px}
+ .top .eyebrow{font-size:7px}
+ .top-actions{gap:6px;flex-wrap:wrap;justify-content:flex-end}
+ .admin-command-trigger{padding:8px 9px;gap:7px;font-size:0}
+ .admin-command-trigger:before{content:"⌕";font-size:17px}
+ .admin-command-trigger kbd{font-size:8px}
+ .version-pill{display:none}
+ .top-actions .btn{min-height:34px;padding:7px 9px;font-size:8px}
+ .hero{padding:25px 0 14px;align-items:flex-start;flex-direction:column;gap:12px}
+ .hero h2{font-size:34px}
+ .hero p{font-size:11px}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:16px}
+ .stat{padding:12px 9px;border-radius:11px}
+ .stat small{font-size:7px;letter-spacing:.07em}
+ .stat strong{font-size:22px}
+ .archive-workspace,.profile-workspace,.events-workspace,.experts-workspace,.polls-workspace,.articles-workspace{margin-bottom:14px;padding:14px;border-radius:13px}
+ .archive-toolbar{align-items:stretch;flex-direction:column}
+ .admin-performance-grid{grid-template-columns:1fr}
+ .poll-editor{grid-template-columns:1fr}
+ .poll-editor .full{grid-column:auto}
+ .article-editor-layout{grid-template-columns:1fr}
+ .article-preview-pane{position:relative;top:auto;grid-row:auto;height:auto;max-height:60vh}
+ .community-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .admin-command-foot{justify-content:center}
+}
+@media(max-width:420px){
+ .top .brand-mark{width:32px;height:32px;font-size:18px}
+ .top .brand{gap:8px}
+ .top .brand h1{font-size:13px}
+ .admin-command-trigger kbd{display:none}
+ .hero h2{font-size:30px}
+ .stats{gap:5px}
+ .stat{padding:10px 6px}
+ .stat strong{font-size:19px}
+ .admin-tab{flex-basis:84px;width:84px;min-width:84px}
+ .admin-nav-label{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+</style>
 </head>
 <body>
 <div class="fan-disclaimer" role="note"><span class="fan-disclaimer-icon" aria-hidden="true">ⓘ</span><span><strong>Фан-база.</strong> Сайт создан поклонниками и не является официальным сайтом шоу «Ну-ка, все вместе!».</span></div>
 <div class="shell">
 <section class="login" id="login">
- <div class="brand"><div class="brand-mark">♫</div><div><div class="eyebrow">Ну-ка, все вместе!</div><div class="brand h1" style="font:600 21px Georgia,serif">Администрирование</div></div></div>
+ <div class="brand"><div class="brand-mark">N</div><div><div class="eyebrow">Ну-ка, все вместе!</div><div class="brand h1" style="font:600 21px Georgia,serif">Администрирование</div></div></div>
  <h2>Добро пожаловать</h2><p>Войдите, чтобы управлять архивом выступлений и профилями участников.</p>
  <form id="loginForm"><div class="field"><label for="password">Пароль администратора</label><input id="password" type="password" autocomplete="current-password" placeholder="Введите пароль" required></div><div class="error" id="loginError"></div><div class="actions"><button class="btn" id="loginButton" type="submit">Войти в панель →</button><a class="btn ghost" href="/" style="text-decoration:none">На сайт</a></div></form>
 </section>
 <main id="app" hidden>
- <header class="top"><div class="brand"><div class="brand-mark">♫</div><div><div class="eyebrow">Ну-ка, все вместе!</div><h1>Панель администратора</h1></div></div><div class="top-actions"><span class="version-pill" title="Версия опубликованного сайта">SITE v000025</span><a class="link" href="/">← Вернуться на сайт</a><button class="btn ghost" id="logout">Выйти</button></div></header>
- <section class="hero"><div><h2>Архив выступлений</h2><p>Управляйте участниками, фотографиями и результатами в одном месте.</p></div><div class="status"><span class="dot"></span> Подключено к Cloudflare</div></section>
+ <header class="top"><div class="brand"><div class="brand-mark">N</div><div><div class="eyebrow">NUKA ARCHIVE / CONTROL CENTER</div><h1>Панель управления</h1></div></div><div class="top-actions"><button class="admin-command-trigger" id="adminCommandOpen" type="button"><span>Быстрые действия</span><kbd>Ctrl K</kbd></button><span class="version-pill" title="Версия опубликованного сайта">SITE v000025</span><button class="btn ghost" id="logout" type="button">Выйти</button></div></header>
+ <section class="hero"><div><div class="eyebrow">ОБЗОР ПРОЕКТА</div><h2 id="adminPageTitle">Архив выступлений</h2><p id="adminPageDescription">Управляйте участниками, фотографиями и результатами в одном месте.</p></div><div class="status"><span class="dot"></span><span>Облачная среда</span></div></section>
  <section class="stats"><div class="stat"><small>Выступлений</small><strong id="totalCount">0</strong></div><div class="stat"><small>Участников</small><strong id="peopleCount">0</strong></div><div class="stat"><small>Стобалльных</small><strong id="hundredCount">0</strong></div></section>
 
- <div class="admin-tabs"><div class="admin-nav-title">РАЗДЕЛЫ</div><button class="admin-tab active" type="button" data-admin-tab="archive">▤ Архив выступлений</button><button class="admin-tab" type="button" data-admin-tab="profiles">♙ Профили</button><button class="admin-tab" type="button" data-admin-tab="events">◷ События</button><button class="admin-tab" type="button" data-admin-tab="feedback">✉ Отзывы</button><button class="admin-tab" type="button" data-admin-tab="polls">☷ Опросы</button><button class="admin-tab" type="button" data-admin-tab="experts">♛ Эксперты сотни</button><button class="admin-tab" type="button" data-admin-tab="maintenance">⚒ Технические работы</button><button class="admin-tab" type="button" data-admin-tab="versions">◷ Версии сайта</button><button class="admin-tab" type="button" data-admin-tab="articles">✎ Статьи</button><button class="admin-tab draft-resume" id="resumeDraft" type="button" hidden>Продолжить черновик</button></div><div class="draft-note" id="draftNote" hidden>Черновик автоматически сохраняется на этом устройстве.</div>
- <section class="events-workspace feedback-workspace" id="feedbackWorkspace" hidden>
+ <div class="admin-tabs" aria-label="Навигация панели администратора">
+ <a class="admin-sidebar-brand" href="/" aria-label="Вернуться на сайт"><span class="admin-sidebar-mark">N</span><span><strong>NUKA ARCHIVE</strong><small>ADMIN WORKSPACE</small></span></a>
+ <label class="admin-nav-search"><span class="admin-search-mark">⌕</span><input id="adminNavSearch" type="search" placeholder="Найти раздел..." autocomplete="off" aria-label="Поиск по разделам"><kbd>/</kbd></label>
+ <div class="admin-nav-title" data-nav-heading="content">КОНТЕНТ</div>
+ <button class="admin-tab active" type="button" data-admin-tab="archive" data-nav-group="content"><span class="admin-nav-icon">AR</span><span class="admin-nav-label">Архив выступлений</span><kbd>1</kbd></button>
+ <button class="admin-tab" type="button" data-admin-tab="profiles" data-nav-group="content"><span class="admin-nav-icon">PR</span><span class="admin-nav-label">Профили</span><kbd>2</kbd></button>
+ <button class="admin-tab" type="button" data-admin-tab="articles" data-nav-group="content"><span class="admin-nav-icon">ST</span><span class="admin-nav-label">Статьи</span><kbd>3</kbd></button>
+ <div class="admin-nav-title" data-nav-heading="community">СООБЩЕСТВО</div>
+ <button class="admin-tab" type="button" data-admin-tab="events" data-nav-group="community"><span class="admin-nav-icon">EV</span><span class="admin-nav-label">События</span></button>
+ <button class="admin-tab" type="button" data-admin-tab="feedback" data-nav-group="community"><span class="admin-nav-icon">FB</span><span class="admin-nav-label">Отзывы</span></button>
+ <button class="admin-tab" type="button" data-admin-tab="polls" data-nav-group="community"><span class="admin-nav-icon">PL</span><span class="admin-nav-label">Опросы</span></button>
+ <button class="admin-tab" type="button" data-admin-tab="experts" data-nav-group="community"><span class="admin-nav-icon">EX</span><span class="admin-nav-label">Эксперты сотни</span></button>
+ <div class="admin-nav-title" data-nav-heading="system">СИСТЕМА</div>
+ <button class="admin-tab" type="button" data-admin-tab="maintenance" data-nav-group="system"><span class="admin-nav-icon">MT</span><span class="admin-nav-label">Технические работы</span></button>
+ <button class="admin-tab" type="button" data-admin-tab="versions" data-nav-group="system"><span class="admin-nav-icon">CH</span><span class="admin-nav-label">История версий</span></button>
+ <button class="admin-tab draft-resume" id="resumeDraft" type="button" hidden><span class="admin-nav-icon">DR</span><span class="admin-nav-label">Продолжить черновик</span></button>
+ <div class="admin-sidebar-spacer"></div>
+ <div class="admin-sidebar-footer"><span class="admin-live-dot"></span><span><strong>Рабочая среда активна</strong><small>Данные сохраняются в облаке</small></span></div>
+ <a class="admin-sidebar-site" href="/" target="_blank" rel="noopener"><span>Открыть публичный сайт</span><span aria-hidden="true">↗</span></a>
+ </div><div class="draft-note" id="draftNote" hidden>Черновик автоматически сохраняется на этом устройстве.</div>
+<section class="events-workspace feedback-workspace" id="feedbackWorkspace" hidden>
   <div class="events-intro"><div><div class="eyebrow">ОТКЛИКИ ПОСЕТИТЕЛЕЙ</div><h2>Отзывы</h2><p>Сообщения, отправленные посетителями через форму обратной связи на сайте. Новые отзывы появляются сверху.</p></div><div class="feedback-toolbar"><span class="events-timezone" id="feedbackCount">0 отзывов</span><button class="btn ghost" id="refreshFeedback" type="button">↻ Обновить</button></div></div>
   <div class="event-editor feedback-editor"><div class="event-form-title"><span class="event-form-icon">✉</span><div><strong>Входящие сообщения</strong><small>Каждый отзыв можно удалить после просмотра.</small></div></div><div class="feedback-admin-list" id="feedbackList"><div class="empty">Загрузка отзывов…</div></div></div>
  </section>
@@ -506,8 +873,160 @@ input,textarea{width:100%;border:1px solid #d9ccc3;border-radius:5px;background:
     <div class="actions"><button class="btn" id="saveButton" type="submit">Сохранить выступление →</button><button class="btn ghost" id="resetButton" type="button">Очистить</button></div><div class="error" id="formError"></div>
    </form>
   </div></section></dialog><dialog id="guestDialog" class="guest-dialog"><div class="guest-dialog-shell"><div class="dialog-top"><div><div class="eyebrow">АРХИВ ЗВЁЗДНЫХ ГОСТЕЙ</div><h2 id="guestDialogTitle">Гости выпуска</h2><p>Добавляйте гостей в выпуск или выбирайте уже известных.</p></div><button class="dialog-close" id="closeGuestDialog" type="button">×</button></div><div class="guest-dialog-content"><div class="guest-section-title"><span>Прикреплены к этому выпуску</span><small id="guestCurrentCount">0 гостей</small></div><div class="guest-current-list" id="guestCurrentList"></div><div style="height:20px"></div><div class="guest-section-title"><span>Каталог гостей</span><small>Можно прикрепить повторно</small></div><input class="guest-search" id="guestSearch" type="search" placeholder="Поиск по имени гостя…"><div class="guest-hint" id="guestReuseHint" hidden></div><div class="guest-catalog-list" id="guestCatalogList"></div><form class="guest-new-form" id="guestNewForm"><div><label for="guestNewName">Новый звёздный гость</label><input id="guestNewName" maxlength="100" placeholder="Имя и фамилия" required></div><div><label>Фотография</label><label class="guest-file-label" for="guestNewPhoto"><span id="guestFileName">＋ Выбрать фото</span><input id="guestNewPhoto" type="file" accept="image/jpeg,image/png,image/webp,image/avif" required></label></div><button class="guest-new-submit" id="guestNewSubmit" type="submit">＋ Добавить</button></form><div class="guest-dialog-error" id="guestDialogError"></div></div></div></dialog>
+<dialog class="admin-command-dialog" id="adminCommandDialog" aria-labelledby="adminCommandTitle">
+ <div class="admin-command-panel">
+  <div class="admin-command-head"><div><span class="eyebrow">БЫСТРАЯ НАВИГАЦИЯ</span><h2 id="adminCommandTitle">Что нужно сделать?</h2></div><button type="button" id="adminCommandClose" aria-label="Закрыть">×</button></div>
+  <label class="admin-command-search"><span>⌕</span><input id="adminCommandSearch" type="search" placeholder="Раздел, действие или команда..." autocomplete="off"><kbd>ESC</kbd></label>
+  <div class="admin-command-results" id="adminCommandResults"></div>
+  <div class="admin-command-foot"><span><kbd>↑</kbd><kbd>↓</kbd> выбрать</span><span><kbd>Enter</kbd> открыть</span><span><kbd>Ctrl K</kbd> вызвать команды</span></div>
+ </div>
+</dialog>
 </main>
 </div><div class="toast" id="toast" hidden role="status"></div>
+<script id="admin-v3-quality-of-life">
+(()=> {
+ const tabs=[...document.querySelectorAll('.admin-tabs [data-admin-tab]')];
+ if(!tabs.length)return;
+ const storageKey='nuka-admin-active-tab-v3';
+ const navSearch=document.getElementById('adminNavSearch');
+ const commandDialog=document.getElementById('adminCommandDialog');
+ const commandSearch=document.getElementById('adminCommandSearch');
+ const commandResults=document.getElementById('adminCommandResults');
+ const pageTitle=document.getElementById('adminPageTitle');
+ const pageDescription=document.getElementById('adminPageDescription');
+ const commandOpen=document.getElementById('adminCommandOpen');
+ const commandClose=document.getElementById('adminCommandClose');
+ const copy={
+  archive:['Архив выступлений','Добавляйте и редактируйте выступления, управляйте фотографиями, оценками и данными сезонов.'],
+  profiles:['Профили участников','Редактируйте информацию, фотографии и видимость профилей участников.'],
+  events:['События','Планируйте анонсы и обратный отсчёт важных событий по времени Еревана.'],
+  feedback:['Отзывы','Читайте сообщения посетителей и управляйте обратной связью.'],
+  polls:['Опросы','Создавайте голосования, прикрепляйте выпуски и управляйте публикациями.'],
+  experts:['Эксперты сотни','Управляйте экспертами, ролями, фотографиями и тегами.'],
+  maintenance:['Технические работы','Контролируйте доступность публичного сайта и режим обслуживания.'],
+  versions:['История версий','Просматривайте журнал изменений и опубликованные обновления.'],
+  articles:['Статьи','Создавайте публикации, прикрепляйте материалы архива и проверяйте предпросмотр.']
+ };
+ const valid=id=>tabs.some(button=>button.dataset.adminTab===id);
+ const updatePageHeading=id=>{
+  const text=copy[id]||copy.archive;
+  if(pageTitle)pageTitle.textContent=text[0];
+  if(pageDescription)pageDescription.textContent=text[1];
+  document.title=text[0]+' — Панель управления';
+ };
+ const activate=id=>{
+  const target=tabs.find(button=>button.dataset.adminTab===id);
+  if(target)target.click();
+ };
+ tabs.forEach(button=>button.addEventListener('click',()=>{
+  const id=button.dataset.adminTab;
+  if(!id)return;
+  try{localStorage.setItem(storageKey,id)}catch{}
+  if(location.hash!=='#'+id)history.replaceState(null,'',location.pathname+location.search+'#'+id);
+  updatePageHeading(id);
+ }));
+ navSearch?.addEventListener('input',()=>{
+  const query=navSearch.value.trim().toLocaleLowerCase('ru');
+  tabs.forEach(button=>{button.hidden=!button.textContent.toLocaleLowerCase('ru').includes(query)});
+  document.querySelectorAll('[data-nav-heading]').forEach(heading=>{
+   const group=heading.dataset.navHeading;
+   const visible=tabs.some(button=>button.dataset.navGroup===group&&!button.hidden);
+   heading.hidden=!visible;
+  });
+ });
+ navSearch?.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){navSearch.value='';navSearch.dispatchEvent(new Event('input'));navSearch.blur()}
+  if(event.key==='Enter'){
+   const first=tabs.find(button=>!button.hidden);
+   if(first){first.hidden=false;first.click();navSearch.value='';navSearch.dispatchEvent(new Event('input'));first.focus()}
+  }
+ });
+ const commands=()=>[
+  ...tabs.map((button,index)=>({kind:'tab',id:button.dataset.adminTab,title:copy[button.dataset.adminTab]?.[0]||button.textContent.trim(),description:'Открыть раздел панели',icon:button.querySelector('.admin-nav-icon')?.textContent||String(index+1)})),
+  {kind:'new',title:'Добавить выступление',description:'Открыть мастер создания новой записи',icon:'+'},
+  {kind:'draft',title:'Продолжить черновик',description:'Восстановить автоматически сохранённую запись',icon:'DR'},
+  {kind:'refresh',title:'Обновить текущий раздел',description:'Повторно загрузить данные активного раздела',icon:'↻'},
+  {kind:'site',title:'Открыть публичный сайт',description:'Посмотреть сайт в новой вкладке',icon:'↗'}
+ ];
+ let visibleCommands=[],activeCommand=0;
+ const runCommand=item=>{
+  if(!item)return;
+  commandDialog?.close();
+  if(item.kind==='tab')activate(item.id);
+  else if(item.kind==='new'){
+   activate('archive');
+   window.setTimeout(()=>document.getElementById('startWizard')?.click(),80);
+  }else if(item.kind==='draft'){
+   const button=document.getElementById('resumeDraft');
+   if(button&&!button.hidden)button.click();else document.getElementById('toast')&&(document.getElementById('toast').textContent='Сохранённый черновик не найден',document.getElementById('toast').hidden=false);
+  }else if(item.kind==='refresh'){
+   document.querySelector('.admin-tab.active')?.click();
+  }else if(item.kind==='site'){
+   window.open('/','_blank','noopener');
+  }
+ };
+ const renderCommands=()=>{
+  const query=(commandSearch?.value||'').trim().toLocaleLowerCase('ru');
+  visibleCommands=commands().filter(item=>(item.title+' '+item.description).toLocaleLowerCase('ru').includes(query));
+  activeCommand=0;
+  if(!commandResults)return;
+  commandResults.replaceChildren();
+  if(!visibleCommands.length){
+   const empty=document.createElement('div');empty.className='empty';empty.textContent='Ничего не найдено';commandResults.append(empty);return;
+  }
+  visibleCommands.forEach((item,index)=>{
+   const button=document.createElement('button');button.type='button';button.className='admin-command-item';button.setAttribute('aria-selected',index===0?'true':'false');
+   const icon=document.createElement('span');icon.className='admin-command-item-icon';icon.textContent=item.icon;
+   const copyNode=document.createElement('span');copyNode.className='admin-command-item-copy';
+   const title=document.createElement('strong');title.textContent=item.title;
+   const description=document.createElement('small');description.textContent=item.description;
+   copyNode.append(title,description);button.append(icon,copyNode);
+   button.addEventListener('click',()=>runCommand(item));commandResults.append(button);
+  });
+ };
+ const openCommands=()=>{
+  if(!commandDialog||typeof commandDialog.showModal!=='function')return;
+  commandSearch.value='';renderCommands();commandDialog.showModal();commandSearch.focus();
+ };
+ commandOpen?.addEventListener('click',openCommands);
+ commandClose?.addEventListener('click',()=>commandDialog.close());
+ commandDialog?.addEventListener('click',event=>{if(event.target===commandDialog)commandDialog.close()});
+ commandSearch?.addEventListener('input',renderCommands);
+ commandSearch?.addEventListener('keydown',event=>{
+  if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+   event.preventDefault();
+   const buttons=[...commandResults.querySelectorAll('.admin-command-item')];
+   if(!buttons.length)return;
+   activeCommand=(activeCommand+(event.key==='ArrowDown'?1:-1)+buttons.length)%buttons.length;
+   buttons.forEach((button,index)=>button.setAttribute('aria-selected',index===activeCommand?'true':'false'));
+   buttons[activeCommand].scrollIntoView({block:'nearest'});
+  }else if(event.key==='Enter'){
+   event.preventDefault();runCommand(visibleCommands[activeCommand]);
+  }
+ });
+ document.addEventListener('keydown',event=>{
+  const target=event.target;
+  const typing=target instanceof HTMLElement&&(target.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(target.tagName));
+  if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
+   event.preventDefault();openCommands();return;
+  }
+  if(event.key==='/'&&!typing&&!commandDialog?.open){
+   event.preventDefault();navSearch?.focus();return;
+  }
+  if(event.key==='Escape'&&commandDialog?.open)commandDialog.close();
+ });
+ window.addEventListener('hashchange',()=>{
+  const id=location.hash.slice(1);
+  if(valid(id))activate(id);
+ });
+ const requested=location.hash.slice(1);
+ let saved='';
+ try{saved=localStorage.getItem(storageKey)||''}catch{}
+ const initial=valid(requested)?requested:valid(saved)?saved:'archive';
+ updatePageHeading(initial);
+ if(sessionStorage.getItem('nuka-admin-token'))window.setTimeout(()=>activate(initial),0);
+})();
+</script>
 <script>
 function scoreWord(value){const n=Math.abs(Math.trunc(Number(value)||0)),m10=n%10,m100=n%100;return m10===1&&m100!==11?'балл':m10>=2&&m10<=4&&(m100<12||m100>14)?'балла':'баллов'}
 
