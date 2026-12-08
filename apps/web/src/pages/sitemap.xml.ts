@@ -10,10 +10,10 @@ export const GET: APIRoute = async () => {
   const response=await fetch(API+"/api/participants",{headers:{accept:"application/json"}});
   if(!response.ok)throw new Error("Participant API unavailable");
   const data=await response.json() as {participants?:Array<Record<string,unknown>>};
-  const urls=new Set(["https://v3.nukavsevmeste.org/","https://v3.nukavsevmeste.org/rating/","https://v3.nukavsevmeste.org/profiles/","https://v3.nukavsevmeste.org/experts/","https://v3.nukavsevmeste.org/winners/","https://v3.nukavsevmeste.org/seasons/"]);
+  const urls=new Set(["https://nukavsevmeste.org/","https://nukavsevmeste.org/rating/","https://nukavsevmeste.org/profiles/","https://nukavsevmeste.org/experts/","https://nukavsevmeste.org/winners/","https://nukavsevmeste.org/seasons/"]);
   for(const person of (data.participants??[]).filter(item=>item&&!hidden(item.hidden))){
    const name=(String(person.firstName??"")+" "+String(person.lastName??"")).trim();
-   if(name)urls.add("https://v3.nukavsevmeste.org/profiles/"+slugify(name)+"/");
+   if(name)urls.add("https://nukavsevmeste.org/profiles/"+slugify(name)+"/");
   }
   const body='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+[...urls].sort().map(url=>"  <url><loc>"+escapeXml(url)+"</loc></url>").join("\n")+"\n</urlset>";
   return new Response(body,{headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=300, s-maxage=600, stale-while-revalidate=3600","x-content-type-options":"nosniff"}});
