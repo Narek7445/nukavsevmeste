@@ -24,6 +24,7 @@ let participant: Record<string, any> | null = null;
 let performances: Array<Record<string, any>> = [];
 let yes = 0;
 let no = 0;
+let gallery: string[] = [];
 
 try {
   const response = await fetch(API + "/api/participants", { headers: { accept: "application/json" } });
@@ -42,7 +43,7 @@ try {
   if (records.length) {
     const first = records[0];
     const name = fullNameOf(first);
-    participant = { name, photo: records.map(imageOf).find(Boolean) ?? "" };
+    const gallerySet = new Set<string>(); for (const record of records) for (const value of [...(Array.isArray(record.photos) ? record.photos : []), record.photo]) { if (typeof value === "string") { try { const imageUrl = new URL(value); if (imageUrl.protocol === "https:") gallerySet.add(imageUrl.toString()); } catch {} } } gallery = [...gallerySet]; participant = { name, photo: records.map(imageOf).find(Boolean) ?? gallery[0] ?? "" };
     const ids = records.map((item) => String(item.id ?? "")).filter((id) => /^[a-zA-Z0-9._-]{1,100}$/.test(id));
     const pollMap: Record<string, {yes?: number; no?: number}> = {};
     for (let offset = 0; offset < ids.length; offset += 80) {
