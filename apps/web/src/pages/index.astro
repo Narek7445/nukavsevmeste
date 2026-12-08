@@ -265,71 +265,28 @@ const navigation = [
     (() => {
       const root = document.getElementById("favorites-list");
       if (!root) return;
-      const api = "https://api.nukavsevmeste.org";
       const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       })[char]);
-      const getPhoto = (person) => {
-        if (Array.isArray(person.photos)) return person.photos.find((photo) => typeof photo === "string" && photo.trim()) || person.photo || "";
-        return person.photo || "";
-      };
       const initials = (name) => name.split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase();
-      async function loadPolls(ids) {
-        const polls = {};
-        const validIds = [...new Set(ids.map((id) => String(id || "")).filter((id) => /^[a-zA-Z0-9._-]{1,100}$/.test(id)))];
-        for (let offset = 0; offset < validIds.length; offset += 320) {
-          const chunks = [];
-          for (let start = offset; start < Math.min(offset + 320, validIds.length); start += 80) {
-            const idsChunk = validIds.slice(start, start + 80);
-            chunks.push(fetch(api + "/api/polls?ids=" + idsChunk.join(","), { cache: "no-store" }).then((response) => {
-              if (!response.ok) throw new Error("polls");
-              return response.json();
-            }));
-          }
-          for (const data of await Promise.all(chunks)) Object.assign(polls, data.polls || {});
-        }
-        return polls;
-      }
-      async function render() {
-        try {
-          const response = await fetch(api + "/api/participants", { cache: "no-store" });
-          if (!response.ok) throw new Error("participants");
-          const data = await response.json();
-          const participants = Array.isArray(data.participants) ? data.participants.filter((person) =>
-            person && person.hidden !== true && person.hidden !== 1 && !["true", "1"].includes(String(person.hidden ?? "").trim().toLowerCase())
-          ) : [];
-          const polls = await loadPolls(participants.map((person) => person.id));
-          const groups = new Map();
-          for (const person of participants) {
-            const name = (String(person.firstName || "") + " " + String(person.lastName || "")).trim();
-            const key = name.toLocaleLowerCase("ru");
-            if (!key) continue;
-            if (!groups.has(key)) groups.set(key, { name, yes: 0, no: 0, photo: getPhoto(person) });
-            const group = groups.get(key);
-            const result = polls[String(person.id)] || { yes: 0, no: 0 };
-            group.yes += Number(result.yes) || 0;
-            group.no += Number(result.no) || 0;
-            if (!group.photo) group.photo = getPhoto(person);
-          }
-          const ranking = [...groups.values()].map((group) => ({
-            ...group, total: group.yes + group.no,
-            percent: group.yes + group.no ? group.yes / (group.yes + group.no) : 0
-          })).filter((group) => group.total > 0)
-            .sort((a, b) => b.percent - a.percent || b.yes - a.yes || b.total - a.total || a.name.localeCompare(b.name, "ru"))
-            .slice(0, 3);
-          if (!ranking.length) {
+      fetch("/api/audience-ranking.json", { headers: { accept: "application/json" } })
+        .then((response) => {
+          if (!response.ok) throw new Error("ranking");
+          return response.json();
+        })
+        .then(({ ranking }) => {
+          if (!Array.isArray(ranking) || !ranking.length) {
             root.innerHTML = '<div class="favorites-empty"><span class="favorites-star" aria-hidden="true">✳</span><div><strong>Пока нет голосов зрителей</strong><p>Любимцы появятся здесь, как только посетители проголосуют за выступления.</p></div></div>';
             return;
           }
-          root.innerHTML = ranking.map((person, index) => {
+          root.innerHTML = ranking.slice(0, 3).map((person, index) => {
             const photo = person.photo ? '<img loading="lazy" src="' + escapeHtml(person.photo) + '" alt="">' : escapeHtml(initials(person.name));
-            return '<article class="favorite-card"><span class="favorite-place">' + (index + 1) + ' / 3</span><div class="favorite-photo">' + photo + '</div><div class="favorite-info"><h3 class="favorite-name">' + escapeHtml(person.name) + '</h3><div class="favorite-percent">' + Math.round(person.percent * 100) + '%</div><div class="favorite-caption">ПОДДЕРЖКА ЗРИТЕЛЕЙ · ' + person.yes.toLocaleString("ru-RU") + ' «ДА»</div></div></article>';
+            return '<article class="favorite-card"><span class="favorite-place">' + (index + 1) + ' / 3</span><div class="favorite-photo">' + photo + '</div><div class="favorite-info"><h3 class="favorite-name">' + escapeHtml(person.name) + '</h3><div class="favorite-percent">' + Number(person.percent) + '%</div><div class="favorite-caption">ПОДДЕРЖКА ЗРИТЕЛЕЙ · ' + Number(person.yes).toLocaleString("ru-RU") + ' «ДА»</div></div></article>';
           }).join("");
-        } catch {
+        })
+        .catch(() => {
           root.innerHTML = '<div class="favorites-empty"><span class="favorites-star" aria-hidden="true">✳</span><div><strong>Не удалось загрузить рейтинг</strong><p>Попробуйте обновить страницу чуть позже.</p></div></div>';
-        }
-      }
-      render();
+        });
     })();
   </script>
 
