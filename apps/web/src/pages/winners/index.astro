@@ -187,6 +187,7 @@ const winnerMarkup = winners.map((winner) => {
     : '<span class="winner-card-placeholder" aria-hidden="true">' + escapeHtml(initials(winner.name)) + '</span>';
   return '<article class="winner-slide"><a class="winner-card" href="/profiles/' + slug + '/" aria-label="Открыть профиль ' + name + '">' + visual + '<div class="winner-card-info"><span class="winner-card-crown" aria-hidden="true">♛</span><h2 class="winner-card-name">' + name + '</h2><span class="winner-card-season">' + season + '</span></div></a></article>';
 }).join("");
+---
 
 <BaseLayout title={title} description={description} canonical={canonical}>
   <main class="winners-page">
