@@ -323,8 +323,8 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
 
   const requestedEpisode = new URLSearchParams(window.location.search).get("episode");
   if (requestedEpisode) {
-    const normalize = (value) => value.trim().toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/\s+/g, " ");
-    const target = Array.from(document.querySelectorAll(".episode-section"))
+    const normalize = (value: string) => value.trim().toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/\s+/g, " ");
+    const target = Array.from(document.querySelectorAll<HTMLElement>(".episode-section"))
       .find((section) => normalize(section.dataset.episode || "") === normalize(requestedEpisode));
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
