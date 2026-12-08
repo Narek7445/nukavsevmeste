@@ -9,6 +9,9 @@ const API = "https://api.nukavsevmeste.org";
 function hidden(value: unknown) {
   return value === true || value === 1 || ["true", "1"].includes(String(value ?? "").trim().toLowerCase());
 }
+function isWinner(value: unknown) {
+  return value === true || value === 1 || ["true", "1", "yes"].includes(String(value ?? "").trim().toLowerCase());
+}
 function imageOf(person: Record<string, unknown>) {
   const photos = Array.isArray(person.photos) ? person.photos : [];
   for (const value of [person.primaryPhoto, ...photos, person.photo]) {
@@ -89,6 +92,7 @@ else if (requestedSlug !== slug) return Astro.redirect(`/profiles/${slug}/`, 301
 const total = yes + no;
 const support = total ? Math.round(yes / total * 100) : 0;
 const seasons = [...new Set(performances.map((item) => item.season).filter(Boolean))].sort((a,b) => Number(b)-Number(a));
+const winnerSeasons = [...new Set(records.filter((item) => isWinner(item.winner)).map((item) => String(item.season ?? "").trim()).filter(Boolean))].sort((a,b) => Number(b)-Number(a));
 const title = participant ? `${participant.name} — профиль участника шоу «Ну-ка, все вместе!»` : "Участник не найден — «Ну-ка, все вместе!»";
 const description = participant
   ? `Профиль ${participant.name}: ${performances.length} выступлений в шоу «Ну-ка, все вместе!». Сезоны, песни, оценки и статистика голосования зрителей.`
@@ -121,12 +125,14 @@ const scoreLabel = (value: number | null) => { if(value === null || !Number.isFi
     </header>
     {participant ? <>
       <div class="breadcrumbs"><a href="/">Главная</a><span>/</span><a href="/profiles/">Участники</a><span>/</span><span>{participant.name}</span></div>
-      <section class="profile-hero">
+      <section class={winnerSeasons.length ? "profile-hero winner-profile" : "profile-hero"}>
+        {winnerSeasons.length > 0 && <div class="winner-ornament" aria-hidden="true"><svg viewBox="0 0 120 120" fill="none"><path d="M28 38h64l-7 43H35l-7-43Z" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="m28 42-15-17 7 38 17-6M92 42l15-17-7 38-17-6M39 91h42M48 102h24M43 82h34" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 48v22M49 59h22" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></div>}
         <div class="portrait">
           {participant.photo ? <img src={participant.photo} alt={`Фотография: ${participant.name}`} fetchpriority="high" /> : <span>{participant.name.split(/\s+/).slice(0,2).map((part: string) => part[0] ?? "").join("").toUpperCase()}</span>}
         </div>
         <div class="intro">
           <span class="eyebrow">АРХИВ УЧАСТНИКОВ</span>
+          {winnerSeasons.length > 0 && <div class="winner-badges">{winnerSeasons.map((season) => <span>ПОБЕДИТЕЛЬ · {seasonLabel(season)}</span>)}</div>}
           <h1>{participant.name}</h1>
           <div class="micro-heading">СТАТИСТИКА</div>
           <div class="stats">
@@ -264,7 +270,14 @@ const scoreLabel = (value: number | null) => { if(value === null || !Number.isFi
   .brand-mark{display:grid;place-items:center;width:38px;height:38px;border:1px solid #d8bb85;border-radius:10px;color:#e6ca96;font:700 20px Georgia,serif}
   nav{display:flex;gap:24px}nav a{color:#bdb2a5;text-decoration:none;font-size:11px;font-weight:700}nav a:hover,.breadcrumbs a:hover{color:#e6ca96}
   .breadcrumbs{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0;color:#807782;font-size:10px}.breadcrumbs a{color:#b6a98f;text-decoration:none}
-  .profile-hero{display:grid;grid-template-columns:minmax(230px,.62fr) minmax(0,1.38fr);gap:clamp(25px,5vw,60px);align-items:center;padding:clamp(20px,4vw,42px);border:1px solid rgba(216,187,133,.42);border-radius:16px;background:radial-gradient(circle at 88% 8%,rgba(185,139,65,.2),transparent 36%),linear-gradient(125deg,#302731,#1d1922)}
+  .profile-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(230px,.62fr) minmax(0,1.38fr);gap:clamp(25px,5vw,60px);align-items:center;padding:clamp(20px,4vw,42px);overflow:hidden;border:1px solid rgba(216,187,133,.42);border-radius:16px;background:radial-gradient(circle at 88% 8%,rgba(185,139,65,.2),transparent 36%),linear-gradient(125deg,#302731,#1d1922)}
+  .profile-hero>*{position:relative;z-index:1}
+  .winner-profile{border-color:rgba(235,198,116,.72);background:radial-gradient(ellipse at 85% 15%,rgba(231,185,91,.22),transparent 34%),radial-gradient(ellipse at 12% 100%,rgba(151,105,43,.2),transparent 42%),linear-gradient(125deg,#332b2b,#201a22)}
+  .winner-profile::before{content:"";position:absolute;z-index:0;inset:-45%;background:conic-gradient(from 0deg,transparent 0 25%,rgba(224,183,99,.11) 34%,transparent 48% 70%,rgba(244,213,151,.09) 82%,transparent 94%);filter:blur(34px);animation:winner-aura 18s linear infinite;pointer-events:none}
+  .winner-ornament{position:absolute!important;z-index:0!important;right:3%;top:50%;width:clamp(130px,22vw,250px);aspect-ratio:1;color:#e7c37d;opacity:.105;transform:translateY(-50%) rotate(-12deg);pointer-events:none}
+  .winner-ornament svg{width:100%;height:100%;filter:drop-shadow(0 0 18px #e3b85b)}
+  .winner-badges{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+  .winner-badges span{padding:7px 11px;border:1px solid rgba(240,207,135,.65);border-radius:999px;background:linear-gradient(110deg,rgba(122,88,39,.8),rgba(68,49,31,.86));box-shadow:0 0 18px rgba(224,180,91,.12),inset 0 1px rgba(255,255,255,.13);color:#ffe5a8;font-size:9px;font-weight:900;letter-spacing:.11em;text-transform:uppercase}
   .portrait{display:grid;place-items:center;aspect-ratio:4/5;max-height:390px;overflow:hidden;border:1px solid rgba(230,197,132,.6);border-radius:12px;background:linear-gradient(145deg,#785d48,#3a2932);color:#fff2d8;font:800 46px Manrope,sans-serif}
   .portrait img{width:100%;height:100%;object-fit:cover}
   .eyebrow{color:#c9a66e;font-size:9px;font-weight:800;letter-spacing:.19em}
@@ -293,5 +306,6 @@ const scoreLabel = (value: number | null) => { if(value === null || !Number.isFi
   .not-found{margin:70px auto;max-width:760px}.not-found h1{font-size:clamp(38px,6vw,60px)}.not-found a{display:inline-block;margin-top:16px;padding:12px 17px;border:1px solid #d8bb85;border-radius:8px;color:#e6ca96;text-decoration:none;font-size:11px;font-weight:800}
   footer{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:65px;padding-top:20px;border-top:1px solid #ffffff1b;color:#827986;font-size:9px}
   @media(max-width:700px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lightbox{gap:7px;padding:55px 10px}.lightbox-image{max-width:calc(100vw - 105px);max-height:75vh}.lightbox button{width:36px;height:36px;font-size:22px}.vote-actions{gap:6px}.vote-button{flex:1 1 125px;padding:10px 8px;font-size:9px}.profile-page{width:calc(100% - 36px);padding-top:17px}.profile-header{align-items:flex-start}.brand{font-size:9px;gap:8px}.brand-mark{width:32px;height:32px;font-size:17px}nav{gap:11px;padding-top:9px}nav a{font-size:9px}.profile-hero{grid-template-columns:1fr;gap:20px;padding:16px}.portrait{aspect-ratio:16/9;max-height:270px}.stats{gap:6px;margin-top:18px}.stats>div{padding:11px 8px}.stats strong{font-size:20px}.stats span{font-size:7px;letter-spacing:.04em}.performances{padding-top:45px}.section-title{align-items:flex-start;flex-direction:column}.performance-grid{grid-template-columns:1fr}.performance-card{padding:16px}.performance-card h3{font-size:20px}footer{align-items:flex-start;flex-direction:column}}
-  @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  @keyframes winner-aura{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
