@@ -1,0 +1,66 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  canonical?: string;
+}
+const {
+  title,
+  description = "Фанатский архив шоу «Ну-ка, все вместе!»: выступления, участники, сезоны и эксперты.",
+  canonical,
+} = Astro.props;
+const pageUrl = canonical ?? new URL(Astro.url.pathname, "https://v3.nukavsevmeste.org").toString();
+---
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#111015" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
+    <link rel="canonical" href={pageUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ну-ка, все вместе! — фан-архив" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="fan-disclaimer" role="note">
+      Сайт не является официальным сайтом шоу «Ну-ка, все вместе!»
+    </div>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  :root { color-scheme: dark; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: #111015; }
+  body {
+    margin: 0;
+    color: #f5f0e8;
+    background: #111015;
+    font-family: "DM Sans", "Manrope", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .fan-disclaimer {
+    position: relative;
+    z-index: 20;
+    padding: 11px 20px;
+    border-bottom: 1px solid rgba(216,187,133,.22);
+    background: #19151d;
+    color: #bdb3a5;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .055em;
+  }
+  @media (max-width: 640px) {
+    .fan-disclaimer { padding: 10px 16px; font-size: 9px; line-height: 1.5; }
+  }
+</style>
