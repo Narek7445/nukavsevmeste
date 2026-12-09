@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<base href="/">
+<base href="/">\n<script>if(location.hostname==="nukavsevmeste.org"||location.hostname==="www.nukavsevmeste.org"){location.replace("https://admin.nukavsevmeste.org/admin/");}</script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#241c22"><title>Панель администратора — Ну-ка, все вместе!</title>
 <style>
@@ -1525,7 +1525,7 @@ input[type=file]{color:#687486!important}
 function scoreWord(value){const n=Math.abs(Math.trunc(Number(value)||0)),m10=n%10,m100=n%100;return m10===1&&m100!==11?'балл':m10>=2&&m10<=4&&(m100<12||m100>14)?'балла':'баллов'}
 
 (()=>{
-const API='https://api.nukavsevmeste.org', $=id=>document.getElementById(id);
+const API=location.hostname==='admin.nukavsevmeste.org'?'':'https://api.nukavsevmeste.org', $=id=>document.getElementById(id);
 let token=sessionStorage.getItem('nuka-admin-token')||'',entries=[],photoData=[],existingPhotos=[],removedPhotos=[],toastTimer,primaryPhotoChoice='';const selectedParticipantIds=new Set();
 const DRAFT_KEY='nuka-admin-entry-draft-v1';let restoringDraft=false,draftSaveTimer;
 const req=async(path,opts={})=>{const headers=new Headers(opts.headers||{});if(token)headers.set('Authorization','Bearer '+token);const res=await fetch(API+path,{...opts,headers});let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.error||'Ошибка сервера: '+res.status);return data};
