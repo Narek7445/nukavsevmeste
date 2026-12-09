@@ -89,7 +89,7 @@ try {
   const entries = (Array.isArray(data.participants) ? data.participants : [])
     .filter((entry) => entry && !isHidden(entry.hidden));
 
-  const grouped = new Map<string, Map<string, { name: string; winner: boolean; photo: string }>>();
+  const grouped = new Map<string, Map<string, { name: string; winner: boolean; photo: string; primaryPhoto: string }>>();
   for (const entry of entries) {
     const season = String(entry.season ?? "").trim();
     const name = fullName(entry);
@@ -97,11 +97,17 @@ try {
 
     const personKey = name.normalize("NFKC").toLocaleLowerCase("ru").replace(/ё/g, "е");
     const people = grouped.get(season) ?? new Map();
-    const existing = people.get(personKey) ?? { name, winner: false, photo: "" };
+    const existing = people.get(personKey) ?? { name, winner: false, photo: "", primaryPhoto: "" };
     const flaggedWinner = isWinner(entry.winner);
     const wasWinner = existing.winner;
     existing.winner = existing.winner || flaggedWinner;
-    const photo = profilePhoto(entry);
+
+    // The selected profile portrait may be stored on another season's record,
+    // so collect it independently of the record marked as the season winner.
+    const primaryPhoto = safeImage(entry.primaryPhoto);
+    if (primaryPhoto && !existing.primaryPhoto) existing.primaryPhoto = primaryPhoto;
+
+    const photo = safeImage(entry.photo);
     if (photo && (!existing.photo || (flaggedWinner && !wasWinner))) existing.photo = photo;
     people.set(personKey, existing);
     grouped.set(season, people);
@@ -121,7 +127,7 @@ try {
           seasonLabel: seasonLabel(season),
           name: person.name,
           slug: slugifyProfileName(person.name),
-          photo: person.photo,
+          photo: person.primaryPhoto || person.photo,
           unknown: false,
         });
       }
