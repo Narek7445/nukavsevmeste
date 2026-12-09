@@ -163,12 +163,11 @@ const description = "Народный рейтинг участников шоу
         $("leaders-grid").innerHTML = leaders.map((person, index) => {
           const place = index + 1;
           return '<a class="leader-card leader-place-' + place + '" href="' + profileUrl(person) + '">' +
-            '<span class="leader-place">0' + place + '</span>' +
-            avatarMarkup(person, "leader-avatar") +
-            '<span class="leader-name">' + escapeHtml(person.name) + '</span>' +
-            '<strong class="leader-votes">' + formatNumber(person.yes) + '</strong>' +
-            '<span class="leader-caption">ГОЛОСОВ «ДА»</span>' +
-            '<span class="leader-support">' + percent(person) + '% поддержки</span>' +
+            '<span class="leader-place">0' + place + ' МЕСТО</span>' +
+            avatarMarkup(person, "leader-photo") +
+            '<span class="leader-info"><span class="leader-name">' + escapeHtml(person.name) + '</span>' +
+            '<span class="leader-tags"><span class="leader-tag">' + formatNumber(person.yes) + ' голосов «Да»</span>' +
+            '<span class="leader-tag">' + percent(person) + '% рейтинг</span></span></span>' +
           '</a>';
         }).join("");
       }
@@ -517,80 +516,108 @@ const description = "Народный рейтинг участников шоу
     }
     .leader-card {
       position: relative;
+      isolation: isolate;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
+      justify-content: flex-end;
+      align-items: stretch;
       min-width: 0;
-      padding: 25px 18px 21px;
+      min-height: 350px;
+      padding: 22px;
       overflow: hidden;
-      border: 1px solid rgba(216,187,133,.35);
-      border-radius: 14px;
-      background: linear-gradient(155deg, rgba(50,42,45,.94), rgba(27,23,30,.97));
-      color: #f5eee5;
-      text-align: center;
+      border: 1px solid rgba(222,185,112,.62);
+      border-radius: 16px;
+      color: inherit;
+      text-align: left;
+      text-decoration: none !important;
+      background: linear-gradient(145deg,rgba(231,199,139,.18),rgba(111,79,40,.12));
+      box-shadow: inset 0 0 0 1px rgba(255,231,183,.05),0 14px 32px rgba(0,0,0,.22);
       cursor: pointer;
-      transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+      transition: transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+    }
+    .leader-card::before {
+      position: absolute;
+      z-index: -2;
+      inset: 0;
+      background: linear-gradient(145deg,rgba(231,199,139,.25),rgba(89,64,39,.2) 55%,rgba(18,15,18,.82));
+      content: "";
     }
     .leader-card::after {
       position: absolute;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      height: 55%;
-      background: linear-gradient(0deg, rgba(185,139,65,.16), transparent);
+      z-index: -1;
+      inset: 28% 0 0;
+      background: linear-gradient(180deg,transparent 0%,rgba(19,15,17,.3) 36%,rgba(15,12,15,.96) 100%);
       content: "";
       pointer-events: none;
     }
-    .leader-card:hover { transform: translateY(-4px); border-color: #e5c789; box-shadow: 0 18px 42px rgba(0,0,0,.24); }
-    .leader-place-1 { grid-area: first; min-height: 278px; padding-top: 31px; border-color: rgba(230,197,132,.8); background: linear-gradient(155deg, rgba(79,61,44,.9), rgba(31,25,29,.98)); }
-    .leader-place-2 { grid-area: second; min-height: 236px; }
-    .leader-place-3 { grid-area: third; min-height: 218px; }
+    .leader-card:hover {
+      transform: translateY(-4px);
+      border-color: #f0d49b;
+      box-shadow: inset 0 0 0 1px rgba(255,231,183,.14),0 19px 38px rgba(0,0,0,.32);
+    }
+    .leader-place-1 { grid-area: first; min-height: 390px; border-color: rgba(230,197,132,.8); }
+    .leader-place-2 { grid-area: second; min-height: 350px; }
+    .leader-place-3 { grid-area: third; min-height: 330px; }
     .leader-place {
       position: absolute;
-      top: 14px;
-      right: 15px;
-      color: #dfc18b;
-      font: 800 10px "Manrope", sans-serif;
-      letter-spacing: .15em;
+      z-index: 2;
+      top: 15px;
+      left: 15px;
+      padding: 7px 10px;
+      border: 1px solid rgba(240,212,155,.52);
+      border-radius: 999px;
+      color: #fff0d0;
+      background: rgba(24,19,19,.58);
+      backdrop-filter: blur(8px);
+      font: 800 10px/1 "Manrope",sans-serif;
+      letter-spacing: .12em;
     }
-    .leader-avatar {
-      position: relative;
-      z-index: 1;
+    .leader-photo {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
       display: grid;
       place-items: center;
-      flex: 0 0 72px;
-      width: 72px;
-      height: 72px;
-      margin-bottom: 15px;
       overflow: hidden;
-      border: 1px solid rgba(230,197,132,.72);
-      border-radius: 50%;
-      background: linear-gradient(145deg, #785d48, #3a2932);
       color: #fff2d8;
-      font: 700 21px Georgia, serif;
+      font: 600 54px Georgia,serif;
+      background: linear-gradient(145deg,rgba(231,199,139,.24),rgba(65,49,34,.48));
     }
-    .leader-avatar img, .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .leader-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 28%;
+      transition: transform .45s ease;
+    }
+    .leader-card:hover .leader-photo img { transform: scale(1.045); }
+    .leader-info { position: relative; z-index: 1; display: block; min-width: 0; }
     .leader-name {
-      position: relative;
-      z-index: 1;
+      display: block;
       max-width: 100%;
-      color: #fffaf2;
-      font: 800 clamp(14px,1.8vw,19px)/1.25 "Manrope",sans-serif;
+      margin: 0 0 13px;
+      color: #fff;
+      font: 800 clamp(19px,2vw,25px)/1.2 "Manrope",sans-serif;
+      letter-spacing: -.02em;
       overflow-wrap: anywhere;
-      text-shadow: 0 2px 12px #000c;
+      text-decoration: none !important;
+      text-shadow: 0 2px 16px rgba(0,0,0,.9);
     }
-    .leader-votes {
-      position: relative;
-      z-index: 1;
-      margin-top: 13px;
-      color: #f0d39a;
-      font: 700 30px/1 "Manrope",sans-serif;
-      letter-spacing: -.055em;
-      font-variant-numeric: tabular-nums;
+    .leader-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+    .leader-tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 27px;
+      padding: 6px 10px;
+      border: 1px solid rgba(239,211,160,.46);
+      border-radius: 999px;
+      color: #ffedcb;
+      background: rgba(24,19,18,.72);
+      backdrop-filter: blur(8px);
+      font: 700 10px/1.2 "DM Sans",sans-serif;
+      letter-spacing: .025em;
+      text-shadow: 0 1px 5px rgba(0,0,0,.5);
     }
-    .leader-caption { position: relative; z-index: 1; margin-top: 6px; color: #c5b7a8; font-size: 8px; font-weight: 800; letter-spacing: .17em; }
-    .leader-support { position: relative; z-index: 1; margin-top: 14px; padding: 7px 10px; border: 1px solid rgba(230,197,132,.3); border-radius: 99px; background: rgba(17,15,21,.35); color: #e7d3ae; font-size: 9px; font-weight: 800; }
     .ranking-list { display: grid; gap: 9px; }
     .ranking-row {
       display: grid;
@@ -756,14 +783,11 @@ const description = "Народный рейтинг участников шоу
       .section-heading { align-items: flex-start; flex-direction: column; gap: 9px; margin-bottom: 17px; }
       .section-heading h2 { font-size: 37px; }
       .leaders-grid { grid-template-columns: 1fr; grid-template-areas: "first" "second" "third"; gap: 9px; }
-      .leader-place-1, .leader-place-2, .leader-place-3 { min-height: 0; padding: 18px 16px; }
-      .leader-card { display: grid; grid-template-columns: 58px minmax(0,1fr) auto; grid-template-rows: auto auto; column-gap: 13px; align-items: center; text-align: left; }
-      .leader-place { top: 8px; right: 10px; font-size: 8px; }
-      .leader-avatar { grid-column: 1; grid-row: 1/3; width: 54px; height: 54px; flex-basis: 54px; margin: 0; }
-      .leader-name { grid-column: 2/4; grid-row: 1; align-self: end; padding-right: 35px; font-size: 14px; }
-      .leader-votes { grid-column: 2; grid-row: 2; margin-top: 6px; font-size: 22px; }
-      .leader-caption { grid-column: 3; grid-row: 2; align-self: center; margin: 8px 0 0; font-size: 7px; }
-      .leader-support { grid-column: 1/-1; justify-self: start; margin-top: 13px; }
+      .leader-place-1, .leader-place-2, .leader-place-3 { min-height: 260px; padding: 15px; }
+      .leader-place { top: 10px; left: 10px; right: auto; font-size: 8px; }
+      .leader-name { margin-bottom: 10px; font-size: 17px; }
+      .leader-tags { gap: 5px; }
+      .leader-tag { min-height: 24px; padding: 5px 7px; font-size: 8px; }
       .ranking-row { grid-template-columns: 34px minmax(0,1fr); gap: 10px; padding: 13px 11px; }
       .rank-number { width: 30px; height: 30px; font-size: 10px; }
       .rank-name { font-size: 12px; }
