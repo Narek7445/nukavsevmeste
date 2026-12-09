@@ -97,7 +97,7 @@ const safeSchema = JSON.stringify(collectionSchema).replace(/</g, "\\u003c");
   <main class="experts-page">
     <header class="page-header">
       <a class="brand" href="/" aria-label="На главную">
-        <span class="brand-mark">N</span>
+        <img class="brand-mark" src="/favicon.svg" alt="" />
         <span class="brand-copy">
           <strong>НУ-КА, ВСЕ ВМЕСТЕ!</strong>
           <small>НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</small>
@@ -272,7 +272,7 @@ const safeSchema = JSON.stringify(collectionSchema).replace(/</g, "\\u003c");
 
     <footer class="page-footer">
       <a class="footer-brand" href="/">
-        <span class="brand-mark">N</span>
+        <img class="brand-mark" src="/favicon.svg" alt="" />
         <span>НУ-КА, ВСЕ ВМЕСТЕ!</span>
       </a>
       <span>НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</span>
@@ -429,4 +429,5 @@ const safeSchema = JSON.stringify(collectionSchema).replace(/</g, "\\u003c");
   @media(prefers-reduced-motion:reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
   }
+  .brand-mark { object-fit: contain; border: 0; border-radius: 0; background: transparent; }
 </style>
