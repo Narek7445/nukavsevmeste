@@ -46,12 +46,13 @@ const canonical = "https://nukavsevmeste.org/games/guessperformace/";
 const title = "Выбери лучшего! — игра с участниками | Ну-ка, все вместе!";
 const description = "Выберите своего фаворита среди 20 случайных участников шоу «Ну-ка, все вместе!».";
 const safeParticipants = JSON.stringify(participants).replace(/</g, "\\u003c");
+import SiteNavigation from "../../../components/SiteNavigation.astro";
 ---
 <BaseLayout title={title} description={description} canonical={canonical}>
   <main class="game-page">
     <header class="page-header">
       <a class="brand" href="/">НУ-КА, ВСЕ ВМЕСТЕ!</a>
-      <nav aria-label="Основная навигация"><a href="/seasons/">Сезоны</a><a href="/profiles/">Участники</a><a href="/rating/">Рейтинг</a><a href="/games/">Игры</a></nav>
+      <SiteNavigation />
     </header>
     <div class="breadcrumbs"><a href="/">Главная</a><span>/</span><a href="/games/">Игры</a><span>/</span><span>Выбери лучшего!</span></div>
     <section class="game-intro"><span class="eyebrow">ИГРА · 20 УЧАСТНИКОВ</span><h1>Выбери <em>лучшего!</em></h1><p>Перед вами появятся 20 случайных участников. В каждой дуэли выбирайте того, кто должен пройти дальше. Победитель останется и встретится со следующим участником — пока не останется только один.</p></section>

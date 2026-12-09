@@ -51,12 +51,13 @@ const canonical = "https://nukavsevmeste.org/games/whichseasons/";
 const title = "В каких сезонах участвовал? — игра | Ну-ка, все вместе!";
 const description = "Угадайте, в каких сезонах шоу «Ну-ка, все вместе!» участвовали разные исполнители.";
 const gameData = JSON.stringify({ participants, seasons }).replace(/</g, "\\u003c");
+import SiteNavigation from "../../../components/SiteNavigation.astro";
 ---
 <BaseLayout title={title} description={description} canonical={canonical}>
   <main class="game-page">
     <header class="page-header">
       <a class="brand" href="/">НУ-КА, ВСЕ ВМЕСТЕ!</a>
-      <nav aria-label="Основная навигация"><a href="/seasons/">Сезоны</a><a href="/profiles/">Участники</a><a href="/rating/">Рейтинг</a><a href="/games/">Игры</a></nav>
+      <SiteNavigation />
     </header>
     <div class="breadcrumbs"><a href="/">Главная</a><span>/</span><a href="/games/">Игры</a><span>/</span><span>В каких сезонах участвовал?</span></div>
     <section class="game-intro">

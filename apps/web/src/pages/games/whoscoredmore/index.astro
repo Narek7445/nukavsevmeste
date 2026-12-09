@@ -41,12 +41,13 @@ const canonical = "https://nukavsevmeste.org/games/whoscoredmore/";
 const title = "Кто набрал больше — игра по выступлениям | Ну-ка, все вместе!";
 const description = "Сравнивайте выступления шоу «Ну-ка, все вместе!» и угадывайте, кто набрал больше баллов.";
 const safeData = JSON.stringify(performances).replace(/</g, "\\u003c");
+import SiteNavigation from "../../../components/SiteNavigation.astro";
 ---
 <BaseLayout title={title} description={description} canonical={canonical}>
   <main class="game-page">
     <header class="page-header">
       <a class="brand" href="/">НУ-КА, ВСЕ ВМЕСТЕ!</a>
-      <nav aria-label="Основная навигация"><a href="/seasons/">Сезоны</a><a href="/profiles/">Участники</a><a href="/rating/">Рейтинг</a><a href="/games/">Игры</a></nav>
+      <SiteNavigation />
     </header>
     <div class="breadcrumbs"><a href="/">Главная</a><span>/</span><a href="/games/">Игры</a><span>/</span><span>Кто набрал больше</span></div>
     <section class="game-intro">

@@ -1,14 +1,13 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 export const prerender = true;
+import SiteNavigation from "../../../components/SiteNavigation.astro";
 ---
 <BaseLayout title="Игры — Ну-ка, все вместе! | Фан-архив" description="Интерактивные игры по мотивам шоу «Ну-ка, все вместе!»: выбирайте участников и проверяйте свою интуицию." canonical="https://nukavsevmeste.org/games/">
   <main class="games-page">
     <header class="page-header">
       <a class="brand" href="/">НУ-КА, ВСЕ ВМЕСТЕ!</a>
-      <nav aria-label="Основная навигация">
-        <a href="/seasons/">Сезоны</a><a href="/profiles/">Участники</a><a href="/rating/">Рейтинг</a><a href="/experts/">Эксперты</a><a href="/winners/">Победители</a><a class="active" href="/games/" aria-current="page">Игры</a>
-      </nav>
+      <SiteNavigation />
     </header>
     <div class="breadcrumbs"><a href="/">Главная</a><span>/</span><span>Игры</span></div>
     <section class="games-heading"><span class="eyebrow">ИНТЕРАКТИВНЫЙ РАЗДЕЛ</span><h1>Игры</h1><p>Небольшие испытания для поклонников шоу. Выбирайте, сравнивайте и находите своих фаворитов.</p></section>

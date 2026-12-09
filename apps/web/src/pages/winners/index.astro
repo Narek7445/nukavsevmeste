@@ -193,6 +193,7 @@ const winnerMarkup = winners.map((winner) => {
     : '<span class="winner-card-placeholder" aria-hidden="true">' + escapeHtml(initials(winner.name)) + '</span>';
   return '<article class="winner-slide"><a class="winner-card" href="/profiles/' + slug + '/" aria-label="Открыть профиль ' + name + '">' + visual + '<div class="winner-card-info"><span class="winner-card-crown" aria-hidden="true">♛</span><h2 class="winner-card-name">' + name + '</h2><span class="winner-card-season">' + season + '</span></div></a></article>';
 }).join("");
+import SiteNavigation from "../../components/SiteNavigation.astro";
 ---
 
 <BaseLayout title={title} description={description} canonical={canonical}>
@@ -201,9 +202,7 @@ const winnerMarkup = winners.map((winner) => {
       <a class="site-brand" href="/" aria-label="На главную">
         <span>НУ-КА, ВСЕ ВМЕСТЕ!</span>
       </a>
-      <nav class="site-nav" aria-label="Основная навигация">
-        <a href="/seasons/">Сезоны</a><a href="/profiles/">Все конкурсанты</a><a href="/rating/">Статистика</a><a class="is-active" href="/winners/" aria-current="page">Победители</a><a href="/experts/">Эксперты сотни</a><a href="/games/">Игры</a>
-      </nav>
+      <SiteNavigation />
     </header>
     <section class="winners-intro" aria-labelledby="winners-title">
       <div class="intro-copy">

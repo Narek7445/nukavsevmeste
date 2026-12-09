@@ -3,6 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 
 const title = "Рейтинг зрителей — Любимцы шоу «Ну-ка, все вместе!»";
 const description = "Народный рейтинг участников шоу «Ну-ка, все вместе!»: голоса «Да» и «Нет», процент поддержки, лидеры голосования и статистика выступлений по сезонам.";
+import SiteNavigation from "../../components/SiteNavigation.astro";
 ---
 <BaseLayout
   title={title}
@@ -18,11 +19,7 @@ const description = "Народный рейтинг участников шоу
           <small>НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</small>
         </span>
       </a>
-      <nav class="rating-nav" aria-label="Навигация">
-        <a href="/">Главная</a>
-        <a class="active" href="/rating/" aria-current="page">Рейтинг зрителей</a>
-        <a href="/games/">Игры</a>
-      </nav>
+      <SiteNavigation />
     </header>
 
     <section class="rating-hero" id="rating-hero">

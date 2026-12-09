@@ -181,6 +181,7 @@ const description = selectedSeason
   ? (showAllSeasons ? "Все сезоны" : "Все выпуски " + seasonLabel(selectedSeason)) + " шоу «Ну-ка, все вместе!»: " + groups.length + " выпусков, " + performanceCount + " выступлений, песни участников и оценки."
   : "Архив сезонов шоу «Ну-ка, все вместе!»: выпуски, выступления участников, песни и оценки.";
 const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
+import SiteNavigation from "../../components/SiteNavigation.astro";
 ---
 
 <BaseLayout title={pageTitle} description={description} canonical={canonical}>
@@ -190,14 +191,7 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
         
         <span>НУ-КА, ВСЕ ВМЕСТЕ!</span>
       </a>
-      <nav aria-label="Основная навигация">
-        <a class="active" href="/seasons/">Сезоны</a>
-        <a href="/profiles/">Участники</a>
-        <a href="/rating/">Рейтинг</a>
-        <a href="/experts/">Эксперты</a>
-        <a href="/winners/">Победители</a>
-        <a href="/games/">Игры</a>
-      </nav>
+      <SiteNavigation />
     </header>
 
     <div class="breadcrumbs"><a href="/">Главная</a><span>/</span><span>Сезоны</span></div>

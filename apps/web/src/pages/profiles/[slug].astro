@@ -134,13 +134,14 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
 const seasonLabel = (value: string) => /битва/i.test(value) ? "Битва Сезонов" : value ? `${value} Сезон` : "Сезон не указан";
 const episodeLabel = (value: string) => value ? (/финал|полуфинал/i.test(value) ? value : `Выпуск ${value}`) : "Выпуск не указан";
 const scoreLabel = (value: number | null) => { if(value === null || !Number.isFinite(value)) return "Оценка не указана"; const n=Math.abs(value)%100,last=n%10; const word=n>10&&n<20?"баллов":last===1?"балл":last>=2&&last<=4?"балла":"баллов"; return `${value} ${word}`; };
+import SiteNavigation from "../../components/SiteNavigation.astro";
 ---
 <BaseLayout title={title} description={description} canonical={canonical}>
   {personSchema && <script type="application/ld+json" set:html={safeJsonLd} />}
   <main class="profile-page">
     <header class="profile-header">
       <a class="brand" href="/" aria-label="На главную"><span>НУ-КА, ВСЕ ВМЕСТЕ!</span></a>
-      <nav aria-label="Основная навигация"><a href="/rating/">Рейтинг</a><a href="/profiles/">Участники</a><a href="/games/">Игры</a><a href="/">Главная</a></nav>
+      <SiteNavigation />
     </header>
     {participant ? <>
       <div class="breadcrumbs"><a href="/">Главная</a><span>/</span><a href="/profiles/">Участники</a><span>/</span><span>{participant.name}</span></div>
