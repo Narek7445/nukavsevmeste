@@ -1,18 +1,21 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "nukavsevmeste-web-v3",
+  "name": "nukavsevmeste-web",
   "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_date": "2026-12-07",
-  "routes": [
-    {
-      "pattern": "v3.nukavsevmeste.org",
-      "custom_domain": true
-    }
-  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS"
   },
+  "images": {
+    "binding": "IMAGES"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "SESSION",
+      "id": "c7c237bea64d4853bb3282db91f2ac91"
+    }
+  ],
   "observability": {
     "enabled": true
   }
