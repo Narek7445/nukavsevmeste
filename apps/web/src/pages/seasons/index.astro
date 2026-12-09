@@ -171,10 +171,10 @@ const performanceCount = selectedEntries.length;
 const canonical = "https://nukavsevmeste.org/seasons/" + (selectedSeason ? "?season=" + encodeURIComponent(selectedSeason) : "");
 const pageTitle = selectedSeason
   ? seasonLabel(selectedSeason) + " — все выпуски и выступления | Ну-ка, все вместе!"
-  : "Выпуски и сезоны — Ну-ка, все вместе! | Фан-архив";
+  : "Сезоны и выступления — Ну-ка, все вместе! | Фан-архив";
 const description = selectedSeason
   ? "Все выпуски " + seasonLabel(selectedSeason) + " шоу «Ну-ка, все вместе!»: " + groups.length + " выпусков, " + performanceCount + " выступлений, песни участников и оценки."
-  : "Архив сезонов и выпусков шоу «Ну-ка, все вместе!»: выступления участников, песни и оценки.";
+  : "Архив сезонов шоу «Ну-ка, все вместе!»: выпуски, выступления участников, песни и оценки.";
 const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
 ---
 
@@ -186,7 +186,7 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
         <span>НУ-КА, ВСЕ ВМЕСТЕ!</span>
       </a>
       <nav aria-label="Основная навигация">
-        <a class="active" href="/seasons/">Выпуски</a>
+        <a class="active" href="/seasons/">Сезоны</a>
         <a href="/profiles/">Участники</a>
         <a href="/rating/">Рейтинг</a>
         <a href="/experts/">Эксперты</a>
@@ -194,7 +194,7 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
       </nav>
     </header>
 
-    <div class="breadcrumbs"><a href="/">Главная</a><span>/</span><span>Выпуски</span></div>
+    <div class="breadcrumbs"><a href="/">Главная</a><span>/</span><span>Сезоны</span></div>
 
     <section class="hero">
       <div class="hero-copy">
@@ -229,14 +229,14 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
     {unavailable && (
       <section class="empty-state error-state">
         <span class="eyebrow">АРХИВ ВРЕМЕННО НЕДОСТУПЕН</span>
-        <h2>Не удалось загрузить выпуски.</h2>
+        <h2>Не удалось загрузить сезоны.</h2>
         <p>Попробуйте обновить страницу немного позже.</p>
       </section>
     )}
     {!unavailable && !selectedSeason && (
       <section class="empty-state">
         <span class="eyebrow">АРХИВ ПОКА ПУСТ</span>
-        <h2>Выпуски скоро появятся.</h2>
+        <h2>Сезоны скоро появятся.</h2>
         <p>Информация о сезонах пока не добавлена.</p>
       </section>
     )}
