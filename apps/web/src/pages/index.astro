@@ -286,7 +286,7 @@ const navigation = [
         status.textContent = "";
         status.dataset.state = "";
         try {
-          const response = await fetch("/api/feedback", {
+          const response = await fetch("https://api.nukavsevmeste.org/api/feedback", {
             method: "POST",
             headers: { "content-type": "application/json", accept: "application/json" },
             body: JSON.stringify({
