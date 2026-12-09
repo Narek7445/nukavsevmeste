@@ -14,6 +14,15 @@ export const prerender = true;
     <section class="games-heading"><span class="eyebrow">ИНТЕРАКТИВНЫЙ РАЗДЕЛ</span><h1>Игры</h1><p>Небольшие испытания для поклонников шоу. Выбирайте, сравнивайте и находите своих фаворитов.</p></section>
     <section class="games-grid" aria-label="Список игр">
       <article class="game-card">
+        <div class="game-art score-art" aria-hidden="true"><span class="score-art-left">87</span><span class="score-art-vs">VS</span><span class="score-art-right">94</span><span class="art-caption">КТО НАБРАЛ БОЛЬШЕ?</span></div>
+        <div class="game-content">
+          <span class="game-category">СРАВНЕНИЕ ОЦЕНОК</span>
+          <h2>Кто набрал больше</h2>
+          <p>Два случайных выступления, две разные оценки. Угадайте, кто набрал больше баллов, и набирайте очки за правильные ответы.</p>
+          <a class="play-button" href="/games/whoscoredmore/"><span>ИГРАТЬ</span><span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+      <article class="game-card">
         <div class="game-art" aria-hidden="true"><span class="art-number">20</span><span class="art-vs">VS</span><span class="art-caption">ОДИН ПОБЕДИТЕЛЬ</span></div>
         <div class="game-content">
           <span class="game-category">ВЫБОР УЧАСТНИКА</span>
@@ -40,6 +49,9 @@ export const prerender = true;
   .game-card{overflow:hidden;border:1px solid rgba(216,187,133,.28);border-radius:15px;background:linear-gradient(145deg,#26202a,#19161e);box-shadow:0 18px 50px rgba(0,0,0,.18);transition:transform .22s,border-color .22s}
   .game-card:hover{transform:translateY(-4px);border-color:rgba(226,190,124,.58)}
   .game-art{position:relative;display:grid;place-items:center;min-height:190px;overflow:hidden;background:radial-gradient(circle at 50% 42%,rgba(218,174,94,.25),transparent 34%),linear-gradient(125deg,#473329,#211b25 70%);border-bottom:1px solid rgba(216,187,133,.2)}
+  .score-art{grid-template-columns:auto auto auto;gap:18px;background:radial-gradient(circle at 50% 42%,rgba(218,174,94,.25),transparent 34%),linear-gradient(125deg,#473329,#211b25 70%)}
+  .score-art-left,.score-art-right{position:relative;z-index:1;color:#f2d59d;font:500 64px/.9 Georgia,serif;text-shadow:0 0 30px rgba(226,183,103,.3)}
+  .score-art-vs{position:relative;z-index:2;padding:7px 9px;border:1px solid rgba(244,213,157,.55);border-radius:6px;background:#241d22;color:#ffe8b6;font-size:10px;font-weight:900;letter-spacing:.14em}
   .game-art:before,.game-art:after{content:"";position:absolute;width:230px;height:230px;border:1px solid rgba(236,203,142,.18);border-radius:50%}
   .game-art:after{width:175px;height:175px}
   .art-number{position:relative;z-index:1;color:#f2d59d;font:500 92px/.9 Georgia,serif;text-shadow:0 0 35px rgba(226,183,103,.3)}
