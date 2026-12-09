@@ -125,7 +125,7 @@ const scoreLabel = (value: number | null) => { if(value === null || !Number.isFi
   {personSchema && <script type="application/ld+json" set:html={safeJsonLd} />}
   <main class="profile-page">
     <header class="profile-header">
-      <a class="brand" href="/" aria-label="На главную"><span class="brand-mark">N</span><span>НУ-КА, ВСЕ ВМЕСТЕ!</span></a>
+      <a class="brand" href="/" aria-label="На главную"><img class="brand-mark" src="/favicon.svg" alt="" /><span>НУ-КА, ВСЕ ВМЕСТЕ!</span></a>
       <nav aria-label="Основная навигация"><a href="/rating/">Рейтинг</a><a href="/profiles/">Участники</a><a href="/">Главная</a></nav>
     </header>
     {participant ? <>
@@ -184,7 +184,7 @@ const scoreLabel = (value: number | null) => { if(value === null || !Number.isFi
         <span class="lightbox-counter"></span>
       </div>
     </> : <section class="not-found"><span class="eyebrow">404 — ПРОФИЛЬ НЕ НАЙДЕН</span><h1>Такого участника нет в архиве.</h1><p>Возможно, ссылка устарела или профиль был скрыт.</p><a href="/profiles/">Перейти к участникам</a></section>}
-    <footer><a class="brand" href="/"><span class="brand-mark">N</span><span>НУ-КА, ВСЕ ВМЕСТЕ!</span></a><span>Фанатский архив · Неофициальный проект</span></footer>
+    <footer><a class="brand" href="/"><img class="brand-mark" src="/favicon.svg" alt="" /><span>НУ-КА, ВСЕ ВМЕСТЕ!</span></a><span>Фанатский архив · Неофициальный проект</span></footer>
   </main>
 </BaseLayout>
 
@@ -313,4 +313,5 @@ const scoreLabel = (value: number | null) => { if(value === null || !Number.isFi
   @media(max-width:700px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lightbox{gap:7px;padding:55px 10px}.lightbox-image{max-width:calc(100vw - 105px);max-height:75vh}.lightbox button{width:36px;height:36px;font-size:22px}.vote-actions{gap:6px}.vote-button{flex:1 1 125px;padding:10px 8px;font-size:9px}.profile-page{width:calc(100% - 36px);padding-top:17px}.profile-header{align-items:flex-start}.brand{font-size:9px;gap:8px}.brand-mark{width:32px;height:32px;font-size:17px}nav{gap:11px;padding-top:9px}nav a{font-size:9px}.profile-hero{grid-template-columns:1fr;gap:20px;padding:16px}.portrait{aspect-ratio:16/9;max-height:270px}.stats{gap:6px;margin-top:18px}.stats>div{padding:11px 8px}.stats strong{font-size:20px}.stats span{font-size:7px;letter-spacing:.04em}.performances{padding-top:45px}.section-title{align-items:flex-start;flex-direction:column}.performance-grid{grid-template-columns:1fr}.performance-card{padding:16px}.performance-card h3{font-size:20px}footer{align-items:flex-start;flex-direction:column}}
   @keyframes winner-aura{to{transform:rotate(360deg)}}
   @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+  .brand-mark { object-fit: contain; border: 0; border-radius: 0; background: transparent; }
 </style>
