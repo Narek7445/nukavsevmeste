@@ -1,0 +1,222 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { normalizeProfileName, slugifyProfileName } from "../../../lib/profile-slug";
+
+export const prerender = false;
+
+const API = "https://api.nukavsevmeste.org";
+const hidden = (value: unknown) => value === true || value === 1 || ["true", "1"].includes(String(value ?? "").trim().toLowerCase());
+const safeImage = (value: unknown) => {
+  if (typeof value !== "string" || !value.trim()) return "";
+  try { const url = new URL(value); return url.protocol === "https:" ? url.toString() : ""; } catch { return ""; }
+};
+const fullName = (item: Record<string, unknown>) => normalizeProfileName(
+  (String(item.firstName ?? item.first_name ?? "") + " " + String(item.lastName ?? item.last_name ?? "")).trim() ||
+  String(item.fullName ?? item.name ?? "").trim()
+);
+type GameParticipant = { name: string; slug: string; photo: string };
+let participants: GameParticipant[] = [];
+let unavailable = false;
+try {
+  const response = await fetch(API + "/api/participants", { headers: { accept: "application/json" } });
+  if (!response.ok) throw new Error("Participants unavailable");
+  const data = await response.json() as { participants?: Array<Record<string, unknown>> };
+  const grouped = new Map<string, { name: string; slug: string; records: Array<Record<string, unknown>> }>();
+  for (const item of (data.participants ?? []).filter((entry) => entry && !hidden(entry.hidden))) {
+    const name = fullName(item);
+    if (!name) continue;
+    const slug = slugifyProfileName(name);
+    if (!slug) continue;
+    const group = grouped.get(slug) ?? { name, slug, records: [] };
+    group.records.push(item);
+    grouped.set(slug, group);
+  }
+  participants = [...grouped.values()].map((person) => ({
+    name: person.name,
+    slug: person.slug,
+    photo: person.records.map((record) => safeImage(record.primaryPhoto)).find(Boolean) ||
+      person.records.map((record) => safeImage(record.photo)).find(Boolean) ||
+      person.records.flatMap((record) => Array.isArray(record.photos) ? record.photos : []).map(safeImage).find(Boolean) || ""
+  })).filter((person) => person.name && person.slug);
+} catch (error) {
+  unavailable = true;
+  console.error("Guess game participants unavailable", error);
+}
+const canonical = "https://nukavsevmeste.org/games/guessperformace/";
+const title = "Угадай лучшего — игра с участниками | Ну-ка, все вместе!";
+const description = "Выберите своего фаворита среди 20 случайных участников шоу «Ну-ка, все вместе!».";
+const safeParticipants = JSON.stringify(participants).replace(/</g, "\\u003c");
+---
+<BaseLayout title={title} description={description} canonical={canonical}>
+  <main class="game-page">
+    <header class="page-header">
+      <a class="brand" href="/">НУ-КА, ВСЕ ВМЕСТЕ!</a>
+      <nav aria-label="Основная навигация"><a href="/seasons/">Сезоны</a><a href="/profiles/">Участники</a><a href="/rating/">Рейтинг</a><a href="/games/">Игры</a></nav>
+    </header>
+    <div class="breadcrumbs"><a href="/">Главная</a><span>/</span><a href="/games/">Игры</a><span>/</span><span>Угадай лучшего</span></div>
+    <section class="game-intro"><span class="eyebrow">ИГРА · 20 УЧАСТНИКОВ</span><h1>Угадай <em>лучшего.</em></h1><p>Перед вами появятся 20 случайных участников. В каждой дуэли выбирайте того, кто должен пройти дальше. Победитель останется и встретится со следующим участником — пока не останется только один.</p></section>
+    <section class="game-shell" aria-label="Игра Угадай лучшего">
+      <div class="start-panel" id="start-panel">
+        <div class="start-emblem" aria-hidden="true">20</div>
+        <h2>Кто станет вашим фаворитом?</h2>
+        {unavailable ? <p class="game-message">Не удалось загрузить список участников. Обновите страницу и попробуйте ещё раз.</p> : participants.length < 20 ? <p class="game-message">Для запуска игры необходимо не менее 20 участников с доступными профилями.</p> : <p>Двадцать случайных имён. Девятнадцать выборов. Один победитель.</p>}
+        <button class="gold-button" id="start-game" type="button" disabled={unavailable || participants.length < 20}>НАЧАТЬ ИГРУ</button>
+        <span class="participant-total">{participants.length ? participants.length + " участников доступно для выбора" : "Список участников пока недоступен"}</span>
+      </div>
+      <div class="duel-panel" id="duel-panel" hidden>
+        <div class="progress-top"><span id="round-label">ДУЭЛЬ 1 ИЗ 19</span><span id="remaining-label">20 участников</span></div>
+        <div class="progress-track"><span id="progress-fill"></span></div>
+        <h2 class="duel-title">Кого выбираете?</h2>
+        <p class="duel-hint">Нажмите на участника, который должен пройти дальше.</p>
+        <div class="duel-grid" id="duel-grid">
+          <button class="participant-choice" type="button" data-choice="0"><span class="choice-photo"><img alt="" /></span><span class="choice-name"></span><span class="choice-action">ВЫБРАТЬ</span></button>
+          <span class="versus" aria-hidden="true">VS</span>
+          <button class="participant-choice" type="button" data-choice="1"><span class="choice-photo"><img alt="" /></span><span class="choice-name"></span><span class="choice-action">ВЫБРАТЬ</span></button>
+        </div>
+      </div>
+      <div class="result-panel" id="result-panel" hidden>
+        <span class="eyebrow">ВАШ ВЫБОР</span><h2>Вы выбрали лучшего участника среди 20 случайных.</h2><p class="result-lead">Это — <strong id="winner-name"></strong>.</p>
+        <a class="winner-photo" id="winner-link" href="#"><img id="winner-image" alt="" /><span id="winner-initials"></span></a>
+        <a class="gold-button profile-button" id="profile-link" href="#">ПЕРЕЙТИ В ПРОФИЛЬ</a>
+        <button class="restart-button" id="restart-game" type="button">СЫГРАТЬ ЕЩЁ РАЗ</button>
+      </div>
+    </section>
+    <footer class="page-footer"><a class="brand" href="/">НУ-КА, ВСЕ ВМЕСТЕ!</a><span>НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</span><a href="/games/">ВСЕ ИГРЫ</a></footer>
+  </main>
+  <script type="application/json" id="guess-game-data" set:html={safeParticipants} />
+</BaseLayout>
+<script>
+  type Participant = { name: string; slug: string; photo: string };
+  const dataNode = document.querySelector<HTMLScriptElement>("#guess-game-data");
+  const allParticipants = dataNode ? JSON.parse(dataNode.textContent || "[]") as Participant[] : [];
+  const startPanel = document.querySelector<HTMLElement>("#start-panel");
+  const duelPanel = document.querySelector<HTMLElement>("#duel-panel");
+  const resultPanel = document.querySelector<HTMLElement>("#result-panel");
+  const startButton = document.querySelector<HTMLButtonElement>("#start-game");
+  const restartButton = document.querySelector<HTMLButtonElement>("#restart-game");
+  const choices = Array.from(document.querySelectorAll<HTMLButtonElement>(".participant-choice"));
+  const roundLabel = document.querySelector<HTMLElement>("#round-label");
+  const remainingLabel = document.querySelector<HTMLElement>("#remaining-label");
+  const progressFill = document.querySelector<HTMLElement>("#progress-fill");
+  const winnerName = document.querySelector<HTMLElement>("#winner-name");
+  const winnerImage = document.querySelector<HTMLImageElement>("#winner-image");
+  const winnerInitials = document.querySelector<HTMLElement>("#winner-initials");
+  const winnerLink = document.querySelector<HTMLAnchorElement>("#winner-link");
+  const profileLink = document.querySelector<HTMLAnchorElement>("#profile-link");
+  let draw: Participant[] = [];
+  let current: Participant[] = [];
+  let nextIndex = 2;
+
+  const shuffle = <T,>(items: T[]): T[] => {
+    const result = [...items];
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  };
+  const initials = (name: string) => name.split(/\s+/).slice(0, 2).map(part => part[0] || "").join("").toLocaleUpperCase("ru");
+  const updateChoice = (button: HTMLButtonElement, person: Participant) => {
+    const image = button.querySelector<HTMLImageElement>("img");
+    const photoBox = button.querySelector<HTMLElement>(".choice-photo");
+    const name = button.querySelector<HTMLElement>(".choice-name");
+    if (name) name.textContent = person.name;
+    if (image) {
+      image.hidden = !person.photo;
+      image.src = person.photo || "";
+      image.alt = person.photo ? person.name : "";
+    }
+    if (photoBox) {
+      let fallback = photoBox.querySelector<HTMLElement>(".photo-fallback");
+      if (!fallback) { fallback = document.createElement("span"); fallback.className = "photo-fallback"; photoBox.append(fallback); }
+      fallback.textContent = initials(person.name);
+      fallback.hidden = Boolean(person.photo);
+    }
+    button.setAttribute("aria-label", "Выбрать " + person.name);
+  };
+  const renderDuel = () => {
+    choices.forEach((button, index) => updateChoice(button, current[index]));
+    const round = nextIndex - 1;
+    if (roundLabel) roundLabel.textContent = "ДУЭЛЬ " + round + " ИЗ 19";
+    if (remainingLabel) remainingLabel.textContent = (21 - nextIndex) + " участников";
+    if (progressFill) progressFill.style.width = ((round - 1) / 19 * 100) + "%";
+  };
+  const finish = (winner: Participant) => {
+    if (duelPanel) duelPanel.hidden = true;
+    if (resultPanel) resultPanel.hidden = false;
+    if (winnerName) winnerName.textContent = winner.name;
+    if (winnerImage) {
+      winnerImage.hidden = !winner.photo;
+      winnerImage.src = winner.photo || "";
+      winnerImage.alt = winner.photo ? winner.name : "";
+    }
+    if (winnerInitials) {
+      winnerInitials.textContent = initials(winner.name);
+      winnerInitials.hidden = Boolean(winner.photo);
+    }
+    const url = "/profiles/" + encodeURIComponent(winner.slug) + "/";
+    if (winnerLink) winnerLink.href = url;
+    if (profileLink) profileLink.href = url;
+  };
+  const start = () => {
+    draw = shuffle(allParticipants).slice(0, 20);
+    current = [draw[0], draw[1]];
+    nextIndex = 2;
+    if (startPanel) startPanel.hidden = true;
+    if (resultPanel) resultPanel.hidden = true;
+    if (duelPanel) duelPanel.hidden = false;
+    renderDuel();
+  };
+  const choose = (index: number) => {
+    const selected = current[index];
+    if (!selected) return;
+    if (nextIndex < draw.length) {
+      current = [selected, draw[nextIndex]];
+      nextIndex++;
+      renderDuel();
+    } else {
+      finish(selected);
+    }
+  };
+  choices.forEach((button, index) => button.addEventListener("click", () => choose(index)));
+  startButton?.addEventListener("click", start);
+  restartButton?.addEventListener("click", start);
+</script>
+<style>
+  .game-page{width:min(1180px,calc(100% - 64px));min-height:calc(100vh - 42px);margin:auto;padding:25px 0 50px}
+  .page-header{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:4px 0 21px;border-bottom:1px solid rgba(216,187,133,.2)}
+  .brand{color:#f4eee5;text-decoration:none;font-size:15px;font-weight:800;letter-spacing:.12em;white-space:nowrap}
+  .page-header nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:22px}.page-header nav a{color:#bdb2a5;text-decoration:none;font-size:11px;font-weight:700}.page-header nav a:hover{color:#e6ca96}
+  .breadcrumbs{display:flex;flex-wrap:wrap;gap:10px;margin:25px 0;color:#766d78;font-size:10px}.breadcrumbs a{color:#b6a98f;text-decoration:none}
+  .game-intro{padding:clamp(35px,6vw,66px) 0 30px}.eyebrow{color:#c8aa77;font-size:9px;font-weight:900;letter-spacing:.2em}
+  h1{margin:14px 0;color:#f4eee5;font:500 clamp(42px,7vw,70px)/1 Georgia,serif}h1 em{color:#d8bb85;font-weight:400}
+  .game-intro p{max-width:720px;color:#b4a9ae;font-size:13px;line-height:1.85}
+  .game-shell{min-height:440px;padding:clamp(20px,4vw,42px);border:1px solid rgba(216,187,133,.28);border-radius:16px;background:radial-gradient(ellipse at 50% 0,rgba(190,143,72,.12),transparent 50%),linear-gradient(145deg,#24202a,#19161e);box-shadow:0 22px 65px rgba(0,0,0,.2)}
+  [hidden]{display:none!important}
+  .start-panel,.result-panel{display:flex;align-items:center;flex-direction:column;text-align:center}
+  .start-emblem{display:grid;place-items:center;width:108px;height:108px;margin:5px 0 22px;border:1px solid rgba(235,197,123,.65);border-radius:50%;background:radial-gradient(circle,#6c4a27,#2b2222 72%);box-shadow:0 0 45px rgba(198,148,66,.16);color:#f5d99e;font:500 52px Georgia,serif}
+  .start-panel h2,.result-panel h2{max-width:680px;margin:0;color:#f8f0e5;font:500 clamp(25px,4vw,37px)/1.2 Georgia,serif}
+  .start-panel>p,.game-message{max-width:570px;margin:13px 0 22px;color:#b6abb0;font-size:12px;line-height:1.8}
+  .gold-button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:1px solid rgba(255,225,164,.72);border-radius:8px;background:linear-gradient(105deg,#b17c35,#e4c17a 48%,#a87531);box-shadow:inset 0 1px rgba(255,255,255,.42),0 5px 18px rgba(180,128,51,.2);color:#24180d;text-decoration:none;font-size:11px;font-weight:1000;letter-spacing:.13em;text-shadow:0 1px rgba(255,255,255,.35);cursor:pointer;transition:filter .18s,transform .18s}
+  .gold-button:hover:not(:disabled){filter:brightness(1.12);transform:translateY(-1px)}.gold-button:disabled{opacity:.42;cursor:not-allowed}
+  .participant-total{margin-top:14px;color:#837985;font-size:9px}
+  .progress-top{display:flex;justify-content:space-between;gap:12px;color:#d9bd88;font-size:9px;font-weight:900;letter-spacing:.13em}
+  .progress-track{height:5px;margin-top:12px;overflow:hidden;border-radius:99px;background:#ffffff16}.progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#a97632,#f0d18e);transition:width .25s}
+  .duel-title{margin:32px 0 6px;color:#f8f0e5;text-align:center;font:500 clamp(26px,4vw,36px) Georgia,serif}.duel-hint{margin:0 0 26px;color:#a99ea5;text-align:center;font-size:11px}
+  .duel-grid{display:grid;grid-template-columns:minmax(0,1fr) 42px minmax(0,1fr);align-items:center;gap:18px;max-width:850px;margin:auto}
+  .participant-choice{display:flex;align-items:center;flex-direction:column;min-width:0;padding:0 0 17px;overflow:hidden;border:1px solid rgba(216,187,133,.32);border-radius:12px;background:linear-gradient(145deg,#332b30,#211c25);color:#f5eee5;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s}
+  .participant-choice:hover,.participant-choice:focus-visible{transform:translateY(-4px);border-color:#e7c37d;box-shadow:0 12px 35px rgba(0,0,0,.25),0 0 0 1px rgba(231,195,125,.12);outline:none}
+  .choice-photo{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:4/4.5;overflow:hidden;background:radial-gradient(circle at 50% 35%,#72563c,#30252a 75%)}
+  .choice-photo img{width:100%;height:100%;object-fit:cover;object-position:center 28%}.choice-photo img[hidden]{display:none}
+  .photo-fallback{display:grid;place-items:center;width:100%;height:100%;color:#f2d49b;font:500 clamp(38px,7vw,70px) Georgia,serif}
+  .choice-name{display:grid;place-items:center;min-height:65px;padding:13px 12px 5px;color:#fff5e8;text-align:center;font:500 clamp(17px,2.5vw,23px)/1.2 Georgia,serif;overflow-wrap:anywhere}
+  .choice-action{margin-top:7px;color:#e6c98e;font-size:8px;font-weight:1000;letter-spacing:.2em}
+  .versus{display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(224,187,116,.48);border-radius:50%;background:#211b22;color:#f2d49b;font-size:10px;font-weight:900;letter-spacing:.08em}
+  .result-panel{padding:12px 0}.result-panel h2{margin-top:13px}.result-lead{margin:12px 0 20px;color:#c6b9ac;font-size:15px}.result-lead strong{color:#f2d49b}
+  .winner-photo{position:relative;display:grid;place-items:center;width:min(290px,75vw);aspect-ratio:4/4.5;margin:0 0 22px;overflow:hidden;border:1px solid rgba(235,197,123,.68);border-radius:13px;background:radial-gradient(circle at 50% 35%,#72563c,#30252a 75%);color:#f2d49b;text-decoration:none;font:500 64px Georgia,serif}
+  .winner-photo img{width:100%;height:100%;object-fit:cover;object-position:center 28%}.winner-photo img[hidden]{display:none}.winner-photo span[hidden]{display:none}
+  .profile-button{min-width:min(290px,100%)}.restart-button{margin-top:17px;padding:10px 16px;border:0;background:transparent;color:#bca16f;font-size:9px;font-weight:900;letter-spacing:.13em;cursor:pointer}.restart-button:hover{color:#f0d49b}
+  .page-footer{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:45px;padding-top:20px;border-top:1px solid rgba(216,187,133,.18)}.page-footer>span,.page-footer>a:last-child{color:#80766e;font-size:8px;font-weight:800;letter-spacing:.14em;text-decoration:none}
+  @media(max-width:700px){.game-page{width:calc(100% - 36px);padding-top:17px}.page-header{align-items:flex-start;flex-direction:column}.page-header nav{justify-content:flex-start;gap:13px 18px}.game-shell{padding:18px;min-height:390px}.duel-grid{grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);gap:8px}.versus{width:30px;height:30px;font-size:8px}.choice-photo{aspect-ratio:4/5}.choice-name{min-height:72px;padding:10px 6px 4px;font-size:16px}.choice-action{font-size:7px}.progress-top{font-size:8px}.page-footer{flex-wrap:wrap}.page-footer .brand{width:100%}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
