@@ -27,6 +27,7 @@ const navigation = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#111015" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <link rel="canonical" href="https://nukavsevmeste.org/" />
     <meta property="og:type" content="website" />
@@ -43,7 +44,7 @@ const navigation = [
       <div class="fan-disclaimer" role="note">Сайт не является официальным сайтом шоу «Ну-ка, все вместе!»</div>
       <header class="site-header">
         <a class="brand" href="/" aria-label="На главную">
-          <img class="brand-mark" src="/favicon.svg" alt="" />
+          
           <span class="brand-copy">
             <strong>НУ-КА, ВСЕ ВМЕСТЕ!</strong>
             <small>НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</small>
@@ -257,7 +258,7 @@ const navigation = [
 
       <footer class="site-footer">
         <a class="footer-brand" href="/">
-          <img class="brand-mark" src="/favicon.svg" alt="" />
+          
           <span>НУ-КА, ВСЕ ВМЕСТЕ!</span>
         </a>
         <span class="footer-note">НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</span>
@@ -664,8 +665,8 @@ const navigation = [
   }
   .brand-mark::first-letter { transform: rotate(-45deg); }
   .brand-copy { display: grid; gap: 4px; }
-  .brand-copy strong { color: #fffaf2; font-size: 11px; letter-spacing: .13em; }
-  .brand-copy small { color: #b6aeb8; font-size: 8px; letter-spacing: .19em; }
+  .brand-copy strong { color: #fffaf2; font-size: 16px; letter-spacing: .13em; }
+  .brand-copy small { color: #b6aeb8; font-size: 9px; letter-spacing: .19em; }
   .desktop-nav { display: flex; align-items: center; gap: clamp(18px, 3vw, 42px); }
   .desktop-nav a {
     position: relative; display: inline-flex; align-items: center; min-height: 42px; padding: 0 3px;
@@ -884,7 +885,7 @@ const navigation = [
     width: min(1180px, calc(100% - 64px)); margin: auto; padding: 22px 0 28px;
     border-top: 1px solid #ffffff20;
   }
-  .footer-brand { gap: 11px; color: #e6ddd3; font-size: 9px; font-weight: 800; letter-spacing: .13em; }
+  .footer-brand { gap: 11px; color: #e6ddd3; font-size: 11px; font-weight: 800; letter-spacing: .13em; }
   .footer-brand .brand-mark { width: 29px; height: 29px; font-size: 16px; }
   .footer-note, .back-top { color: #8f8791; font-size: 8px; font-weight: 700; letter-spacing: .17em; }
   .back-top { color: #d7bd8e; text-decoration: none; }
@@ -904,8 +905,8 @@ const navigation = [
   @media (max-width: 640px) {
     .site-header { top: 36px; padding: 17px 19px; }
     .brand-mark { width: 34px; height: 34px; font-size: 19px; }
-    .brand-copy strong { font-size: 9px; }
-    .brand-copy small { font-size: 7px; }
+    .brand-copy strong { font-size: 13px; }
+    .brand-copy small { font-size: 8px; }
     .desktop-nav { display: none; }
     .mobile-nav { display: block; }
     .hero { min-height: 790px; align-items: flex-start; padding: 190px 24px 170px; }
