@@ -31,6 +31,8 @@ let yes = 0;
 let no = 0;
 let gallery: Array<{src:string;season:string;episode:string}> = [];
 let winnerSeasons: string[] = [];
+let interestingFacts: string[] = [];
+let participantRecords: string[] = [];
 
 try {
   const response = await fetch(API + "/api/participants", { headers: { accept: "application/json" } });
@@ -46,6 +48,17 @@ try {
     grouped.set(slug, list);
   }
   const records = [...grouped.values()][0] ?? [];
+  const collectProfileItems = (field: "facts" | "records") => {
+    const values = records.flatMap((item) => {
+      const value = item[field];
+      if (Array.isArray(value)) return value;
+      if (typeof value === "string") return value.split(/\r?\n/);
+      return [];
+    }).map((value) => String(value ?? "").trim()).filter(Boolean);
+    return [...new Set(values)];
+  };
+  interestingFacts = collectProfileItems("facts");
+  participantRecords = collectProfileItems("records");
   winnerSeasons = [...new Set(records.filter((item) => isWinner(item.winner)).map((item) => String(item.season ?? "").trim()).filter(Boolean))].sort((a,b) => Number(b)-Number(a));
   if (records.length) {
     const first = records[0];
@@ -157,6 +170,16 @@ const scoreLabel = (value: number | null) => { if(value === null || !Number.isFi
           <span class="gallery-episode">{episodeLabel(photo.episode)}</span>
           <span class="gallery-season">{seasonLabel(photo.season)}</span>
         </button>)}</div>
+      </section>}
+      {(interestingFacts.length > 0 || participantRecords.length > 0) && <section class="profile-details-grid" aria-label="Факты и рекорды участника">
+        {interestingFacts.length > 0 && <section class="profile-info-card">
+          <div class="section-title"><div><span class="eyebrow">ЗА КАДРОМ</span><h2>Интересные <em>факты.</em></h2></div><span>{interestingFacts.length}</span></div>
+          <ul>{interestingFacts.map((fact) => <li>{fact}</li>)}</ul>
+        </section>}
+        {participantRecords.length > 0 && <section class="profile-info-card records-card">
+          <div class="section-title"><div><span class="eyebrow">ДОСТИЖЕНИЯ</span><h2>Рекорды <em>участника.</em></h2></div><span>{participantRecords.length}</span></div>
+          <ul>{participantRecords.map((record) => <li>{record}</li>)}</ul>
+        </section>}
       </section>}
       <section class="performances">
         <div class="section-title"><div><span class="eyebrow">ИСТОРИЯ УЧАСТИЯ</span><h2>Выступления <em>участника.</em></h2></div><span>{performances.length} записей</span></div>
@@ -302,6 +325,14 @@ const scoreLabel = (value: number | null) => { if(value === null || !Number.isFi
   .vote-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.vote-button{padding:10px 13px;border:1px solid rgba(221,199,163,.58);border-radius:999px;background:linear-gradient(135deg,#c6b18f,#9e8868);color:#211b16;font:700 10px "DM Sans",sans-serif;cursor:pointer;transition:background .2s,border-color .2s,color .2s}.vote-button:hover:not(:disabled),.vote-button.selected{border-color:#f0dfc0;background:linear-gradient(135deg,#e0ceb0,#b7a17f);color:#17120d}.vote-button:disabled{opacity:.55;cursor:not-allowed}.vote-message{align-self:center;color:#c9a66e;font-size:9px}
   .performances{padding-top:65px}.section-title{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:22px}.section-title h2{margin:10px 0 0;color:#f5eee5;font:500 clamp(32px,4.5vw,48px)/1.05 Georgia,serif;letter-spacing:-.04em}.section-title h2 em{color:#d8bb85;font-weight:400}.section-title>span{padding-bottom:5px;color:#968c98;font-size:10px}
   .performance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+  .profile-details-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding-top:55px}
+  .profile-info-card{min-width:0;padding:22px;border:1px solid rgba(216,187,133,.28);border-radius:13px;background:linear-gradient(145deg,#29232c,#1d1922)}
+  .profile-info-card .section-title{margin-bottom:17px}
+  .profile-info-card .section-title h2{font-size:clamp(25px,3vw,34px)}
+  .profile-info-card .section-title>span{display:grid;place-items:center;min-width:28px;height:28px;padding:0 8px;border:1px solid rgba(216,187,133,.3);border-radius:99px;color:#e8c98e;font-size:10px;font-weight:800}
+  .profile-info-card ul{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+  .profile-info-card li{position:relative;padding:12px 14px 12px 32px;border:1px solid rgba(255,255,255,.08);border-radius:8px;background:rgba(255,255,255,.035);color:#e8dfd4;font-size:12px;line-height:1.65;overflow-wrap:anywhere}
+  .profile-info-card li::before{content:"";position:absolute;left:14px;top:19px;width:6px;height:6px;border-radius:50%;background:#dfbd7d;box-shadow:0 0 10px rgba(223,189,125,.35)}
   .performance-card{position:relative;isolation:isolate;min-width:0;padding:20px;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:11px;background:linear-gradient(145deg,#29232c,#1b1820)}
   .performance-background{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;opacity:.09;filter:grayscale(.45) saturate(.72);pointer-events:none;user-select:none}
   .performance-card>:not(.performance-background){position:relative;z-index:1}
@@ -312,7 +343,7 @@ const scoreLabel = (value: number | null) => { if(value === null || !Number.isFi
   .empty,.not-found{padding:42px;border:1px dashed rgba(216,187,133,.35);border-radius:12px;background:#1f1b23a6;color:#a69ba5;text-align:center}
   .not-found{margin:70px auto;max-width:760px}.not-found h1{font-size:clamp(38px,6vw,60px)}.not-found a{display:inline-block;margin-top:16px;padding:12px 17px;border:1px solid #d8bb85;border-radius:8px;color:#e6ca96;text-decoration:none;font-size:11px;font-weight:800}
   footer{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:65px;padding-top:20px;border-top:1px solid #ffffff1b;color:#827986;font-size:9px}
-  @media(max-width:700px){.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lightbox{gap:7px;padding:55px 10px}.lightbox-image{max-width:calc(100vw - 105px);max-height:75vh}.lightbox button{width:36px;height:36px;font-size:22px}.vote-actions{gap:6px}.vote-button{flex:1 1 125px;padding:10px 8px;font-size:9px}.profile-page{width:calc(100% - 36px);padding-top:17px}.profile-header{align-items:flex-start}.brand{font-size:13px;gap:8px}.brand-mark{width:32px;height:32px;font-size:17px}nav{gap:11px;padding-top:9px}nav a{font-size:9px}.profile-hero{grid-template-columns:1fr;gap:20px;padding:16px}.portrait{aspect-ratio:16/9;max-height:270px}.stats{gap:6px;margin-top:18px}.stats>div{padding:11px 8px}.stats strong{font-size:20px}.stats span{font-size:7px;letter-spacing:.04em}.performances{padding-top:45px}.section-title{align-items:flex-start;flex-direction:column}.performance-grid{grid-template-columns:1fr}.performance-card{padding:16px}.performance-card h3{font-size:20px}footer{align-items:flex-start;flex-direction:column}}
+  @media(max-width:700px){.profile-details-grid{grid-template-columns:1fr;gap:10px;padding-top:42px}.profile-info-card{padding:17px}.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lightbox{gap:7px;padding:55px 10px}.lightbox-image{max-width:calc(100vw - 105px);max-height:75vh}.lightbox button{width:36px;height:36px;font-size:22px}.vote-actions{gap:6px}.vote-button{flex:1 1 125px;padding:10px 8px;font-size:9px}.profile-page{width:calc(100% - 36px);padding-top:17px}.profile-header{align-items:flex-start}.brand{font-size:13px;gap:8px}.brand-mark{width:32px;height:32px;font-size:17px}nav{gap:11px;padding-top:9px}nav a{font-size:9px}.profile-hero{grid-template-columns:1fr;gap:20px;padding:16px}.portrait{aspect-ratio:16/9;max-height:270px}.stats{gap:6px;margin-top:18px}.stats>div{padding:11px 8px}.stats strong{font-size:20px}.stats span{font-size:7px;letter-spacing:.04em}.performances{padding-top:45px}.section-title{align-items:flex-start;flex-direction:column}.performance-grid{grid-template-columns:1fr}.performance-card{padding:16px}.performance-card h3{font-size:20px}footer{align-items:flex-start;flex-direction:column}}
   @keyframes winner-aura{to{transform:rotate(360deg)}}
   @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
   .brand-mark { display: block; object-fit: contain; object-position: center; transform: none; flex: 0 0 auto; border: 0; border-radius: 0; background: transparent; }
