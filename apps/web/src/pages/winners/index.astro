@@ -199,7 +199,7 @@ const winnerMarkup = winners.map((winner) => {
   <main class="winners-page">
     <header class="winners-header">
       <a class="site-brand" href="/" aria-label="На главную">
-        <span class="brand-symbol">♛</span><span>НУ-КА, ВСЕ ВМЕСТЕ!</span>
+        <img class="brand-symbol" src="/favicon.svg" alt="" /><span>НУ-КА, ВСЕ ВМЕСТЕ!</span>
       </a>
       <nav class="site-nav" aria-label="Основная навигация">
         <a href="/seasons/">Сезоны</a><a href="/profiles/">Все конкурсанты</a><a href="/rating/">Статистика</a><a class="is-active" href="/winners/" aria-current="page">Победители</a><a href="/experts/">Эксперты сотни</a>
@@ -249,7 +249,7 @@ const winnerMarkup = winners.map((winner) => {
   .winners-page{width:min(1180px,calc(100% - 64px));margin:0 auto;padding:0 0 48px;color:#f5f0e8;font-family:"DM Sans","Manrope",Arial,sans-serif}
   .winners-header{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:88px;border-bottom:1px solid rgba(255,255,255,.12)}
   .site-brand{display:inline-flex;align-items:center;gap:12px;flex:0 0 auto;color:#f8f1e7;text-decoration:none;font-size:10px;font-weight:800;letter-spacing:.13em}
-  .brand-symbol{display:grid;place-items:center;width:37px;height:37px;border:1px solid rgba(224,195,139,.72);color:#e3c58d;font:600 20px Georgia,serif;transform:rotate(45deg)}
+  .brand-symbol{display:block;width:37px;height:37px;object-fit:contain;border:0;transform:none}
   .site-nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:clamp(12px,2.2vw,28px)}
   .site-nav a{position:relative;padding:12px 0;color:#bcb3bf;text-decoration:none;font-size:10px;font-weight:800;letter-spacing:.045em;transition:color .2s}
   .site-nav a:hover,.site-nav a.is-active{color:#f2d59d}
