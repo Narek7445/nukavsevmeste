@@ -261,7 +261,7 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
       <>
         <section class="archive-heading">
           <div>
-            <span class="eyebrow">АРХИВ СЕЗОНА</span>
+            <span class="eyebrow">{showAllSeasons ? "ПОЛНЫЙ АРХИВ" : "АРХИВ СЕЗОНА"}</span>
             <h2>{showAllSeasons ? "Все сезоны" : seasonLabel(selectedSeason)} <em>в деталях.</em></h2>
             <p>{groups.length} {countWord(groups.length, "выпуск", "выпуска", "выпусков")} · {participantCount} {countWord(participantCount, "участник", "участника", "участников")} · {performanceCount} {countWord(performanceCount, "выступление", "выступления", "выступлений")}</p>
           </div>
@@ -341,7 +341,7 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
   const participantEmpty = document.querySelector<HTMLElement>("#participant-search-empty");
   const normalizeName = (value: string) => value.trim().toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/\s+/g, " ");
   const applyParticipantSearch = () => {
-    const query = normalizeName(participantSearch.value);
+    const query = normalizeName(participantSearch?.value ?? "");
     const cards = Array.from(document.querySelectorAll<HTMLElement>(".performance-card[data-participant-name]"));
     let visible = 0;
     cards.forEach((card) => {
