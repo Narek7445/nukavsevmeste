@@ -12,14 +12,14 @@ const currentPath = Astro.url.pathname;
 ---
 <nav class="desktop-nav" aria-label="Основная навигация">
   {links.map((item) => (
-    <a href={item.href} class:active={item.path !== "/" && currentPath.startsWith(item.path)} aria-current={item.path !== "/" && currentPath.startsWith(item.path) ? "page" : undefined}>{item.label}</a>
+    <a href={item.href} class={item.path !== "/" && currentPath.startsWith(item.path) ? "active" : undefined} aria-current={item.path !== "/" && currentPath.startsWith(item.path) ? "page" : undefined}>{item.label}</a>
   ))}
 </nav>
 <details class="mobile-nav">
   <summary aria-label="Открыть меню" title="Открыть меню"><span></span><span></span></summary>
   <nav aria-label="Мобильная навигация">
     {links.map((item) => (
-      <a href={item.href} class:active={item.path !== "/" && currentPath.startsWith(item.path)} aria-current={item.path !== "/" && currentPath.startsWith(item.path) ? "page" : undefined}>{item.label}</a>
+      <a href={item.href} class={item.path !== "/" && currentPath.startsWith(item.path) ? "active" : undefined} aria-current={item.path !== "/" && currentPath.startsWith(item.path) ? "page" : undefined}>{item.label}</a>
     ))}
   </nav>
 </details>
