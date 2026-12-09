@@ -167,7 +167,7 @@ const gameData = JSON.stringify({ participants, seasons }).replace(/</g, "\\u003
     if(isCorrect){
       points++;round++;
       if(options)options.querySelectorAll<HTMLButtonElement>("button").forEach(button=>button.disabled=true);
-      if(feedback){feedback.hidden=false;feedback.className="feedback success";feedback.textContent="Верно! "+current.name участвовал(а) в сезонах: "+expected.join(", ")+". +1 балл.";}
+      if(feedback){feedback.hidden=false;feedback.className="feedback success";feedback.textContent="Верно! "+current.name+" участвовал(а) в сезонах: "+expected.join(", ")+". +1 балл.";}
       if(pointsNode)pointsNode.textContent=String(points);
       if(checkButton)checkButton.hidden=true;
       if(nextButton)nextButton.hidden=false;

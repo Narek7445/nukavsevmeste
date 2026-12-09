@@ -23,7 +23,16 @@ export const prerender = true;
         </div>
       </article>
       <article class="game-card">
-        <div class="game-art" aria-hidden="true"><span class="art-number">20</span><span class="art-vs">VS</span><span class="art-caption">ОДИН ПОБЕДИТЕЛЬ</span></div>
+        <article class="game-card">
+        <div class="game-art season-art" aria-hidden="true"><span class="season-art-number">1–9</span><span class="art-caption">УГАДАЙ СЕЗОНЫ</span></div>
+        <div class="game-content">
+          <span class="game-category">ЗНАНИЕ УЧАСТНИКОВ</span>
+          <h2>В каких сезонах участвовал?</h2>
+          <p>Посмотрите на участника и выберите все сезоны, в которых он выступал. За каждый полностью правильный ответ — одно очко.</p>
+          <a class="play-button" href="/games/whichseasons/"><span>ИГРАТЬ</span><span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+      <div class="game-art" aria-hidden="true"><span class="art-number">20</span><span class="art-vs">VS</span><span class="art-caption">ОДИН ПОБЕДИТЕЛЬ</span></div>
         <div class="game-content">
           <span class="game-category">ВЫБОР УЧАСТНИКА</span>
           <h2>Выбери лучшего!</h2>
@@ -50,6 +59,7 @@ export const prerender = true;
   .game-card:hover{transform:translateY(-4px);border-color:rgba(226,190,124,.58)}
   .game-art{position:relative;display:grid;place-items:center;min-height:190px;overflow:hidden;background:radial-gradient(circle at 50% 42%,rgba(218,174,94,.25),transparent 34%),linear-gradient(125deg,#473329,#211b25 70%);border-bottom:1px solid rgba(216,187,133,.2)}
   .score-art{grid-template-columns:auto auto auto;gap:18px;background:radial-gradient(circle at 50% 42%,rgba(218,174,94,.25),transparent 34%),linear-gradient(125deg,#473329,#211b25 70%)}
+  .season-art{background:radial-gradient(circle at 50% 42%,rgba(218,174,94,.25),transparent 34%),linear-gradient(125deg,#473329,#211b25 70%)}.season-art-number{position:relative;z-index:1;color:#f2d59d;font:500 76px/.9 Georgia,serif;text-shadow:0 0 35px rgba(226,183,103,.3)}
   .score-art-left,.score-art-right{position:relative;z-index:1;color:#f2d59d;font:500 64px/.9 Georgia,serif;text-shadow:0 0 30px rgba(226,183,103,.3)}
   .score-art-vs{position:relative;z-index:2;padding:7px 9px;border:1px solid rgba(244,213,157,.55);border-radius:6px;background:#241d22;color:#ffe8b6;font-size:10px;font-weight:900;letter-spacing:.14em}
   .game-art:before,.game-art:after{content:"";position:absolute;width:230px;height:230px;border:1px solid rgba(236,203,142,.18);border-radius:50%}
