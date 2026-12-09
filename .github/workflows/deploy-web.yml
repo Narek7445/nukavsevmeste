@@ -56,3 +56,5 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: apps/web
           command: deploy
+
+# Admin subdomain redirect is deployed with the public admin asset.
