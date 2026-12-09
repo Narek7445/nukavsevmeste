@@ -43,7 +43,7 @@ function corsHeaders(request, env) {
   const configured = String(env.ALLOWED_ORIGIN || "");
   const allowedOrigins = new Set([
     ...configured.split(",").map(value => value.trim()).filter(Boolean),
-    "https://v3.nukavsevmeste.org"
+    "https://admin.nukavsevmeste.org"
   ]);
   const headers = {
     "access-control-allow-methods": "GET,POST,PUT,DELETE,OPTIONS",
@@ -130,6 +130,45 @@ async function isAdmin(request, env) {
 
 
 
+
+let accessKeysCache = null;
+let accessKeysCacheUntil = 0;
+
+async function isAccessAuthorized(request) {
+  const token = request.headers.get("Cf-Access-Jwt-Assertion") || "";
+  const parts = token.split(".");
+  if (parts.length !== 3) return false;
+  try {
+    const header = JSON.parse(new TextDecoder().decode(fromBase64url(parts[0])));
+    const claims = JSON.parse(new TextDecoder().decode(fromBase64url(parts[1])));
+    if (header.alg !== "RS256" || !header.kid) return false;
+    const now = Math.floor(Date.now() / 1000);
+    if (claims.iss !== "https://rough-frost-5683.cloudflareaccess.com" ||
+        !(Array.isArray(claims.aud) ? claims.aud.includes("111f98c0822ad827260310216a61678b52912ec249a4cb61f0ca8cccd8002441") : claims.aud === "111f98c0822ad827260310216a61678b52912ec249a4cb61f0ca8cccd8002441") ||
+        Number(claims.exp) <= now || claims.email !== "narekivanyan050@gmail.com") return false;
+
+    if (!accessKeysCache || accessKeysCacheUntil < Date.now()) {
+      const response = await fetch("https://rough-frost-5683.cloudflareaccess.com/cdn-cgi/access/certs", {
+        headers: { "Accept": "application/json" },
+        cf: { cacheTtl: 600, cacheEverything: true }
+      });
+      if (!response.ok) return false;
+      accessKeysCache = await response.json();
+      accessKeysCacheUntil = Date.now() + 10 * 60 * 1000;
+    }
+    const jwk = (accessKeysCache.keys || []).find(key => key.kid === header.kid);
+    if (!jwk) return false;
+    const publicKey = await crypto.subtle.importKey(
+      "jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]
+    );
+    return await crypto.subtle.verify(
+      "RSASSA-PKCS1-v1_5", publicKey, fromBase64url(parts[2]),
+      new TextEncoder().encode(parts[0] + "." + parts[1])
+    );
+  } catch {
+    return false;
+  }
+}
 
 async function ensureArticlesTable(env) {
   await ensureD1Tables(env, "articles", [
@@ -507,7 +546,7 @@ async function handleApi(request, env, url) {
     }
   }
 
-  if (request.method === "POST" && path === "/api/login") {
+  if (request.method === "POST" && path === "/api/login") {\n    if (!(await isAccessAuthorized(request))) return json({ error: "Требуется вход через Cloudflare Access." }, 403);
     if (!env.ADMIN_PASSWORD || !env.SESSION_SECRET) return json({ error: "Сервер ещё не настроен: добавьте ADMIN_PASSWORD и SESSION_SECRET." }, 503);
     let body;
     try { body = await request.json(); } catch { return json({ error: "Некорректный JSON." }, 400); }
@@ -567,7 +606,7 @@ async function handleApi(request, env, url) {
       const allowed=new Map([["image/jpeg","jpg"],["image/png","png"],["image/webp","webp"],["image/avif","avif"],["image/gif","gif"],["application/pdf","pdf"],["text/plain","txt"],["application/zip","zip"],["application/x-zip-compressed","zip"],["application/vnd.openxmlformats-officedocument.wordprocessingml.document","docx"],["application/msword","doc"],["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","xlsx"],["application/vnd.ms-excel","xls"],["application/vnd.openxmlformats-officedocument.presentationml.presentation","pptx"],["application/vnd.ms-powerpoint","ppt"]]);
       const extension=allowed.get(file.type);if(!extension)return json({error:"Формат файла не поддерживается. Разрешены изображения, PDF, Office, TXT и ZIP."},415);
       const key="articles/"+crypto.randomUUID()+"."+extension;
-      try{await env.IMAGES.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:file.type,cacheControl:"public, max-age=31536000, immutable"}});return json({url:new URL("/files/"+key,url.origin).toString(),key,name:String(file.name||"").slice(0,240),mime:file.type,size:file.size})}
+      try{await env.IMAGES.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:file.type,cacheControl:"public, max-age=31536000, immutable"}});return json({url:new URL("/files/"+key,env.PUBLIC_API_ORIGIN || url.origin).toString(),key,name:String(file.name||"").slice(0,240),mime:file.type,size:file.size})}
       catch(error){return json({error:"Не удалось загрузить файл в R2.",detail:error.message},500)}
     }
 
@@ -802,7 +841,7 @@ async function handleApi(request, env, url) {
       const extension = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif" })[file.type];
       const key = "participants/" + crypto.randomUUID() + "." + extension;
       await env.IMAGES.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type, cacheControl: "public, max-age=31536000, immutable" } });
-      return json({ url: new URL("/images/" + key, url.origin).toString(), key });
+      return json({ url: new URL("/images/" + key, env.PUBLIC_API_ORIGIN || url.origin).toString(), key });
     }
   }
 
