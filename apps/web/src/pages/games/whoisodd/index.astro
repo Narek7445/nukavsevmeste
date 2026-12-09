@@ -155,6 +155,8 @@ const description = "Найдите лишнего среди четырёх у�
     if(img){img.hidden=!person.photo;img.src=person.photo||"";img.alt=person.photo?"Фотография участника "+person.name:"";img.onerror=()=>{img.hidden=true;if(fallback)fallback.hidden=false;};}
     if(fallback){fallback.textContent=initials(person.name);fallback.hidden=Boolean(person.photo);}
     button.disabled=false;button.classList.remove("correct","incorrect","revealed");
+    const label=button.querySelector<HTMLElement>(".choice-label");
+    if(label)label.textContent="ВЫБРАТЬ";
     button.setAttribute("aria-label","Выбрать "+person.name);
     button.dataset.index=String(index);
   };
