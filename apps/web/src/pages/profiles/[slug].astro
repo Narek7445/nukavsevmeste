@@ -12,13 +12,15 @@ function hidden(value: unknown) {
 function isWinner(value: unknown) {
   return value === true || value === 1 || ["true", "1", "yes"].includes(String(value ?? "").trim().toLowerCase());
 }
+function validImage(value: unknown) {
+  if (typeof value !== "string" || !value.trim()) return "";
+  try { const url = new URL(value); return url.protocol === "https:" ? url.toString() : ""; } catch { return ""; }
+}
 function imageOf(person: Record<string, unknown>) {
-  const photos = Array.isArray(person.photos) ? person.photos : [];
-  for (const value of [person.primaryPhoto, ...photos, person.photo]) {
-    if (typeof value !== "string" || !value.trim()) continue;
-    try { const url = new URL(value); if (url.protocol === "https:") return url.toString(); } catch {}
-  }
-  return "";
+  // The profile portrait is explicitly selected in the admin panel.
+  // Do not substitute an arbitrary gallery photo when a main photo exists.
+  return validImage(person.primaryPhoto) || validImage(person.photo) ||
+    (Array.isArray(person.photos) ? person.photos.map(validImage).find(Boolean) : "") || "";
 }
 const requestedSlug = Astro.params.slug ?? "";
 const slug = normalizeProfileSlug(requestedSlug);
@@ -57,7 +59,9 @@ try {
       } catch {}
     }
     gallery = [...galleryMap.values()];
-    participant = { name, photo: records.map(imageOf).find(Boolean) ?? gallery[0]?.src ?? "" };
+    const selectedMainPhoto = records.map((record) => validImage(record.primaryPhoto)).find(Boolean);
+    const savedPortrait = records.map((record) => validImage(record.photo)).find(Boolean);
+    participant = { name, photo: selectedMainPhoto || savedPortrait || records.map(imageOf).find(Boolean) || gallery[0]?.src || "" };
     const ids = records.map((item) => String(item.id ?? "")).filter((id) => /^[a-zA-Z0-9._-]{1,100}$/.test(id));
     const pollMap: Record<string, {yes?: number; no?: number}> = {};
     for (let offset = 0; offset < ids.length; offset += 80) {
