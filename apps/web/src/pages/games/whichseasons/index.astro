@@ -1,0 +1,217 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { normalizeProfileName, slugifyProfileName } from "../../../lib/profile-slug";
+
+export const prerender = false;
+const API = "https://api.nukavsevmeste.org";
+type Entry = Record<string, unknown>;
+const hidden = (value: unknown) => value === true || value === 1 || ["true", "1", "yes"].includes(String(value ?? "").trim().toLowerCase());
+const imageUrl = (value: unknown) => {
+  if (typeof value !== "string" || !value.trim()) return "";
+  try { const url = new URL(value); return url.protocol === "https:" ? url.toString() : ""; } catch { return ""; }
+};
+const nameOf = (entry: Entry) => normalizeProfileName(
+  ([entry.firstName ?? entry.first_name, entry.lastName ?? entry.last_name].map(value => String(value ?? "").trim()).filter(Boolean).join(" ")) ||
+  String(entry.fullName ?? entry.name ?? "").trim()
+);
+type GameParticipant = { name: string; slug: string; photo: string; seasons: string[] };
+let participants: GameParticipant[] = [];
+let seasons: string[] = [];
+let unavailable = false;
+try {
+  const response = await fetch(API + "/api/participants", { headers: { accept: "application/json" } });
+  if (!response.ok) throw new Error("Participants unavailable");
+  const data = await response.json() as { participants?: Entry[] };
+  const grouped = new Map<string, { name: string; records: Entry[]; seasons: Set<string> }>();
+  for (const entry of (data.participants ?? []).filter(item => item && !hidden(item.hidden))) {
+    const name = nameOf(entry);
+    const slug = slugifyProfileName(name);
+    const season = String(entry.season ?? "").trim();
+    if (!name || !slug || !season) continue;
+    const group = grouped.get(slug) ?? { name, records: [], seasons: new Set<string>() };
+    group.records.push(entry);
+    group.seasons.add(season);
+    grouped.set(slug, group);
+  }
+  participants = [...grouped.entries()].map(([slug, person]) => ({
+    name: person.name,
+    slug,
+    photo: person.records.map(record => imageUrl(record.primaryPhoto)).find(Boolean) ||
+      person.records.map(record => imageUrl(record.photo)).find(Boolean) ||
+      person.records.flatMap(record => Array.isArray(record.photos) ? record.photos : []).map(imageUrl).find(Boolean) || "",
+    seasons: [...person.seasons].sort((a, b) => Number(a) - Number(b) || a.localeCompare(b, "ru", { numeric: true }))
+  })).filter(person => person.seasons.length > 0);
+  seasons = [...new Set(participants.flatMap(person => person.seasons))]
+    .sort((a, b) => Number(a) - Number(b) || a.localeCompare(b, "ru", { numeric: true }));
+} catch (error) {
+  unavailable = true;
+  console.error("Which seasons game unavailable", error);
+}
+const canonical = "https://nukavsevmeste.org/games/whichseasons/";
+const title = "В каких сезонах участвовал? — игра | Ну-ка, все вместе!";
+const description = "Угадайте, в каких сезонах шоу «Ну-ка, все вместе!» участвовали разные исполнители.";
+const gameData = JSON.stringify({ participants, seasons }).replace(/</g, "\\u003c");
+---
+<BaseLayout title={title} description={description} canonical={canonical}>
+  <main class="game-page">
+    <header class="page-header">
+      <a class="brand" href="/">НУ-КА, ВСЕ ВМЕСТЕ!</a>
+      <nav aria-label="Основная навигация"><a href="/seasons/">Сезоны</a><a href="/profiles/">Участники</a><a href="/rating/">Рейтинг</a><a href="/games/">Игры</a></nav>
+    </header>
+    <div class="breadcrumbs"><a href="/">Главная</a><span>/</span><a href="/games/">Игры</a><span>/</span><span>В каких сезонах участвовал?</span></div>
+    <section class="game-intro">
+      <span class="eyebrow">ИГРА · УГАДАЙ СЕЗОНЫ</span>
+      <h1>В каких сезонах <em>участвовал?</em></h1>
+      <p>Вспомните историю шоу! Посмотрите на участника и отметьте все сезоны, в которых он выступал. За полностью правильный ответ вы получите одно очко. Ошибка завершит игру.</p>
+    </section>
+    <section class="game-shell" aria-label="Игра «В каких сезонах участвовал?»">
+      <div class="start-panel" id="start-panel">
+        <div class="start-emblem" aria-hidden="true">№</div>
+        <h2>Проверим, насколько хорошо вы знаете участников?</h2>
+        {unavailable ? <p class="message">Не удалось загрузить список участников. Попробуйте обновить страницу позже.</p> : participants.length < 2 || seasons.length < 2 ? <p class="message">Пока недостаточно данных для запуска игры.</p> : <p>Выбирайте все подходящие сезоны. Порядок нажатия не имеет значения.</p>}
+        <button class="gold-button" id="start-game" type="button" disabled={unavailable || participants.length < 2 || seasons.length < 2}>НАЧАТЬ ИГРУ</button>
+        <span class="availability">{participants.length ? participants.length + " участников · " + seasons.length + " сезонов" : "Список участников пока недоступен"}</span>
+      </div>
+      <div class="play-panel" id="play-panel" hidden>
+        <div class="scorebar"><div><span class="meta-label">ВАШ СЧЁТ</span><strong id="points">0</strong></div><div><span class="meta-label">УЧАСТНИК</span><strong id="round">1</strong></div></div>
+        <h2>В каких сезонах выступал этот участник?</h2>
+        <div class="person-card">
+          <div class="person-photo"><img id="person-image" alt="" /><span id="person-initials"></span></div>
+          <strong id="person-name"></strong>
+        </div>
+        <p class="instruction">Отметьте все сезоны, затем нажмите «ПРОВЕРИТЬ ОТВЕТ».</p>
+        <div class="season-options" id="season-options" aria-label="Выберите сезоны"></div>
+        <button class="gold-button check-button" id="check-answer" type="button">ПРОВЕРИТЬ ОТВЕТ</button>
+        <div class="feedback" id="feedback" aria-live="polite" hidden></div>
+        <button class="gold-button next-button" id="next-round" type="button" hidden>СЛЕДУЮЩИЙ УЧАСТНИК</button>
+        <button class="restart-button" id="restart-game" type="button" hidden>НАЧАТЬ ЗАНОВО</button>
+      </div>
+    </section>
+    <footer class="page-footer"><a class="brand" href="/">НУ-КА, ВСЕ ВМЕСТЕ!</a><span>НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</span><a href="/games/">ВСЕ ИГРЫ</a></footer>
+  </main>
+  <script type="application/json" id="which-seasons-data" set:html={gameData} />
+</BaseLayout>
+<script>
+  type Participant = { name:string; slug:string; photo:string; seasons:string[] };
+  const dataNode=document.querySelector<HTMLScriptElement>("#which-seasons-data");
+  const payload=dataNode?JSON.parse(dataNode.textContent||"{}") as {participants:Participant[];seasons:string[]}:{participants:[],seasons:[]};
+  const participants=payload.participants;
+  const seasons=payload.seasons;
+  const startPanel=document.querySelector<HTMLElement>("#start-panel");
+  const playPanel=document.querySelector<HTMLElement>("#play-panel");
+  const startButton=document.querySelector<HTMLButtonElement>("#start-game");
+  const checkButton=document.querySelector<HTMLButtonElement>("#check-answer");
+  const nextButton=document.querySelector<HTMLButtonElement>("#next-round");
+  const restartButton=document.querySelector<HTMLButtonElement>("#restart-game");
+  const options=document.querySelector<HTMLElement>("#season-options");
+  const pointsNode=document.querySelector<HTMLElement>("#points");
+  const roundNode=document.querySelector<HTMLElement>("#round");
+  const personName=document.querySelector<HTMLElement>("#person-name");
+  const personImage=document.querySelector<HTMLImageElement>("#person-image");
+  const personInitials=document.querySelector<HTMLElement>("#person-initials");
+  const feedback=document.querySelector<HTMLElement>("#feedback");
+  let points=0,round=1,current:Participant|null=null,queue:Participant[]=[],selected=new Set<string>(),locked=false,lastSlug="";
+  const shuffle=<T,>(items:T[]):T[]=>{const copy=[...items];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;};
+  const initials=(name:string)=>name.split(/\\s+/).slice(0,2).map(part=>part[0]||"").join("").toLocaleUpperCase("ru");
+  const makeQueue=()=>{queue=shuffle(participants);if(queue.length>1&&queue[0].slug===lastSlug)[queue[0],queue[1]]=[queue[1],queue[0]];};
+  const renderOptions=()=>{
+    if(!options)return;
+    options.replaceChildren();
+    seasons.forEach(season=>{
+      const button=document.createElement("button");
+      button.type="button";button.className="season-option";button.textContent="СЕЗОН "+season;
+      button.setAttribute("aria-pressed","false");
+      button.addEventListener("click",()=>{
+        if(locked)return;
+        if(selected.has(season)){selected.delete(season);button.classList.remove("selected");button.setAttribute("aria-pressed","false");}
+        else{selected.add(season);button.classList.add("selected");button.setAttribute("aria-pressed","true");}
+      });
+      options.append(button);
+    });
+  };
+  const showQuestion=()=>{
+    if(!queue.length)makeQueue();
+    current=queue.shift()||null;
+    if(!current)return;
+    lastSlug=current.slug;selected.clear();locked=false;
+    if(personName)personName.textContent=current.name;
+    if(personImage){personImage.hidden=!current.photo;personImage.src=current.photo||"";personImage.alt=current.photo?"Фотография участника "+current.name:"";personImage.onerror=()=>{personImage.hidden=true;if(personInitials)personInitials.hidden=false;};}
+    if(personInitials){personInitials.textContent=initials(current.name);personInitials.hidden=Boolean(current.photo);}
+    renderOptions();
+    if(pointsNode)pointsNode.textContent=String(points);
+    if(roundNode)roundNode.textContent=String(round);
+    if(feedback)feedback.hidden=true;
+    if(checkButton)checkButton.hidden=false;
+    if(nextButton)nextButton.hidden=true;
+    if(restartButton)restartButton.hidden=true;
+  };
+  const start=()=>{
+    points=0;round=1;lastSlug="";makeQueue();
+    if(startPanel)startPanel.hidden=true;
+    if(playPanel)playPanel.hidden=false;
+    showQuestion();
+  };
+  const finishWrong=()=>{
+    locked=true;
+    if(options)options.querySelectorAll<HTMLButtonElement>("button").forEach(button=>button.disabled=true);
+    if(checkButton)checkButton.hidden=true;
+    if(feedback){feedback.hidden=false;feedback.className="feedback game-over";feedback.textContent="Неверно! Правильный ответ: сезоны "+current!.seasons.join(", ")+". Ваш итоговый счёт: "+points+".";}
+    if(restartButton)restartButton.hidden=false;
+  };
+  const check=()=>{
+    if(locked||!current)return;
+    locked=true;
+    const correct=[...selected].sort((a,b)=>Number(a)-Number(b));
+    const expected=[...current.seasons].sort((a,b)=>Number(a)-Number(b));
+    const isCorrect=correct.length===expected.length&&correct.every((value,index)=>value===expected[index]);
+    if(isCorrect){
+      points++;round++;
+      if(options)options.querySelectorAll<HTMLButtonElement>("button").forEach(button=>button.disabled=true);
+      if(feedback){feedback.hidden=false;feedback.className="feedback success";feedback.textContent="Верно! "+current.name участвовал(а) в сезонах: "+expected.join(", ")+". +1 балл.";}
+      if(pointsNode)pointsNode.textContent=String(points);
+      if(checkButton)checkButton.hidden=true;
+      if(nextButton)nextButton.hidden=false;
+    }else finishWrong();
+  };
+  startButton?.addEventListener("click",start);
+  checkButton?.addEventListener("click",check);
+  nextButton?.addEventListener("click",showQuestion);
+  restartButton?.addEventListener("click",start);
+</script>
+<style>
+  .game-page{width:min(1180px,calc(100% - 64px));min-height:calc(100vh - 42px);margin:auto;padding:25px 0 50px;color:#f8f4ed}
+  .page-header{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:4px 0 21px;border-bottom:1px solid rgba(216,187,133,.3)}
+  .brand{color:#fff;text-decoration:none;font-size:15px;font-weight:900;letter-spacing:.12em;white-space:nowrap}
+  .page-header nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:22px}.page-header nav a{color:#ded5c9;text-decoration:none;font-size:12px;font-weight:800}.page-header nav a:hover{color:#ffe0a0}
+  .breadcrumbs{display:flex;flex-wrap:wrap;gap:10px;margin:25px 0;color:#bcb2a8;font-size:11px}.breadcrumbs a{color:#e2c58d;text-decoration:none}
+  .game-intro{padding:clamp(35px,6vw,66px) 0 30px}.eyebrow{color:#f0cb82;font-size:11px;font-weight:900;letter-spacing:.18em}
+  h1{margin:14px 0;color:#fff;font:500 clamp(42px,7vw,70px)/1.02 Georgia,serif}h1 em{color:#f2cf8b;font-weight:400}
+  .game-intro p{max-width:760px;color:#e1d9d1;font-size:15px;line-height:1.8}
+  .game-shell{min-height:430px;padding:clamp(20px,4vw,42px);border:1px solid rgba(235,198,116,.5);border-radius:16px;background:radial-gradient(ellipse at 50% 0,rgba(190,143,72,.2),transparent 50%),linear-gradient(145deg,#28232d,#19161e);box-shadow:0 22px 65px rgba(0,0,0,.28)}
+  [hidden]{display:none!important}
+  .start-panel{display:flex;align-items:center;flex-direction:column;text-align:center;padding:14px 0}
+  .start-emblem{display:grid;place-items:center;width:100px;height:100px;margin:5px 0 22px;border:2px solid #e7c47e;border-radius:50%;background:#49351f;color:#fff0c7;font:700 56px Georgia,serif}
+  .start-panel h2,.play-panel>h2{margin:0;color:#fff;font-size:clamp(23px,3vw,31px);font-weight:900;text-align:center}
+  .start-panel p{max-width:620px;margin:13px 0 24px;color:#e5ddd4;font-size:15px;line-height:1.7}
+  .message{color:#ffe0a0!important;font-weight:800}.availability{margin-top:16px;color:#cfc5b9;font-size:12px;font-weight:700}
+  .gold-button{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border:2px solid #ffe0a0;border-radius:9px;background:linear-gradient(105deg,#c18b3d,#f1d28e 52%,#c18b3d);box-shadow:0 5px 20px rgba(190,143,72,.25);color:#21170b;font-size:13px;font-weight:1000;letter-spacing:.1em;text-decoration:none;cursor:pointer}
+  .gold-button:hover{filter:brightness(1.1)}.gold-button:focus-visible,.season-option:focus-visible,.restart-button:focus-visible{outline:3px solid #fff;outline-offset:4px}.gold-button:disabled{opacity:.5;cursor:not-allowed}
+  .scorebar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;padding:14px 18px;border:1px solid rgba(235,198,116,.4);border-radius:10px;background:#151219}
+  .scorebar>div{display:flex;align-items:center;gap:12px}.meta-label{color:#e3c78f;font-size:11px;font-weight:900;letter-spacing:.13em}.scorebar strong{color:#fff;font-size:25px;font-weight:900}
+  .play-panel>h2{font-size:clamp(22px,3vw,29px);text-align:center}
+  .person-card{display:flex;align-items:center;flex-direction:column;gap:15px;margin:26px auto 20px;text-align:center}
+  .person-photo{position:relative;display:grid;place-items:center;width:min(230px,65vw);aspect-ratio:1/1;overflow:hidden;border:2px solid #d9b66e;border-radius:13px;background:linear-gradient(135deg,#59452d,#28212d);box-shadow:0 12px 35px rgba(0,0,0,.3)}
+  .person-photo img{width:100%;height:100%;object-fit:cover}.person-photo span{color:#fff0c7;font:500 58px Georgia,serif}.person-card strong{color:#fff;font-size:clamp(21px,3vw,28px);font-weight:900}
+  .instruction{margin:18px 0;color:#e0d8ce;text-align:center;font-size:14px;font-weight:600}
+  .season-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;max-width:850px;margin:0 auto}
+  .season-option{min-height:58px;padding:12px 10px;border:1px solid #8c7552;border-radius:9px;background:#211c22;color:#f4e6ca;font-size:13px;font-weight:900;letter-spacing:.06em;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}
+  .season-option:hover:not(:disabled){transform:translateY(-2px);border-color:#f1cf8a}.season-option.selected{border-color:#ffe0a0;background:linear-gradient(110deg,#a87531,#e2bd75);color:#21170b;box-shadow:0 4px 16px rgba(190,143,72,.2)}
+  .season-option:disabled{cursor:default;opacity:1}
+  .check-button,.next-button{display:flex;margin:24px auto 0}.feedback{margin:22px 0 0;padding:17px 19px;border:1px solid #c9a96c;border-radius:9px;background:#29221b;color:#fff0cf;font-size:15px;font-weight:800;line-height:1.65}
+  .feedback.success{border-color:#80d6a0;background:#173a29;color:#d5ffe2}.feedback.game-over{border-color:#ff8585;background:#491f25;color:#ffe0e0}
+  .restart-button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;margin:20px auto 0;padding:0 24px;border:2px solid #e6c27e;border-radius:8px;background:#30251a;color:#fff0c7;font-size:12px;font-weight:900;letter-spacing:.1em;cursor:pointer}
+  .page-footer{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:55px;padding-top:20px;border-top:1px solid rgba(216,187,133,.25)}
+  .page-footer>span,.page-footer>a:last-child{color:#c9beb2;font-size:10px;font-weight:800;letter-spacing:.12em;text-decoration:none}
+  @media(max-width:760px){.game-page{width:calc(100% - 36px)}.page-header{align-items:flex-start;flex-direction:column}.page-header nav{justify-content:flex-start;gap:13px 18px}.game-shell{padding:18px}.season-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.season-option{min-height:52px;font-size:12px}.page-footer{flex-wrap:wrap}.page-footer .brand{width:100%}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
