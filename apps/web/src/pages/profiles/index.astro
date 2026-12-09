@@ -29,7 +29,7 @@ const description="Каталог участников шоу «Ну-ка, вс�
 ---
 <BaseLayout title={title} description={description} canonical="https://v3.nukavsevmeste.org/profiles/">
  <main class="directory">
-  <header><a class="brand" href="/"> НУ-КА, ВСЕ ВМЕСТЕ!</a><nav><a href="/">Главная</a><a href="/rating/">Рейтинг зрителей</a></nav></header>
+  <header><a class="brand" href="/"> НУ-КА, ВСЕ ВМЕСТЕ!</a><nav><a href="/">Главная</a><a href="/rating/">Рейтинг зрителей</a><a href="/games/">Игры</a></nav></header>
   <section class="hero"><span class="eyebrow">АРХИВ ШОУ</span><h1>Участники <em>проекта.</em></h1><p>Истории выступлений, песни, оценки и статистика участников шоу «Ну-ка, все вместе!».</p><div class="count">{people.length ? people.length+" участников в архиве" : "Каталог участников"}</div></section>
   {unavailable ? <div class="empty">Каталог временно недоступен. Попробуйте обновить страницу позже.</div> : <>
    <section class="directory-tools" aria-label="Поиск и сортировка участников">
