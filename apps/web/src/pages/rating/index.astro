@@ -380,14 +380,14 @@ const description = "Народный рейтинг участников шоу
       text-decoration: none;
     }
     .rating-brand-mark, .footer-mark {
-      display: grid;
-      place-items: center;
+      display: block;
       width: 38px;
       height: 38px;
-      border: 1px solid rgba(224,195,139,.78);
-      color: #e3c58d;
-      font: 600 21px Georgia, serif;
-      transform: rotate(45deg);
+      flex: 0 0 auto;
+      object-fit: contain;
+      object-position: center;
+      border: 0;
+      transform: none;
     }
     .rating-brand-mark { flex: 0 0 38px; }
     .rating-brand-copy { display: grid; gap: 4px; }
@@ -827,7 +827,7 @@ const description = "Народный рейтинг участников шоу
       .rating-page { width: calc(100% - 38px); padding-bottom: 24px; }
       .rating-header { min-height: 76px; gap: 10px; }
       .rating-brand { gap: 9px; }
-      .rating-brand-mark { width: 31px; height: 31px; flex-basis: 31px; font-size: 17px; }
+      .rating-brand-mark { width: 31px; height: 31px; flex-basis: 31px; }
       .rating-brand-copy strong { font-size: 8px; }
       .rating-brand-copy small { font-size: 6px; }
       .rating-nav { gap: 13px; }
