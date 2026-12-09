@@ -16,3 +16,5 @@ database_id = "bf8fc82a-aa4d-486f-8969-fc6183ea1edb"
 [[r2_buckets]]
 binding = "IMAGES"
 bucket_name = "nukavsevmeste-images"
+
+# Cloudflare Access JWT validation is enforced in worker/src/index.js.
