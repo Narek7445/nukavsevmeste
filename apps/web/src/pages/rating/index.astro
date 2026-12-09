@@ -190,9 +190,10 @@ const description = "Народный рейтинг участников шоу
                 '<span class="rank-tag">' + person.seasons.length + ' ' + seasonWord + '</span>' +
                 '<span class="rank-tag rank-tag-yes">' + formatNumber(person.yes) + ' ДА</span>' +
                 '<span class="rank-tag">' + formatNumber(person.no) + ' «Нет»</span>' +
-                '<span class="rank-tag rank-tag-rating">' + percent(person) + '%</span>' +
               '</span>' +
-              '<span class="rank-progress"><span style="width:' + (person.yes / maxVotes * 100) + '%"></span></span>' +
+            '</span>' +
+            '<span class="rank-rating-ring" style="--rating:' + percent(person) + '" role="img" aria-label="Поддержка ' + percent(person) + '%">' +
+              '<span>' + percent(person) + '%</span>' +
             '</span>' +
           '</a>';
         }).join("");
@@ -668,10 +669,34 @@ const description = "Народный рейтинг участников шоу
       font-variant-numeric: tabular-nums;
     }
     .rank-tag-yes { color: #f4d79e; border-color: rgba(220,184,119,.5); background: rgba(153,111,48,.18); }
-    .rank-tag-rating { color: #fff0d0; border-color: rgba(239,211,160,.48); background: rgba(184,140,82,.2); }
-    .rank-progress, .performance-progress { display: block; height: 4px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.1); }
-    .rank-progress { width: min(100%,440px); margin-top: 1px; }
-    .rank-progress span, .performance-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#b88c52,#e9ca8e); }
+    .rank-rating-ring {
+      --rating: 0;
+      display: grid;
+      place-items: center;
+      width: 54px;
+      height: 54px;
+      flex: 0 0 54px;
+      border-radius: 50%;
+      background: conic-gradient(#e5c17f calc(var(--rating) * 1%), rgba(255,255,255,.11) 0);
+      position: relative;
+      isolation: isolate;
+    }
+    .rank-rating-ring::before {
+      position: absolute;
+      z-index: -1;
+      inset: 4px;
+      border-radius: inherit;
+      background: #211c25;
+      content: "";
+    }
+    .rank-rating-ring > span {
+      color: #f0d39a;
+      font: 800 12px/1 "Manrope",sans-serif;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 1px 8px rgba(0,0,0,.55);
+    }
+    .performance-progress { display: block; height: 6px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.1); }
+    .performance-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#b88c52,#e9ca8e); }
     .rating-empty {
       padding: 36px 25px;
       border: 1px dashed rgba(216,187,133,.35);
@@ -776,7 +801,6 @@ const description = "Народный рейтинг участников шоу
       .leaders-grid { gap: 10px; }
       .leader-card { padding-inline: 12px; }
       .ranking-row { grid-template-columns: 40px minmax(0,1fr) minmax(110px,auto); gap: 12px; }
-      .rank-data strong { font-size: 16px; }
     }
     @media (max-width: 600px) {
       .rating-page { width: calc(100% - 38px); padding-bottom: 24px; }
@@ -802,7 +826,10 @@ const description = "Народный рейтинг участников шоу
       .leader-name { margin-bottom: 10px; font-size: 17px; }
       .leader-tags { gap: 5px; }
       .leader-tag { min-height: 24px; padding: 5px 7px; font-size: 8px; }
-      .ranking-row { grid-template-columns: 34px minmax(0,1fr); gap: 10px; padding: 13px 11px; }
+      .ranking-row { grid-template-columns: 30px minmax(0,1fr) 46px; gap: 9px; padding: 13px 10px; }
+      .rank-rating-ring { width: 44px; height: 44px; flex-basis: 44px; }
+      .rank-rating-ring::before { inset: 3px; }
+      .rank-rating-ring > span { font-size: 10px; }
       .rank-number { width: 30px; height: 30px; font-size: 10px; }
       .rank-name { font-size: 12px; }
       .rating-empty { padding: 28px 16px; }
