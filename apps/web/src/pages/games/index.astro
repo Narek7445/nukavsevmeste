@@ -39,6 +39,15 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
           <a class="play-button" href="/games/guessperformace/"><span>ИГРАТЬ</span><span aria-hidden="true">↗</span></a>
         </div>
       </article>
+      <article class="game-card">
+        <div class="game-art odd-art" aria-hidden="true"><span class="odd-art-number">3 + 1</span><span class="art-caption">НАЙДИ ЛИШНЕГО</span></div>
+        <div class="game-content">
+          <span class="game-category">ЛОГИКА И ЗНАНИЕ ШОУ</span>
+          <h2>Кто лишний?</h2>
+          <p>Четыре участника, одно условие. Трое подходят, а один отличается. Найдите лишнего в каждом раунде и наберите максимум очков.</p>
+          <a class="play-button" href="/games/whoisodd/"><span>ИГРАТЬ</span><span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
     </section>
     <footer class="page-footer"><a class="brand" href="/">НУ-КА, ВСЕ ВМЕСТЕ!</a><span>НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</span><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">НАВЕРХ</a></footer>
   </main>
@@ -58,6 +67,7 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
   .game-card:hover{transform:translateY(-4px);border-color:rgba(226,190,124,.58)}
   .game-art{position:relative;display:grid;place-items:center;min-height:190px;overflow:hidden;background:radial-gradient(circle at 50% 42%,rgba(218,174,94,.25),transparent 34%),linear-gradient(125deg,#473329,#211b25 70%);border-bottom:1px solid rgba(216,187,133,.2)}
   .score-art{grid-template-columns:auto auto auto;gap:18px;background:radial-gradient(circle at 50% 42%,rgba(218,174,94,.25),transparent 34%),linear-gradient(125deg,#473329,#211b25 70%)}
+  .odd-art{background:radial-gradient(circle at 50% 42%,rgba(218,174,94,.25),transparent 34%),linear-gradient(125deg,#473329,#211b25 70%)}.odd-art-number{position:relative;z-index:1;color:#f2d59d;font:500 68px/.9 Georgia,serif;text-shadow:0 0 35px rgba(226,183,103,.3)}
   .season-art{background:radial-gradient(circle at 50% 42%,rgba(218,174,94,.25),transparent 34%),linear-gradient(125deg,#473329,#211b25 70%)}.season-art-number{position:relative;z-index:1;color:#f2d59d;font:500 76px/.9 Georgia,serif;text-shadow:0 0 35px rgba(226,183,103,.3)}
   .score-art-left,.score-art-right{position:relative;z-index:1;color:#f2d59d;font:500 64px/.9 Georgia,serif;text-shadow:0 0 30px rgba(226,183,103,.3)}
   .score-art-vs{position:relative;z-index:2;padding:7px 9px;border:1px solid rgba(244,213,157,.55);border-radius:6px;background:#241d22;color:#ffe8b6;font-size:10px;font-weight:900;letter-spacing:.14em}
