@@ -10,10 +10,12 @@ type PerformanceCard = {
   name: string; photo: string; song: string; score: number | null;
   battle: boolean; slug: string; initials: string; scoreClass: string;
 };
-type EpisodeGroup = { episode: string; episodeNumber: string; entries: ArchiveEntry[]; guests: Guest[]; cards: PerformanceCard[] };
+type EpisodeGroup = { season: string; episode: string; episodeNumber: string; entries: ArchiveEntry[]; guests: Guest[]; cards: PerformanceCard[] };
 
 const API = "https://api.nukavsevmeste.org";
 const requestedSeason = String(Astro.url.searchParams.get("season") ?? "").trim();
+const requestedQuery = String(Astro.url.searchParams.get("q") ?? "").trim();
+const showAllSeasons = requestedSeason.toLowerCase() === "all";
 
 function isTrue(value: unknown): boolean {
   return value === true || value === 1 ||
@@ -109,22 +111,24 @@ try {
   seasons = [...new Set(entries.map((entry) => String(entry.season ?? "").trim()).filter(Boolean))]
     .sort(seasonCompare);
 
-  selectedSeason = seasons.find((season) =>
+  selectedSeason = showAllSeasons ? "all" : seasons.find((season) =>
     season.toLocaleLowerCase("ru").replace(/ё/g, "е") === requestedSeason.toLocaleLowerCase("ru").replace(/ё/g, "е")
   ) ?? seasons[0] ?? "";
 
   if (selectedSeason) {
-    const selectedEntries = entries.filter((entry) => String(entry.season ?? "").trim() === selectedSeason);
-    const grouped = new Map<string, ArchiveEntry[]>();
+    const selectedEntries = entries.filter((entry) => showAllSeasons || String(entry.season ?? "").trim() === selectedSeason);
+    const grouped = new Map<string, { season: string; episode: string; entries: ArchiveEntry[] }>();
     for (const entry of selectedEntries) {
+      const season = String(entry.season ?? "").trim();
       const episode = String(entry.episode ?? "").trim() || "Выпуск не указан";
-      const list = grouped.get(episode) ?? [];
-      list.push(entry);
-      grouped.set(episode, list);
+      const key = season + "|||" + episode;
+      const group = grouped.get(key) ?? { season, episode, entries: [] };
+      group.entries.push(entry);
+      grouped.set(key, group);
     }
-    groups = [...grouped.entries()]
-      .sort(([a], [b]) => episodeCompare(a, b))
-      .map(([episode, episodeEntries]) => {
+    groups = [...grouped.values()]
+      .sort((a, b) => seasonCompare(a.season, b.season) || episodeCompare(a.episode, b.episode))
+      .map(({ season, episode, entries: episodeEntries }) => {
         const rawGuests = Array.isArray(episodeEntries[0]?.starGuests) ? episodeEntries[0].starGuests : [];
         const guests = rawGuests.map((guest) => ({
           name: String((guest as Record<string, unknown>)?.name ?? "").trim(),
@@ -148,6 +152,7 @@ try {
           };
         });
         return {
+          season,
           episode,
           entries: episodeEntries,
           guests,
@@ -162,7 +167,7 @@ try {
 }
 
 const selectedEntries = selectedSeason
-  ? entries.filter((entry) => String(entry.season ?? "").trim() === selectedSeason)
+  ? entries.filter((entry) => showAllSeasons || String(entry.season ?? "").trim() === selectedSeason)
   : [];
 const participantCount = new Set(selectedEntries.map(fullName).filter(Boolean).map((name) =>
   name.toLocaleLowerCase("ru").replace(/ё/g, "е")
@@ -170,10 +175,10 @@ const participantCount = new Set(selectedEntries.map(fullName).filter(Boolean).m
 const performanceCount = selectedEntries.length;
 const canonical = "https://nukavsevmeste.org/seasons/" + (selectedSeason ? "?season=" + encodeURIComponent(selectedSeason) : "");
 const pageTitle = selectedSeason
-  ? seasonLabel(selectedSeason) + " — все выпуски и выступления | Ну-ка, все вместе!"
+  ? (showAllSeasons ? "Все сезоны" : seasonLabel(selectedSeason)) + " — все выпуски и выступления | Ну-ка, все вместе!"
   : "Сезоны и выступления — Ну-ка, все вместе! | Фан-архив";
 const description = selectedSeason
-  ? "Все выпуски " + seasonLabel(selectedSeason) + " шоу «Ну-ка, все вместе!»: " + groups.length + " выпусков, " + performanceCount + " выступлений, песни участников и оценки."
+  ? (showAllSeasons ? "Все сезоны" : "Все выпуски " + seasonLabel(selectedSeason)) + " шоу «Ну-ка, все вместе!»: " + groups.length + " выпусков, " + performanceCount + " выступлений, песни участников и оценки."
   : "Архив сезонов шоу «Ну-ка, все вместе!»: выпуски, выступления участников, песни и оценки.";
 const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
 ---
@@ -212,22 +217,25 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
           <select id="season-select" name="season" disabled={seasons.length === 0}>
             {seasons.length === 0 ? (
               <option value="">Сезоны не найдены</option>
-            ) : seasons.map((season) => (
+            ) : <>
+              <option value="all" selected={showAllSeasons}>Все сезоны</option>
+              {seasons.map((season) => (
               <option value={season} selected={season === selectedSeason}>
                 {seasonLabel(season)}
               </option>
-            ))}
+              ))}
+            </>}
           </select>
         </div>
       </form>
       <div class="participant-search">
         <label for="participant-search-input">НАЙТИ УЧАСТНИКА</label>
-        <input id="participant-search-input" type="search" placeholder="Имя или фамилия" autocomplete="off" />
-        <p id="participant-search-status" aria-live="polite">Показаны все выступления выбранного сезона.</p>
+        <input id="participant-search-input" type="search" name="q" value={requestedQuery} placeholder="Имя или фамилия" autocomplete="off" />
+        <p id="participant-search-status" aria-live="polite">{requestedQuery ? "Поиск: " + requestedQuery : "Показаны все выступления выбранного сезона."}</p>
       </div>
       <div class="season-summary">
         <strong>{number(performanceCount)}</strong>
-        <span>выступлений в сезоне</span>
+        <span>{showAllSeasons ? "выступлений во всех сезонах" : "выступлений в сезоне"}</span>
       </div>
     </section>
 
@@ -252,13 +260,13 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
         <section class="archive-heading">
           <div>
             <span class="eyebrow">АРХИВ СЕЗОНА</span>
-            <h2>{seasonLabel(selectedSeason)} <em>в деталях.</em></h2>
+            <h2>{showAllSeasons ? "Все сезоны" : seasonLabel(selectedSeason)} <em>в деталях.</em></h2>
             <p>{groups.length} {countWord(groups.length, "выпуск", "выпуска", "выпусков")} · {participantCount} {countWord(participantCount, "участник", "участника", "участников")} · {performanceCount} {countWord(performanceCount, "выступление", "выступления", "выступлений")}</p>
           </div>
         </section>
 
         {groups.map((group, groupIndex) => (
-          <section class="episode-section" id={"episode-" + groupIndex} data-episode={group.episode}>
+          <section class="episode-section" id={"episode-" + groupIndex} data-episode={group.episode} data-season={group.season}>
             <header class="episode-heading">
               <span class="episode-number">{group.episodeNumber}</span>
               <div class="episode-title-wrap">
@@ -291,7 +299,7 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
                   <div class="card-body">
                     <div class="card-meta">
                       <span>{card.battle ? "БАТТЛ" : "ВЫСТУПЛЕНИЕ"}</span>
-                      <span>{seasonLabel(selectedSeason)}</span>
+                      <span>{seasonLabel(group.season)}</span>
                     </div>
                     <h4>{card.name}</h4>
                     <div class="song-block">
@@ -330,7 +338,7 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
   const participantStatus = document.querySelector<HTMLElement>("#participant-search-status");
   const participantEmpty = document.querySelector<HTMLElement>("#participant-search-empty");
   const normalizeName = (value: string) => value.trim().toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/\s+/g, " ");
-  participantSearch?.addEventListener("input", () => {
+  const applyParticipantSearch = () => {
     const query = normalizeName(participantSearch.value);
     const cards = Array.from(document.querySelectorAll<HTMLElement>(".performance-card[data-participant-name]"));
     let visible = 0;
@@ -348,7 +356,9 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
       ? "Найдено выступлений: " + visible + ". Поиск выполняется в выбранном сезоне."
       : "Показаны все выступления выбранного сезона.";
     if (participantEmpty) participantEmpty.hidden = !query || visible > 0;
-  });
+  };
+  participantSearch?.addEventListener("input", applyParticipantSearch);
+  if (participantSearch?.value) applyParticipantSearch();
 
   const requestedEpisode = new URLSearchParams(window.location.search).get("episode");
   if (requestedEpisode) {
