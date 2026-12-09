@@ -185,12 +185,14 @@ const description = "Народный рейтинг участников шоу
             '<span class="rank-number">' + String(index + 1).padStart(2, "0") + '</span>' +
             '<span class="rank-main">' +
               '<span class="rank-name">' + escapeHtml(person.name) + '</span>' +
-              '<span class="rank-meta">' + person.performancesCount + ' ' + performanceWord + ' · ' + person.seasons.length + ' ' + seasonWord + '</span>' +
+              '<span class="rank-tags">' +
+                '<span class="rank-tag">' + person.performancesCount + ' ' + performanceWord + '</span>' +
+                '<span class="rank-tag">' + person.seasons.length + ' ' + seasonWord + '</span>' +
+                '<span class="rank-tag rank-tag-yes">' + formatNumber(person.yes) + ' ДА</span>' +
+                '<span class="rank-tag">' + formatNumber(person.no) + ' «Нет»</span>' +
+                '<span class="rank-tag rank-tag-rating">' + percent(person) + '%</span>' +
+              '</span>' +
               '<span class="rank-progress"><span style="width:' + (person.yes / maxVotes * 100) + '%"></span></span>' +
-            '</span>' +
-            '<span class="rank-data">' +
-              '<strong>' + formatNumber(person.yes) + ' <small>ДА</small></strong>' +
-              '<span>' + formatNumber(person.no) + ' «Нет» · ' + percent(person) + '%</span>' +
             '</span>' +
           '</a>';
         }).join("");
@@ -649,16 +651,27 @@ const description = "Народный рейтинг участников шоу
       font: 800 12px "Manrope", sans-serif;
       font-variant-numeric: tabular-nums;
     }
-    .rank-main { display: grid; gap: 5px; min-width: 0; }
+    .rank-main { display: grid; gap: 8px; min-width: 0; }
     .rank-name { color: #f0d39a; font: 800 15px/1.3 "Manrope", sans-serif; overflow-wrap: anywhere; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
-    .rank-meta { color: #d0c6ba; font-size: 11px; font-weight: 600; }
+    .rank-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+    .rank-tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 25px;
+      padding: 5px 9px;
+      border: 1px solid rgba(239,211,160,.3);
+      border-radius: 999px;
+      color: #e9dfd2;
+      background: rgba(14,12,17,.48);
+      font: 700 10px/1.2 "DM Sans",sans-serif;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .rank-tag-yes { color: #f4d79e; border-color: rgba(220,184,119,.5); background: rgba(153,111,48,.18); }
+    .rank-tag-rating { color: #fff0d0; border-color: rgba(239,211,160,.48); background: rgba(184,140,82,.2); }
     .rank-progress, .performance-progress { display: block; height: 4px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.1); }
-    .rank-progress { width: min(100%,440px); margin-top: 3px; }
+    .rank-progress { width: min(100%,440px); margin-top: 1px; }
     .rank-progress span, .performance-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#b88c52,#e9ca8e); }
-    .rank-data { display: grid; justify-items: end; gap: 5px; min-width: 0; text-align: right; }
-    .rank-data strong { color: #f0d39a; font: 800 19px "Manrope",sans-serif; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .rank-data small { color: #c7b18d; font-size: 8px; letter-spacing: .12em; }
-    .rank-data > span { color: #ded4c8; font-size: 10px; font-weight: 600; white-space: nowrap; }
     .rating-empty {
       padding: 36px 25px;
       border: 1px dashed rgba(216,187,133,.35);
@@ -792,10 +805,6 @@ const description = "Народный рейтинг участников шоу
       .ranking-row { grid-template-columns: 34px minmax(0,1fr); gap: 10px; padding: 13px 11px; }
       .rank-number { width: 30px; height: 30px; font-size: 10px; }
       .rank-name { font-size: 12px; }
-      .rank-meta { font-size: 9px; }
-      .rank-data { grid-column: 2; grid-template-columns: 1fr; justify-items: start; text-align: left; gap: 3px; }
-      .rank-data strong { font-size: 16px; }
-      .rank-data > span { font-size: 8px; }
       .rating-empty { padding: 28px 16px; }
       .rating-note { margin-top: 28px; padding: 15px; }
       .rating-note p { font-size: 9px; }
