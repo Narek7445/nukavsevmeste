@@ -31,9 +31,26 @@ const pageUrl = canonical ?? new URL(Astro.url.pathname, "https://nukavsevmeste.
     <title>{title}</title>
   </head>
   <body>
-    <div class="fan-disclaimer" role="note">
-      Сайт не является официальным сайтом шоу «Ну-ка, все вместе!»
+    <div class="fan-disclaimer" id="fan-disclaimer" role="note">
+      <span>Сайт не является официальным сайтом шоу «Ну-ка, все вместе!»</span>
+      <button class="fan-disclaimer-close" id="fan-disclaimer-close" type="button" aria-label="Скрыть уведомление" title="Скрыть уведомление">×</button>
     </div>
+    <script is:inline>
+      (() => {
+        const notice = document.getElementById("fan-disclaimer");
+        const close = document.getElementById("fan-disclaimer-close");
+        if (!notice || !close) return;
+        try {
+          if (localStorage.getItem("fanDisclaimerDismissed") === "1") notice.hidden = true;
+          close.addEventListener("click", () => {
+            notice.hidden = true;
+            try { localStorage.setItem("fanDisclaimerDismissed", "1"); } catch {}
+          });
+        } catch {
+          close.addEventListener("click", () => { notice.hidden = true; });
+        }
+      })();
+    </script>
     <slot />
   </body>
 </html>
@@ -52,16 +69,47 @@ const pageUrl = canonical ?? new URL(Astro.url.pathname, "https://nukavsevmeste.
   .fan-disclaimer {
     position: relative;
     z-index: 20;
-    padding: 11px 20px;
-    border-bottom: 1px solid rgba(216,187,133,.22);
-    background: #19151d;
-    color: #bdb3a5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px 54px 10px 20px;
+    border-bottom: 1px solid rgba(224,190,125,.58);
+    background: #211a24;
+    color: #fff4df;
     text-align: center;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: .055em;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .035em;
+    text-shadow: 0 1px 5px rgba(0,0,0,.7);
+  }
+  .fan-disclaimer[hidden] { display: none !important; }
+  .fan-disclaimer-close {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    transform: translateY(-50%);
+    border: 1px solid rgba(240,213,163,.55);
+    border-radius: 50%;
+    background: rgba(255,255,255,.07);
+    color: #fff4df;
+    font: 400 21px/1 Arial, sans-serif;
+    cursor: pointer;
+    transition: background .18s ease, border-color .18s ease;
+  }
+  .fan-disclaimer-close:hover,
+  .fan-disclaimer-close:focus-visible {
+    border-color: #f0d5a3;
+    background: rgba(216,187,133,.2);
+    outline: none;
   }
   @media (max-width: 640px) {
-    .fan-disclaimer { padding: 10px 16px; font-size: 9px; line-height: 1.5; }
+    .fan-disclaimer { min-height: 42px; padding: 9px 46px 9px 12px; font-size: 9px; line-height: 1.5; }
+    .fan-disclaimer-close { right: 9px; width: 26px; height: 26px; }
   }
 </style>
