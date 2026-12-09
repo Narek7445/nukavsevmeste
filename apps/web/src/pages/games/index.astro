@@ -1,0 +1,50 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+export const prerender = true;
+---
+<BaseLayout title="Игры — Ну-ка, все вместе! | Фан-архив" description="Игры по мотивам шоу «Ну-ка, все вместе!»." canonical="https://nukavsevmeste.org/games/">
+  <main class="games-page">
+    <header class="page-header">
+      <a class="brand" href="/">НУ-КА, ВСЕ ВМЕСТЕ!</a>
+      <nav aria-label="Основная навигация">
+        <a href="/seasons/">Сезоны</a>
+        <a href="/profiles/">Участники</a>
+        <a href="/rating/">Рейтинг</a>
+        <a href="/experts/">Эксперты</a>
+        <a href="/winners/">Победители</a>
+        <a class="active" href="/games/" aria-current="page">Игры</a>
+      </nav>
+    </header>
+    <div class="breadcrumbs"><a href="/">Главная</a><span>/</span><span>Игры</span></div>
+    <section class="games-heading">
+      <span class="eyebrow">ИНТЕРАКТИВНЫЙ РАЗДЕЛ</span>
+      <h1>Игры</h1>
+    </section>
+    <section class="games-empty" aria-label="Игры пока не добавлены">
+      <h2>Скоро здесь появятся игры.</h2>
+    </section>
+    <footer class="page-footer">
+      <a class="brand" href="/">НУ-КА, ВСЕ ВМЕСТЕ!</a>
+      <span>НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</span>
+      <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">НАВЕРХ</a>
+    </footer>
+  </main>
+</BaseLayout>
+<style>
+  .games-page{width:min(1240px,calc(100% - 64px));min-height:calc(100vh - 42px);margin:auto;padding:25px 0 54px;display:flex;flex-direction:column}
+  .page-header{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:4px 0 21px;border-bottom:1px solid rgba(216,187,133,.2)}
+  .brand{color:#f4eee5;text-decoration:none;font-size:15px;font-weight:800;letter-spacing:.12em;white-space:nowrap}
+  .page-header nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:22px}
+  .page-header nav a{color:#bdb2a5;text-decoration:none;font-size:11px;font-weight:700}
+  .page-header nav a:hover,.page-header nav a.active{color:#e6ca96}
+  .breadcrumbs{display:flex;gap:10px;margin:25px 0;color:#766d78;font-size:10px}
+  .breadcrumbs a{color:#b6a98f;text-decoration:none}
+  .games-heading{padding:clamp(36px,7vw,78px) 0 28px}
+  .eyebrow{color:#c8aa77;font-size:9px;font-weight:800;letter-spacing:.2em}
+  h1{margin:15px 0 0;color:#f4eee5;font:500 clamp(42px,7vw,72px)/1 Georgia,serif}
+  .games-empty{flex:1;display:grid;place-items:center;min-height:260px;border:1px solid rgba(216,187,133,.24);border-radius:14px;background:radial-gradient(circle at 50% 0,rgba(194,148,77,.1),transparent 55%),#1b1720}
+  .games-empty h2{margin:0;padding:24px;color:#cfc2ae;font:500 clamp(18px,3vw,25px) Georgia,serif;text-align:center}
+  .page-footer{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:45px;padding-top:20px;border-top:1px solid rgba(216,187,133,.18)}
+  .page-footer>span,.page-footer>a:last-child{color:#80766e;font-size:8px;font-weight:800;letter-spacing:.14em;text-decoration:none}
+  @media(max-width:760px){.games-page{width:calc(100% - 36px)}.page-header{align-items:flex-start;flex-direction:column}.page-header nav{justify-content:flex-start;gap:13px 18px}.page-footer{flex-wrap:wrap}.page-footer .brand{width:100%}}
+</style>
