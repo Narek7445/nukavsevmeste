@@ -30,7 +30,7 @@ try {
     const photo = photos.map(imageUrl).find(Boolean) || imageUrl(entry.photo);
     const id = String(entry.id ?? "");
     return { id, name, slug: slugifyProfileName(name), song, score, photo, season: String(entry.season ?? ""), episode: String(entry.episode ?? "") };
-  }).filter(item => item.id && item.name && item.slug && item.song && item.photo && Number.isFinite(item.score));
+  }).filter(item => item.id && item.name && item.slug && item.song && item.photo && Number.isFinite(item.score) && item.score !== 100);
   const scoreValues = new Set(performances.map(item => item.score));
   if (scoreValues.size < 2) performances = [];
 } catch (error) {
