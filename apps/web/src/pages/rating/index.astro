@@ -188,12 +188,16 @@ const description = "Народный рейтинг участников шоу
               '<span class="rank-tags">' +
                 '<span class="rank-tag">' + person.performancesCount + ' ' + performanceWord + '</span>' +
                 '<span class="rank-tag">' + person.seasons.length + ' ' + seasonWord + '</span>' +
-                '<span class="rank-tag rank-tag-yes">' + formatNumber(person.yes) + ' ДА</span>' +
-                '<span class="rank-tag">' + formatNumber(person.no) + ' «Нет»</span>' +
               '</span>' +
             '</span>' +
-            '<span class="rank-rating-ring" style="--rating:' + percent(person) + '" role="img" aria-label="Поддержка ' + percent(person) + '%">' +
-              '<span>' + percent(person) + '%</span>' +
+            '<span class="rank-rating-side">' +
+              '<span class="rank-rating-ring" style="--rating:' + percent(person) + '" role="img" aria-label="Поддержка ' + percent(person) + '%">' +
+                '<span>' + percent(person) + '%</span>' +
+              '</span>' +
+              '<span class="rank-vote-tags">' +
+                '<span class="rank-vote-tag rank-vote-yes">' + formatNumber(person.yes) + ' ДА</span>' +
+                '<span class="rank-vote-tag">' + formatNumber(person.no) + ' «Нет»</span>' +
+              '</span>' +
             '</span>' +
           '</a>';
         }).join("");
@@ -669,6 +673,23 @@ const description = "Народный рейтинг участников шоу
       font-variant-numeric: tabular-nums;
     }
     .rank-tag-yes { color: #f4d79e; border-color: rgba(220,184,119,.5); background: rgba(153,111,48,.18); }
+    .rank-rating-side { display: flex; flex-direction: column; align-items: center; justify-self: end; gap: 6px; min-width: 0; }
+    .rank-vote-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 116px; }
+    .rank-vote-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 20px;
+      padding: 3px 6px;
+      border: 1px solid rgba(239,211,160,.3);
+      border-radius: 999px;
+      color: #e9dfd2;
+      background: rgba(14,12,17,.55);
+      font: 800 8px/1.1 "DM Sans",sans-serif;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .rank-vote-yes { color: #f4d79e; border-color: rgba(220,184,119,.5); background: rgba(153,111,48,.18); }
     .rank-rating-ring {
       --rating: 0;
       display: grid;
@@ -826,7 +847,10 @@ const description = "Народный рейтинг участников шоу
       .leader-name { margin-bottom: 10px; font-size: 17px; }
       .leader-tags { gap: 5px; }
       .leader-tag { min-height: 24px; padding: 5px 7px; font-size: 8px; }
-      .ranking-row { grid-template-columns: 30px minmax(0,1fr) 46px; gap: 9px; padding: 13px 10px; }
+      .ranking-row { grid-template-columns: 30px minmax(0,1fr) 76px; gap: 9px; padding: 13px 10px; }
+      .rank-rating-side { gap: 5px; }
+      .rank-vote-tags { max-width: 76px; gap: 3px; }
+      .rank-vote-tag { min-height: 18px; padding: 3px 5px; font-size: 7px; }
       .rank-rating-ring { width: 44px; height: 44px; flex-basis: 44px; }
       .rank-rating-ring::before { inset: 3px; }
       .rank-rating-ring > span { font-size: 10px; }
