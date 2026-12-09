@@ -61,7 +61,7 @@ try {
   experts = (Array.isArray(data.experts) ? data.experts : [])
     .map(expertFrom)
     .filter((expert): expert is Expert => Boolean(expert))
-    .sort((a, b) => a.name.localeCompare(b.name, "ru"));
+    ;
 } catch (error) {
   unavailable = true;
   console.error("Experts directory unavailable", error);
