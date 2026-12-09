@@ -546,7 +546,8 @@ async function handleApi(request, env, url) {
     }
   }
 
-  if (request.method === "POST" && path === "/api/login") {\n    if (!(await isAccessAuthorized(request))) return json({ error: "Требуется вход через Cloudflare Access." }, 403);
+  if (request.method === "POST" && path === "/api/login") {
+    if (!(await isAccessAuthorized(request))) return json({ error: "Требуется вход через Cloudflare Access." }, 403);
     if (!env.ADMIN_PASSWORD || !env.SESSION_SECRET) return json({ error: "Сервер ещё не настроен: добавьте ADMIN_PASSWORD и SESSION_SECRET." }, 503);
     let body;
     try { body = await request.json(); } catch { return json({ error: "Некорректный JSON." }, 400); }
