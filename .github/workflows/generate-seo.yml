@@ -1,25 +1,29 @@
 name: Generate SEO pages
+
 on:
   push:
-    branches: [main, seo/match-site-design]
-    paths-ignore:
-      - "contestants/*/index.html"
-      - "articles/*/index.html"
-      - "sitemap.xml"
+    branches: [main]
+    paths:
+      - "scripts/generate-seo-pages.mjs"
+      - "contestants/index.html"
+      - "articles/index.html"
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
   repository_dispatch:
     types: [participants-updated]
+
 permissions:
   contents: write
+
 jobs:
   generate:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Generate static SEO pages
