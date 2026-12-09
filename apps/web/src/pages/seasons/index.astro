@@ -214,6 +214,7 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
       <form action="/seasons/" method="get" class="season-form">
         <label for="season-select">ВЫБЕРИТЕ СЕЗОН</label>
         <div class="select-row">
+          <input type="hidden" id="participant-search-query" name="q" value={requestedQuery} />
           <select id="season-select" name="season" disabled={seasons.length === 0}>
             {seasons.length === 0 ? (
               <option value="">Сезоны не найдены</option>
@@ -230,7 +231,7 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
       </form>
       <div class="participant-search">
         <label for="participant-search-input">НАЙТИ УЧАСТНИКА</label>
-        <input id="participant-search-input" type="search" name="q" value={requestedQuery} placeholder="Имя или фамилия" autocomplete="off" />
+        <input id="participant-search-input" type="search" value={requestedQuery} placeholder="Имя или фамилия" autocomplete="off" />
         <p id="participant-search-status" aria-live="polite">{requestedQuery ? "Поиск: " + requestedQuery : "Показаны все выступления выбранного сезона."}</p>
       </div>
       <div class="season-summary">
@@ -357,7 +358,11 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
       : "Показаны все выступления выбранного сезона.";
     if (participantEmpty) participantEmpty.hidden = !query || visible > 0;
   };
-  participantSearch?.addEventListener("input", applyParticipantSearch);
+  participantSearch?.addEventListener("input", () => {
+    const queryField = document.querySelector<HTMLInputElement>("#participant-search-query");
+    if (queryField) queryField.value = participantSearch.value;
+    applyParticipantSearch();
+  });
   if (participantSearch?.value) applyParticipantSearch();
 
   const requestedEpisode = new URLSearchParams(window.location.search).get("episode");
