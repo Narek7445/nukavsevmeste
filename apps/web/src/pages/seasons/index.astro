@@ -231,8 +231,8 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
         </div>
       </form>
       <div class="participant-search">
-        <label for="participant-search-input">НАЙТИ УЧАСТНИКА</label>
-        <input id="participant-search-input" type="search" value={requestedQuery} placeholder="Имя или фамилия" autocomplete="off" />
+        <label for="participant-search-input">ПОИСК ПО УЧАСТНИКАМ ИЛИ ПЕСНЯМ</label>
+        <input id="participant-search-input" type="search" value={requestedQuery} placeholder="Имя участника или название песни" autocomplete="off" />
         <p id="participant-search-status" aria-live="polite">{requestedQuery ? "Поиск: " + requestedQuery : "Показаны все выступления выбранного сезона."}</p>
       </div>
       <div class="season-summary">
@@ -241,7 +241,7 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
       </div>
     </section>
 
-    <p class="search-empty" id="participant-search-empty" hidden>В этом сезоне выступления участника не найдены.</p>
+    <p class="search-empty" id="participant-search-empty" hidden>В этом сезоне выступления по вашему запросу не найдены.</p>
 
     {unavailable && (
       <section class="empty-state error-state">
@@ -346,7 +346,8 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
     let visible = 0;
     cards.forEach((card) => {
       const name = normalizeName(card.dataset.participantName || "");
-      const matches = !query || name.includes(query);
+      const song = normalizeName(card.querySelector(".song-block p")?.textContent || "");
+      const matches = !query || name.includes(query) || song.includes(query);
       card.hidden = !matches;
       if (matches) visible++;
     });
@@ -355,7 +356,7 @@ const number = (value: number) => new Intl.NumberFormat("ru-RU").format(value);
       section.hidden = !hasVisibleCards;
     });
     if (participantStatus) participantStatus.textContent = query
-      ? "Найдено выступлений: " + visible + ". Поиск выполняется в выбранном сезоне."
+      ? "Найдено выступлений: " + visible + ". Поиск по участникам и песням в выбранном сезоне."
       : "Показаны все выступления выбранного сезона.";
     if (participantEmpty) participantEmpty.hidden = !query || visible > 0;
   };
