@@ -1,0 +1,102 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+<BaseLayout title="Аккаунт — Ну-ка, все вместе!" description="Вход и регистрация на сайте-фан-архиве шоу «Ну-ка, все вместе!»." canonical="https://nukavsevmeste.org/account/">
+  <main class="account-shell">
+    <a class="back" href="/">← На главную</a>
+    <section class="account-card">
+      <p class="eyebrow">Сообщество сайта</p>
+      <h1>Твой аккаунт</h1>
+      <p class="intro">Войди или создай аккаунт, чтобы пользоваться сайтом под своим именем.</p>
+      <div id="auth-panel">
+        <div class="tabs"><button class="tab active" id="login-tab" type="button">Войти</button><button class="tab" id="register-tab" type="button">Регистрация</button></div>
+        <form id="auth-form">
+          <label>Имя пользователя<input id="username" autocomplete="username" minlength="3" maxlength="24" required placeholder="Например, Narek_9" /></label>
+          <label>Пароль<input id="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" required placeholder="Не менее 10 символов" /></label>
+          <label id="confirm-field" hidden>Повторите пароль<input id="confirm-password" type="password" autocomplete="new-password" /></label>
+          <p class="hint" id="hint">Минимум 10 символов.</p>
+          <button class="submit" id="submit-button" type="submit">Войти</button>
+          <p class="message" id="message" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+      <div id="account-panel" hidden>
+        <div class="profile"><p class="eyebrow">Вы вошли как</p><strong id="profile-name"></strong><p id="profile-meta"></p></div>
+        <button class="logout" id="logout-button" type="button">Выйти из аккаунта</button>
+        <p class="message" id="account-message"></p>
+      </div>
+    </section>
+  </main>
+  <script is:inline>
+    (() => {
+      const API = "https://api.nukavsevmeste.org";
+      const $ = (id) => document.getElementById(id);
+      let mode = "login", busy = false;
+      function setMode(value) {
+        mode = value;
+        $("login-tab").classList.toggle("active", value === "login");
+        $("register-tab").classList.toggle("active", value === "register");
+        $("confirm-field").hidden = value !== "register";
+        $("hint").textContent = value === "register" ? "Минимум 10 символов. Пароль нельзя восстановить без почты." : "Минимум 10 символов.";
+        $("submit-button").textContent = value === "login" ? "Войти" : "Создать аккаунт";
+        $("password").autocomplete = value === "login" ? "current-password" : "new-password";
+        $("message").textContent = "";
+      }
+      function show(user) {
+        $("auth-panel").hidden = true;
+        $("account-panel").hidden = false;
+        $("profile-name").textContent = user.username;
+        $("profile-meta").textContent = "Аккаунт создан: " + new Date(user.createdAt).toLocaleDateString("ru-RU", {day:"numeric",month:"long",year:"numeric"});
+      }
+      async function refresh() {
+        try {
+          const response = await fetch(API + "/api/auth/me", {credentials:"include",cache:"no-store"});
+          const data = await response.json();
+          if (data.authenticated && data.user) show(data.user);
+        } catch {}
+      }
+      $("login-tab").addEventListener("click", () => setMode("login"));
+      $("register-tab").addEventListener("click", () => setMode("register"));
+      $("auth-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (busy) return;
+        const username = $("username").value.trim(), password = $("password").value;
+        if (mode === "register" && password !== $("confirm-password").value) { $("message").textContent = "Пароли не совпадают."; return; }
+        busy = true; $("submit-button").disabled = true;
+        try {
+          const response = await fetch(API + "/api/auth/" + mode, {method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,password})});
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "Не удалось выполнить запрос.");
+          show(data.user);
+          $("account-message").textContent = mode === "register" ? "Аккаунт успешно создан." : "Вы успешно вошли.";
+          $("account-message").className = "message success";
+        } catch (error) { $("message").textContent = error.message || "Ошибка запроса."; }
+        finally { busy = false; $("submit-button").disabled = false; }
+      });
+      $("logout-button").addEventListener("click", async () => {
+        try {
+          const response = await fetch(API + "/api/auth/logout", {method:"POST",credentials:"include"});
+          if (!response.ok) throw new Error();
+          $("account-panel").hidden = true; $("auth-panel").hidden = false;
+          $("username").value = ""; $("password").value = ""; setMode("login");
+        } catch { $("account-message").textContent = "Не удалось выйти. Попробуйте ещё раз."; }
+      });
+      refresh();
+    })();
+  </script>
+</BaseLayout>
+<style>
+.account-shell{min-height:calc(100vh - 42px);display:grid;place-items:center;padding:28px 18px;background:radial-gradient(ellipse at 50% 0,#483047,transparent 60%),#090a12}
+.account-card{width:min(470px,100%);padding:clamp(24px,6vw,38px);border:1px solid #d7b36c66;border-radius:18px;background:linear-gradient(145deg,#1d1926f5,#11111bf5);box-shadow:0 25px 80px #0008}
+.back{display:block;width:min(470px,100%);margin:0 auto 16px;color:#e8c783;text-decoration:none;font-size:13px}
+.eyebrow{color:#e8c783;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+h1{font:600 clamp(30px,7vw,40px)/1.1 Georgia,serif;margin:10px 0;color:#f8f1e8}.intro{color:#bcb3c3;font-size:13px;margin:0 0 24px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:#ffffff0b;border:1px solid #ffffff20;border-radius:10px;margin-bottom:22px}
+.tab{border:0;border-radius:7px;padding:11px;background:transparent;color:#d0c8d5;font-weight:700;cursor:pointer}.tab.active{background:#e8c783;color:#241b24}
+form label{display:grid;gap:7px;margin:15px 0;color:#d7cbd9;font-size:11px;font-weight:700}
+input{width:100%;padding:13px;border:1px solid #ffffff30;border-radius:9px;background:#090a12;color:white;font:inherit}
+input:focus{outline:2px solid #e8c783}.hint{font-size:11px;color:#aaa1b1}
+.submit{width:100%;padding:14px;margin-top:10px;border:0;border-radius:9px;background:linear-gradient(120deg,#f1d18f,#c99b4e);color:#251b20;font-weight:800;cursor:pointer}
+.submit:disabled{opacity:.6}.message{min-height:22px;color:#f0a7a7;font-size:13px;margin:12px 0 0}.message.success{color:#9ed9b1}
+.profile{border:1px solid #ffffff25;border-radius:12px;padding:18px;background:#ffffff08}#profile-name{font:600 26px Georgia,serif;color:#e8c783;overflow-wrap:anywhere}#profile-meta{font-size:12px;color:#bcb3c3;margin-top:7px}
+.logout{margin-top:18px;padding:11px 15px;border:1px solid #ffffff40;border-radius:8px;background:transparent;color:#f3d9d9;cursor:pointer}[hidden]{display:none!important}
+</style>
