@@ -476,7 +476,7 @@ async function handleApi(request, env, url) {
       return json({ok:true,user},201,{"set-cookie":sessionCookie(token,USER_TTL),"cache-control":"no-store"});
     } catch(error) {
       console.error("Registration error:",{stage:registrationStage,name:error?.name||"Error",message:String(error?.message||error).slice(0,300)});
-      return json({error:"Не удалось создать аккаунт."},500);
+      return json({error:"Не удалось создать аккаунт.",stage:registrationStage},500);
     }
   }
   if (path === "/api/auth/login" && request.method === "POST") {
