@@ -66,7 +66,7 @@ const title = user ? user.username + " — профиль участника с�
   </main>
 </BaseLayout>
 <script>
-  document.querySelectorAll("img[data-fallbacks]").forEach(img => {
+  document.querySelectorAll<HTMLImageElement>("img[data-fallbacks]").forEach(img => {
     let candidates = [];
     try { candidates = JSON.parse(img.dataset.fallbacks || "[]"); } catch {}
     candidates = [...new Set([img.src, ...candidates].filter(src => typeof src === "string" && /^https:\/\//i.test(src)))];
