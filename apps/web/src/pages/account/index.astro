@@ -70,7 +70,8 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
           const response = await fetch(API + "/api/auth/me", {credentials:"include",cache:"no-store"});
           const data = await response.json();
           if (data.authenticated && data.user) {
-            await loadProfileChoices(data.user.profile || {});
+            try { await loadProfileChoices(data.user.profile || {}); }
+            catch (error) { $("account-message").textContent = error.message || "Не удалось загрузить варианты избранного."; }
             show(data.user);
           }
         } catch {}
