@@ -4,9 +4,9 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
 ---
 <BaseLayout title="Аккаунт — Ну-ка, все вместе!" description="Вход и регистрация на сайте-фан-архиве шоу «Ну-ка, все вместе!»." canonical="https://nukavsevmeste.org/account/">
   <header class="account-site-header"><a class="account-brand" href="/" aria-label="На главную"><strong>НУ-КА, ВСЕ ВМЕСТЕ!</strong><small>НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</small></a><SiteNavigation /></header>
-  <main class="account-shell">
+  <main class="account-shell" id="account-shell">
     <a class="back" href="/">← На главную</a>
-    <section class="account-card">
+    <section class="account-card" id="account-card">
       <p class="eyebrow">Сообщество сайта</p>
       <h1>Твой аккаунт</h1>
       <p class="intro">Войди или создай аккаунт, чтобы пользоваться сайтом под своим именем.</p>
@@ -21,11 +21,7 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
           <p class="message" id="message" role="status" aria-live="polite"></p>
         </form>
       </div>
-      <div id="account-panel" hidden>
-        <div class="profile"><p class="eyebrow">Вы вошли как</p><strong id="profile-name"></strong><p id="profile-meta"></p></div>
-        <button class="logout" id="logout-button" type="button">Выйти из аккаунта</button>
-        <p class="message" id="account-message"></p>
-      </div>
+      <div id="account-panel" hidden><div class="profile-summary"><span class="profile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20c.5-3.6 2.8-5.5 6.5-5.5s6 1.9 6.5 5.5"></path></svg></span><span id="profile-tag" class="profile-tag" hidden></span><strong id="profile-name"></strong></div><button class="logout" id="logout-button" type="button">Выйти</button><p class="message" id="account-message"></p></div>
     </section>
   </main>
   <script is:inline>
@@ -47,7 +43,18 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
         $("auth-panel").hidden = true;
         $("account-panel").hidden = false;
         $("profile-name").textContent = user.username;
-        $("profile-meta").textContent = "Аккаунт создан: " + new Date(user.createdAt).toLocaleDateString("ru-RU", {day:"numeric",month:"long",year:"numeric"});
+        const tag = user.profileTag && typeof user.profileTag.text === "string" ? user.profileTag : null;
+        const tagNode = $("profile-tag");
+        tagNode.hidden = !tag || !tag.text;
+        if (tag && /^#[0-9a-f]{6}$/i.test(tag.color || "")) {
+          tagNode.textContent = tag.text;
+          tagNode.style.setProperty("--tag-color", tag.color);
+        } else {
+          tagNode.textContent = "";
+          tagNode.style.removeProperty("--tag-color");
+        }
+        $("account-shell").classList.add("profile-mode");
+        $("account-card").classList.add("profile-mode");
       }
       async function refresh() {
         try {
@@ -69,6 +76,7 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
           const data = await response.json();
           if (!response.ok) throw new Error(data.error || "Не удалось выполнить запрос.");
           show(data.user);
+          await refresh();
           $("account-message").textContent = mode === "register" ? "Аккаунт успешно создан." : "Вы успешно вошли.";
           $("account-message").className = "message success";
         } catch (error) { $("message").textContent = error.message || "Ошибка запроса."; }
@@ -79,6 +87,8 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
           const response = await fetch(API + "/api/auth/logout", {method:"POST",credentials:"include"});
           if (!response.ok) throw new Error();
           $("account-panel").hidden = true; $("auth-panel").hidden = false;
+          $("account-shell").classList.remove("profile-mode");
+          $("account-card").classList.remove("profile-mode");
           $("username").value = ""; $("password").value = ""; setMode("login");
         } catch { $("account-message").textContent = "Не удалось выйти. Попробуйте ещё раз."; }
       });
@@ -89,8 +99,8 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
 <style>
 .account-site-header{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:20px;width:min(1440px,100%);margin:0 auto;padding:18px clamp(18px,5vw,64px);border-bottom:1px solid #ffffff1c;background:#111015}
 .account-brand{display:grid;gap:4px;color:#fffaf2;text-decoration:none;white-space:nowrap}.account-brand strong{font-size:13px;letter-spacing:.12em}.account-brand small{color:#b6aeb8;font-size:8px;letter-spacing:.16em}
-.account-shell{min-height:calc(100vh - 42px);display:grid;place-items:center;padding:28px 18px;background:radial-gradient(ellipse at 50% 0,#483047,transparent 60%),#090a12}
-.account-card{width:min(470px,100%);padding:clamp(24px,6vw,38px);border:1px solid #d7b36c66;border-radius:18px;background:linear-gradient(145deg,#1d1926f5,#11111bf5);box-shadow:0 25px 80px #0008}
+.account-shell{min-height:calc(100vh - 42px);display:grid;place-items:center;padding:28px 18px;background:radial-gradient(ellipse at 50% 0,#483047,transparent 60%),#090a12}.account-shell.profile-mode{display:block;padding:30px clamp(18px,5vw,64px);background:#090a12}
+.account-card{width:min(470px,100%);padding:clamp(24px,6vw,38px);border:1px solid #d7b36c66;border-radius:18px;background:linear-gradient(145deg,#1d1926f5,#11111bf5);box-shadow:0 25px 80px #0008}.account-card.profile-mode{width:auto;max-width:none;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}.profile-summary{display:flex;align-items:center;gap:13px;min-height:48px}.profile-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border:1px solid #e8c78380;border-radius:50%;background:#e8c78312;color:#e8c783}.profile-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.profile-tag{display:inline-flex;align-items:center;padding:5px 10px;border:1px solid var(--tag-color);border-radius:99px;background:color-mix(in srgb,var(--tag-color) 15%,transparent);color:var(--tag-color);font-size:10px;font-weight:900;white-space:nowrap}#profile-name{color:#f8f1e8;font:600 22px Georgia,serif;overflow-wrap:anywhere}.account-card.profile-mode .logout{margin:18px 0 0 55px}.account-card.profile-mode #account-message{margin-left:55px}
 .back{display:block;width:min(470px,100%);margin:0 auto 16px;color:#e8c783;text-decoration:none;font-size:13px}
 .eyebrow{color:#e8c783;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
 h1{font:600 clamp(30px,7vw,40px)/1.1 Georgia,serif;margin:10px 0;color:#f8f1e8}.intro{color:#bcb3c3;font-size:13px;margin:0 0 24px}
@@ -101,6 +111,6 @@ input{width:100%;padding:13px;border:1px solid #ffffff30;border-radius:9px;backg
 input:focus{outline:2px solid #e8c783}.hint{font-size:11px;color:#aaa1b1}
 .submit{width:100%;padding:14px;margin-top:10px;border:0;border-radius:9px;background:linear-gradient(120deg,#f1d18f,#c99b4e);color:#251b20;font-weight:800;cursor:pointer}
 .submit:disabled{opacity:.6}.message{min-height:22px;color:#f0a7a7;font-size:13px;margin:12px 0 0}.message.success{color:#9ed9b1}
-.profile{border:1px solid #ffffff25;border-radius:12px;padding:18px;background:#ffffff08}#profile-name{font:600 26px Georgia,serif;color:#e8c783;overflow-wrap:anywhere}#profile-meta{font-size:12px;color:#bcb3c3;margin-top:7px}
+.profile{border:1px solid #ffffff25;border-radius:12px;padding:18px;background:#ffffff08}#profile-name{font:600 26px Georgia,serif;color:#e8c783;overflow-wrap:anywhere}
 .logout{margin-top:18px;padding:11px 15px;border:1px solid #ffffff40;border-radius:8px;background:transparent;color:#f3d9d9;cursor:pointer}[hidden]{display:none!important}
 </style>
