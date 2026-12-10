@@ -80,11 +80,12 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
       const normalizeSearch = value => String(value||"").toLocaleLowerCase("ru").replace(/ё/g,"е").trim();
       const personName = item => (String(item.firstName||item.first_name||"")+" "+String(item.lastName||item.last_name||"")).trim() || String(item.fullName||item.name||"").trim();
       const performanceLabel = item => (item.song||"Песня не указана")+" · "+(item.season||"?")+" сезон / "+(item.episode||"выпуск");
-      const photoFor = items => {
-        const hiddenPhotos=new Set(profileArchiveParticipants.filter(x=>[true,1,"true","1"].includes(x.hidden)).flatMap(x=>[...(Array.isArray(x.photos)?x.photos:[]),x.photo||""]).filter(Boolean));
-        const photos=items.flatMap(x=>[...(Array.isArray(x.photos)?x.photos:[]),x.photo||""]).filter(src=>src&&!hiddenPhotos.has(src));
-        return items.find(x=>x.primaryPhoto&&photos.includes(x.primaryPhoto))?.primaryPhoto||photos[0]||"";
+      const photoCandidatesFor = items => {
+        const hiddenPhotos=new Set(profileArchiveParticipants.filter(x=>[true,1,"true","1"].includes(x.hidden)).flatMap(x=>[...(Array.isArray(x.photos)?x.photos:[]),x.photo||"",x.primaryPhoto||""]).filter(Boolean));
+        const candidates=items.flatMap(x=>[x.primaryPhoto||"",x.photo||"",...(Array.isArray(x.photos)?x.photos:[])]).filter(src=>typeof src==="string"&&/^https:\/\//i.test(src)&&!hiddenPhotos.has(src));
+        return [...new Set(candidates)];
       };
+      const photoFor = items => photoCandidatesFor(items)[0]||"";
       function makePickerShell(id,title,subtitle){
         const select=$(id);select.classList.add("picker-source");
         const shell=document.createElement("section");shell.className="favorite-picker";shell.dataset.for=id;
@@ -102,9 +103,9 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
         const clear=document.createElement("button");clear.type="button";clear.textContent="×";clear.setAttribute("aria-label","Очистить поиск");clear.addEventListener("click",()=>{input.value="";onInput("");input.focus()});
         wrap.append(mark,input,clear);container.append(wrap);return input;
       }
-      function makeChoiceCard({name,meta="",photo="",initials="",selected=false,onClick}){
+      function makeChoiceCard({name,meta="",photo="",photos=[],initials="",selected=false,onClick}){
         const button=document.createElement("button");button.type="button";button.className="favorite-choice"+(selected?" selected":"");
-        if(photo){const img=document.createElement("img");img.src=photo;img.alt="";img.loading="lazy";button.append(img);}
+        if(photo){const img=document.createElement("img");img.src=photo;img.alt="";img.loading="lazy";const candidates=[...new Set([photo,...photos].filter(src=>typeof src==="string"&&/^https:\/\//i.test(src)))];let attempt=0;img.addEventListener("error",()=>{while(attempt<candidates.length&&candidates[attempt]===img.src)attempt++;if(attempt<candidates.length)img.src=candidates[attempt++];else img.remove();});button.append(img);}
         else{const avatar=document.createElement("span");avatar.className="favorite-avatar";avatar.textContent=initials||name.slice(0,1).toLocaleUpperCase("ru");button.append(avatar);}
         const copy=document.createElement("span");copy.className="favorite-choice-copy";const title=document.createElement("b");title.textContent=name;copy.append(title);
         if(meta){const small=document.createElement("small");small.textContent=meta;copy.append(small);}
@@ -119,7 +120,7 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
           const found=[...groups.values()].filter(group=>terms.every(term=>normalizeSearch(group.name).includes(term))).sort((a,b)=>a.name.localeCompare(b.name,"ru")).slice(0,12);
           const results=participant.content.querySelector(".favorite-search-results");results.replaceChildren();
           if(!found.length){const empty=document.createElement("div");empty.className="favorite-search-empty";empty.textContent=q?"Ничего не найдено. Попробуйте другое написание.":"Введите имя, чтобы найти участника.";results.append(empty);return;}
-          found.forEach(group=>results.append(makeChoiceCard({name:group.name,meta:group.items.length+" выступлений",photo:photoFor(group.items),initials:group.name.split(/\s+/).slice(0,2).map(x=>x[0]||"").join(""),selected:participant.select.value===group.name,onClick:()=>{participant.select.value=group.name;participant.current.textContent=group.name;renderSearchInput;participantSearch.value=group.name;participantSearch.dispatchEvent(new Event("input"));}})));
+          found.forEach(group=>results.append(makeChoiceCard({name:group.name,meta:group.items.length+" выступлений",photo:photoFor(group.items),photos:photoCandidatesFor(group.items),initials:group.name.split(/\s+/).slice(0,2).map(x=>x[0]||"").join(""),selected:participant.select.value===group.name,onClick:()=>{participant.select.value=group.name;participant.current.textContent=group.name;renderSearchInput;participantSearch.value=group.name;participantSearch.dispatchEvent(new Event("input"));}})));
         });
         const participantResults=document.createElement("div");participantResults.className="favorite-search-results";participant.content.append(participantResults);
         participantSearch.dispatchEvent(new Event("input"));
@@ -152,7 +153,7 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
           const episodeSection=document.createElement("div");episodeSection.className="favorite-step dynamic";const title=document.createElement("h4");title.textContent="2. Выбери выпуск";episodeSection.append(title);
           const episodes=[...new Set(items.map(x=>String(x.episode||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ru",{numeric:true}));
           const grid=document.createElement("div");grid.className="favorite-episode-grid";episodes.forEach(ep=>{const b=document.createElement("button");b.type="button";b.className="favorite-episode-card"+(episodeValue===ep?" selected":"");b.textContent=ep;b.addEventListener("click",()=>{performance.select.value="";performance.current.textContent="Не выбрано";chosenPerformanceSeason=season;chosenPerformanceEpisode=ep;renderPerformance();});grid.append(b)});episodeSection.append(grid);performanceSteps.append(episodeSection);
-          if(episodeValue){const perfSection=document.createElement("div");perfSection.className="favorite-step dynamic";const h=document.createElement("h4");h.textContent="3. Выбери выступление";perfSection.append(h);const list=document.createElement("div");list.className="favorite-search-results";items.filter(x=>String(x.episode||"")===episodeValue).forEach(item=>list.append(makeChoiceCard({name:personName(item),meta:performanceLabel(item),photo:photoFor([item]),selected:String(item.id)===performance.select.value,onClick:()=>{performance.select.value=String(item.id);chosenPerformanceSeason=String(item.season||"");chosenPerformanceEpisode=String(item.episode||"");performance.current.textContent=personName(item)+" · "+(item.song||"выступление");renderPerformance();}})));perfSection.append(list);performanceSteps.append(perfSection);}
+          if(episodeValue){const perfSection=document.createElement("div");perfSection.className="favorite-step dynamic";const h=document.createElement("h4");h.textContent="3. Выбери выступление";perfSection.append(h);const list=document.createElement("div");list.className="favorite-search-results";items.filter(x=>String(x.episode||"")===episodeValue).forEach(item=>list.append(makeChoiceCard({name:personName(item),meta:performanceLabel(item),photo:photoFor([item]),photos:photoCandidatesFor([item]),selected:String(item.id)===performance.select.value,onClick:()=>{performance.select.value=String(item.id);chosenPerformanceSeason=String(item.season||"");chosenPerformanceEpisode=String(item.episode||"");performance.current.textContent=personName(item)+" · "+(item.song||"выступление");renderPerformance();}})));perfSection.append(list);performanceSteps.append(perfSection);}
         }
         let chosenEpisodeSeason="",chosenEpisodeValue="";
         function renderEpisode(){
