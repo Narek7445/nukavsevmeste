@@ -20,3 +20,7 @@ bucket_name = "nukavsevmeste-images"
 # Cloudflare Access JWT validation is enforced in worker/src/index.js.
 
 # Deployment trigger for the verified Access JWT guard.
+
+[[routes]]
+pattern = "admin.nukavsevmeste.org/api/*"
+zone_name = "nukavsevmeste.org"
