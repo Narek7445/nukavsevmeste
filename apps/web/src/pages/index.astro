@@ -3,12 +3,6 @@ export const prerender = true;
 
 const title = "Ну-ка, все вместе! — архив выступлений и участников";
 const description = "Фанатский архив шоу «Ну-ка, все вместе!»: выступления, участники, сезоны, эксперты и стобальные номера.";
-const stats = [
-  { value: "9", label: "сезонов" },
-  { value: "112", label: "участников" },
-  { value: "259", label: "выступлений" },
-  { value: "18", label: "экспертов" },
-];
 const navigation = [
   { label: "Архив", href: "#archive" },
   { label: "Сезоны", href: "/seasons/" },
@@ -105,15 +99,137 @@ const navigation = [
             <span class="section-kicker">В ЦИФРАХ</span>
             <p>История проекта<br />в одном месте.</p>
           </div>
-          {stats.map((stat) => (
-            <div class="stat">
-              <strong>{stat.value}</strong>
-              <span>{stat.label}</span>
-            </div>
-          ))}
+          <div class="stat">
+            <strong data-stat-count="seasons" aria-label="0">0</strong>
+            <span>сезонов</span>
+          </div>
+          <div class="stat">
+            <strong data-stat-count="participants" aria-label="0">0</strong>
+            <span>участников</span>
+          </div>
+          <div class="stat">
+            <strong data-stat-count="performances" aria-label="0">0</strong>
+            <span>выступлений</span>
+          </div>
+          <div class="stat">
+            <strong data-stat-count="experts" aria-label="0">0</strong>
+            <span>экспертов</span>
+          </div>
         </section>
 
+        <script is:inline>
+          (() => {
+            const counters = [...document.querySelectorAll("[data-stat-count]")];
+            if (!counters.length) return;
 
+            const normalizeName = (value) => String(value ?? "")
+              .normalize("NFKC")
+              .toLocaleLowerCase("ru")
+              .replace(/ё/g, "е")
+              .replace(/[«»"'“”‘’]/g, "")
+              .replace(/[‐‑‒–—]/g, "-")
+              .replace(/\s+/g, " ")
+              .trim();
+
+            const participantName = (person) => {
+              const split = [
+                person.firstName ?? person.first_name,
+                person.lastName ?? person.last_name
+              ].map((part) => String(part ?? "").trim()).filter(Boolean).join(" ");
+              return normalizeName(split || person.fullName || person.name || "");
+            };
+
+            const animateCounter = (element, target) => {
+              const duration = 700;
+              const start = performance.now();
+              const update = (now) => {
+                const progress = Math.min(1, (now - start) / duration);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const value = Math.round(target * eased);
+                element.textContent = value.toLocaleString("ru-RU");
+                element.setAttribute("aria-label", String(value));
+                if (progress < 1) requestAnimationFrame(update);
+              };
+              requestAnimationFrame(update);
+            };
+
+            let values = null;
+            let hasEntered = false;
+            let hasAnimated = false;
+
+            const startAnimation = () => {
+              if (!hasEntered || !values || hasAnimated) return;
+              hasAnimated = true;
+              counters.forEach((element) => {
+                const key = element.dataset.statCount;
+                const target = values[key] ?? 0;
+                if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                  element.textContent = target.toLocaleString("ru-RU");
+                  element.setAttribute("aria-label", String(target));
+                } else {
+                  animateCounter(element, target);
+                }
+              });
+            };
+
+            const section = document.getElementById("numbers");
+            if ("IntersectionObserver" in window && section) {
+              const observer = new IntersectionObserver((entries) => {
+                if (!entries.some((entry) => entry.isIntersecting)) return;
+                hasEntered = true;
+                observer.disconnect();
+                startAnimation();
+              }, { threshold: 0.2 });
+              observer.observe(section);
+            } else {
+              hasEntered = true;
+            }
+
+            Promise.all([
+              fetch("https://api.nukavsevmeste.org/api/participants", {
+                headers: { accept: "application/json" },
+                cache: "no-store"
+              }).then((response) => {
+                if (!response.ok) throw new Error("Participant archive request failed");
+                return response.json();
+              }),
+              fetch("https://api.nukavsevmeste.org/api/experts", {
+                headers: { accept: "application/json" },
+                cache: "no-store"
+              }).then((response) => {
+                if (!response.ok) throw new Error("Experts request failed");
+                return response.json();
+              })
+            ]).then(([archive, expertData]) => {
+              const entries = Array.isArray(archive.participants) ? archive.participants : [];
+              const visibleEntries = entries.filter((person) =>
+                !(person.hidden === true || person.hidden === 1 ||
+                  ["true", "1"].includes(String(person.hidden ?? "").trim().toLowerCase()))
+              );
+              const uniqueParticipants = new Set(
+                visibleEntries.map(participantName).filter(Boolean)
+              );
+              const seasons = new Set(
+                visibleEntries.map((person) => String(person.season ?? "").trim()).filter(Boolean)
+              );
+              const experts = Array.isArray(expertData.experts) ? expertData.experts : [];
+
+              values = {
+                seasons: seasons.size,
+                participants: uniqueParticipants.size,
+                performances: visibleEntries.length,
+                experts: experts.length
+              };
+              startAnimation();
+            }).catch((error) => {
+              console.error("Homepage archive statistics unavailable:", error);
+              counters.forEach((element) => {
+                element.textContent = "—";
+                element.setAttribute("aria-label", "Статистика временно недоступна");
+              });
+            });
+          })();
+        </script>
 
         <section class="favorites-section section" id="favorites" aria-labelledby="favorites-title">
           <div class="favorites-heading">
