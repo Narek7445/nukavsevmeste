@@ -1,0 +1,93 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteNavigation from "../../components/SiteNavigation.astro";
+import { slugifyProfileName } from "../../lib/profile-slug";
+
+export const prerender = false;
+const API = "https://api.nukavsevmeste.org";
+const username = Astro.params.username || "";
+let data: any = null;
+try {
+  const response = await fetch(API + "/api/members/" + encodeURIComponent(username), { headers: { accept: "application/json" } });
+  if (response.ok) data = await response.json();
+} catch (error) {
+  console.error("Member page unavailable", error);
+}
+if (!data?.user) Astro.response.status = 404;
+const user = data?.user;
+const profile = data?.profile || {};
+const favorites = data?.favorites || {};
+const validColor = typeof user?.profileTag?.color === "string" && /^#[0-9a-f]{6}$/i.test(user.profileTag.color);
+const canonical = "https://nukavsevmeste.org/members/" + encodeURIComponent(username) + "/";
+const description = user ? (profile.description || ("Публичный профиль пользователя " + user.username + " на фан-сайте «Ну-ка, все вместе!».")) : "Пользователь не найден.";
+const title = user ? user.username + " — профиль участника сообщества" : "Профиль не найден";
+---
+<BaseLayout title={title} description={description} canonical={canonical}>
+  <main class="member-page">
+    <header><a class="brand" href="/">НУ-КА, ВСЕ ВМЕСТЕ! <small>СООБЩЕСТВО</small></a><SiteNavigation /></header>
+    {user ? <>
+      <section class="member-hero">
+        <div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20c.5-3.6 2.8-5.5 6.5-5.5s6 1.9 6.5 5.5"></path></svg></div>
+        <div class="member-heading"><span class="eyebrow">УЧАСТНИК СООБЩЕСТВА</span><h1>{user.username}</h1>
+          {user.profileTag?.text && <span class="member-tag" style={validColor ? "--tag-color:"+user.profileTag.color : ""}>{user.profileTag.text}</span>}
+        </div>
+      </section>
+      {profile.description && <section class="bio"><span class="eyebrow">О СЕБЕ</span><p>{profile.description}</p></section>}
+      <section class="favorites">
+        <div class="section-heading"><span class="eyebrow">ИЗБРАННОЕ</span><h2>Любимое в архиве.</h2></div>
+        <div class="favorite-grid">
+          {favorites.participant && <article class="favorite-card">
+            <span class="favorite-label">УЧАСТНИК</span>
+            {favorites.participant.photo && <img src={favorites.participant.photo} alt={favorites.participant.name} loading="lazy" />}
+            <h3>{favorites.participant.name}</h3><a href={"/profiles/"+slugifyProfileName(favorites.participant.name)+"/"}>Открыть профиль участника ↗</a>
+          </article>}
+          {favorites.performance && <article class="favorite-card">
+            <span class="favorite-label">ВЫСТУПЛЕНИЕ</span>
+            {favorites.performance.photo && <img src={favorites.performance.photo} alt="" loading="lazy" />}
+            <h3>{favorites.performance.song ? "«"+favorites.performance.song+"»" : "Выступление"}</h3>
+            <p>{favorites.performance.name} · {favorites.performance.season} сезон · {favorites.performance.episode}</p>
+            <a href={"/seasons/?season="+encodeURIComponent(favorites.performance.season)+"&episode="+encodeURIComponent(favorites.performance.episode)}>Найти в архиве ↗</a>
+          </article>}
+          {favorites.episode && <article class="favorite-card">
+            <span class="favorite-label">ВЫПУСК</span><div class="favorite-symbol">№</div>
+            <h3>{favorites.episode.episode}</h3><p>{favorites.episode.season} сезон</p>
+            <a href={"/seasons/?season="+encodeURIComponent(favorites.episode.season)+"&episode="+encodeURIComponent(favorites.episode.episode)}>Открыть выпуск ↗</a>
+          </article>}
+          {favorites.starGuest && <article class="favorite-card">
+            <span class="favorite-label">ЗВЁЗДНЫЙ ГОСТЬ</span>
+            {favorites.starGuest.photo && <img src={favorites.starGuest.photo} alt={favorites.starGuest.name} loading="lazy" />}
+            <h3>{favorites.starGuest.name}</h3>
+          </article>}
+          {![favorites.participant,favorites.performance,favorites.episode,favorites.starGuest].some(Boolean) && <p class="empty">Пользователь пока не добавил избранное.</p>}
+        </div>
+      </section>
+      <footer><span>Профиль сообщества · Фанатский архив</span><a href="/account/">Мой аккаунт</a></footer>
+    </> : <section class="not-found"><span class="eyebrow">404 — НЕ НАЙДЕН</span><h1>Такого пользователя нет.</h1><p>Возможно, ссылка устарела или профиль ещё не создан.</p><a href="/">На главную</a></section>}
+  </main>
+</BaseLayout>
+<style>
+.member-page{width:min(1120px,calc(100% - 48px));margin:auto;padding:24px 0 55px;color:#f6efe6}
+.member-page>header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:5px 0 20px;border-bottom:1px solid #ffffff20}
+.brand{display:grid;gap:4px;color:#f6efe6;text-decoration:none;font-size:13px;font-weight:900;letter-spacing:.1em}.brand small{color:#b7a99c;font-size:8px;letter-spacing:.2em}
+.member-hero{display:flex;align-items:center;gap:22px;padding:62px 0 34px}
+.avatar{display:grid;place-items:center;width:86px;height:86px;flex:none;border:1px solid #d8bb8580;border-radius:50%;background:linear-gradient(145deg,#40313b,#1c1922);color:#d8bb85}
+.avatar svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.eyebrow{color:#c9a66e;font-size:9px;font-weight:900;letter-spacing:.18em}
+.member-heading h1{margin:8px 0;color:#fff5e8;font:600 clamp(34px,6vw,58px)/1 Georgia,serif;overflow-wrap:anywhere}
+.member-tag{display:inline-flex;margin-top:7px;padding:6px 11px;border:1px solid var(--tag-color,#c9a66e);border-radius:99px;background:color-mix(in srgb,var(--tag-color,#c9a66e) 16%,transparent);color:var(--tag-color,#e6c98e);font-size:10px;font-weight:900}
+.bio{max-width:780px;margin:0 0 42px;padding:22px 24px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff08}
+.bio p{margin:10px 0 0;color:#e5dcd1;font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.section-heading{margin-bottom:17px}.section-heading h2{margin:8px 0;color:#fff4e6;font:500 clamp(26px,4vw,38px) Georgia,serif}
+.favorite-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.favorite-card{min-width:0;padding:18px;border:1px solid #d8bb8533;border-radius:14px;background:linear-gradient(145deg,#29232c,#1b1820)}
+.favorite-label{display:block;margin-bottom:12px;color:#c9a66e;font-size:8px;font-weight:900;letter-spacing:.16em}
+.favorite-card img{display:block;width:100%;max-height:210px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;margin-bottom:13px;background:#332b31}
+.favorite-card h3{margin:0;color:#fff3df;font:600 20px Georgia,serif;overflow-wrap:anywhere}
+.favorite-card p{margin:8px 0;color:#b9aeb0;font-size:11px;line-height:1.6}
+.favorite-card a{display:inline-block;margin-top:10px;color:#e4c58c;text-decoration:none;font-size:10px;font-weight:800}
+.favorite-symbol{display:grid;place-items:center;width:70px;height:70px;margin:15px 0;border:1px solid #d8bb8555;border-radius:12px;color:#e4c58c;font:40px Georgia,serif}
+.empty{grid-column:1/-1;padding:28px;border:1px dashed #ffffff30;border-radius:12px;color:#b9aeb0;text-align:center;font-size:12px}
+footer{display:flex;justify-content:space-between;gap:15px;margin-top:60px;padding-top:18px;border-top:1px solid #ffffff20;color:#968b92;font-size:10px}footer a{color:#e4c58c;text-decoration:none}
+.not-found{padding:100px 0;text-align:center}.not-found h1{color:#fff;font:500 40px Georgia,serif}.not-found p{color:#aaa}.not-found a{color:#e4c58c}
+@media(max-width:650px){.member-page{width:calc(100% - 30px);padding-top:16px}.member-page>header{align-items:flex-start;flex-direction:column}.member-hero{padding:42px 0 28px;gap:15px}.avatar{width:65px;height:65px}.avatar svg{width:29px;height:29px}.favorite-grid{grid-template-columns:1fr}.bio{padding:17px}.member-page footer{flex-direction:column}}
+</style>
