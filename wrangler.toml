@@ -22,5 +22,5 @@ bucket_name = "nukavsevmeste-images"
 # Deployment trigger for the verified Access JWT guard.
 
 [[routes]]
-pattern = "admin.nukavsevmeste.org/api/*"
+pattern = "admin.nukavsevmeste.org/*"
 zone_name = "nukavsevmeste.org"

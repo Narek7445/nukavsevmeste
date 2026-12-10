@@ -1067,8 +1067,19 @@ async function handleApi(request, env, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.hostname === "admin.nukavsevmeste.org" && url.pathname.startsWith("/api/")) {
-      const target = new URL(url.pathname + url.search, "https://api.nukavsevmeste.org");
+    if (url.hostname === "admin.nukavsevmeste.org") {
+      // The admin hostname is protected by Cloudflare Access and points to the main
+      // static site via DNS. Serve the admin workspace at the hostname root.
+      if (url.pathname === "/" || url.pathname === "/admin" || url.pathname === "/admin.html") {
+        return Response.redirect(new URL("/admin/", url), 302);
+      }
+
+      // Keep API requests same-origin for the browser, and proxy static assets to
+      // the public site's GitHub Pages origin.
+      const upstream = url.pathname.startsWith("/api/")
+        ? "https://api.nukavsevmeste.org"
+        : "https://nukavsevmeste.org";
+      const target = new URL(url.pathname + url.search, upstream);
       return fetch(new Request(target.toString(), request));
     }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request, env) });
