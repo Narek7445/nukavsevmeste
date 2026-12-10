@@ -453,13 +453,17 @@ async function handleApi(request, env, url) {
     if(!/^[\p{L}\p{N}_.-]{3,24}$/u.test(username)) return json({error:"Имя пользователя: 3–24 символа, буквы, цифры, точка, дефис или подчёркивание."},400);
     if(password.length<10||password.length>128) return json({error:"Пароль должен содержать от 10 до 128 символов."},400);
     if(!env.SESSION_SECRET) return json({error:"Авторизация пока не настроена."},503);
+    let registrationStage="prepare";
     try {
       await ensureUserTables(env);
+      registrationStage="rate_limit";
       const ip=request.headers.get("CF-Connecting-IP")||"unknown";
       if(!await authRateLimit(env,"register:"+await authBucket(ip),5)) return json({error:"Слишком много попыток. Повторите через 15 минут."},429);
+      registrationStage="password_hash";
       const salt=crypto.getRandomValues(new Uint8Array(16));
       const hash=await passwordHash(password,salt);
       const user={id:crypto.randomUUID(),username,createdAt:new Date().toISOString()};
+      registrationStage="database_insert";
       try {
         await env.DB.prepare("INSERT INTO site_users(id,username,username_normalized,password_hash,password_salt,created_at) VALUES(?,?,?,?,?,?)")
           .bind(user.id,username,normalized,base64url(hash),base64url(salt),user.createdAt).run();
@@ -467,9 +471,13 @@ async function handleApi(request, env, url) {
         if(String(error.message||"").toLowerCase().includes("unique")) return json({error:"Это имя пользователя уже занято."},409);
         throw error;
       }
+      registrationStage="session_token";
       const token=await makeUserToken(user,env.SESSION_SECRET);
       return json({ok:true,user},201,{"set-cookie":sessionCookie(token,USER_TTL),"cache-control":"no-store"});
-    } catch(error) { console.error("Registration error:",error); return json({error:"Не удалось создать аккаунт."},500); }
+    } catch(error) {
+      console.error("Registration error:",{stage:registrationStage,name:error?.name||"Error",message:String(error?.message||error).slice(0,300)});
+      return json({error:"Не удалось создать аккаунт."},500);
+    }
   }
   if (path === "/api/auth/login" && request.method === "POST") {
     if(!trustedOrigin(request)) return json({error:"Недопустимый источник запроса."},403);
