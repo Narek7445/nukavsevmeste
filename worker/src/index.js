@@ -137,8 +137,8 @@ async function currentUser(request,env) {
     const p=JSON.parse(new TextDecoder().decode(fromBase64url(parts[0])));
     if(p.role!=="user"||!p.sub||Number(p.exp)<=Math.floor(Date.now()/1000)) return null;
     await ensureUserTables(env);
-    const u=await env.DB.prepare("SELECT u.id,u.username,u.created_at,t.tag_text,t.tag_color FROM site_users u LEFT JOIN user_profile_tags t ON t.user_id=u.id WHERE u.id=?").bind(p.sub).first();
-    return u?{id:u.id,username:u.username,createdAt:u.created_at,profileTag:u.tag_text?{text:u.tag_text,color:u.tag_color}:null}:null;
+    const u=await env.DB.prepare("SELECT u.id,u.username,u.created_at,t.tag_text,t.tag_color,p.description,p.favorite_participant,p.favorite_performance_id,p.favorite_episode_season,p.favorite_episode,p.favorite_star_guest FROM site_users u LEFT JOIN user_profile_tags t ON t.user_id=u.id LEFT JOIN user_profiles p ON p.user_id=u.id WHERE u.id=?").bind(p.sub).first();
+    return u?{id:u.id,username:u.username,createdAt:u.created_at,profileTag:u.tag_text?{text:u.tag_text,color:u.tag_color}:null,profile:{description:u.description||"",favoriteParticipant:u.favorite_participant||"",favoritePerformanceId:u.favorite_performance_id||"",favoriteEpisodeSeason:u.favorite_episode_season||"",favoriteEpisode:u.favorite_episode||"",favoriteStarGuest:u.favorite_star_guest||""}}:null;
   } catch { return null; }
 }
 async function authRateLimit(env,bucket,max) {
@@ -445,6 +445,57 @@ async function handleApi(request, env, url) {
   if (path === "/api/auth/me" && request.method === "GET") {
     try { const user=await currentUser(request,env); return json({authenticated:!!user,user},200,{"cache-control":"no-store"}); }
     catch { return json({error:"Не удалось проверить сессию."},500,{"cache-control":"no-store"}); }
+  }
+  if (path === "/api/auth/profile" && request.method === "PUT") {
+    if (!trustedOrigin(request)) return json({error:"Недопустимый источник запроса."},403);
+    const user = await currentUser(request, env);
+    if (!user) return json({error:"Требуется вход в аккаунт."},401);
+    let body; try { body = await request.json(); } catch { return json({error:"Некорректный JSON."},400); }
+    const fields = {
+      description: typeof body?.description === "string" ? body.description.trim() : "",
+      favoriteParticipant: typeof body?.favoriteParticipant === "string" ? body.favoriteParticipant.trim() : "",
+      favoritePerformanceId: typeof body?.favoritePerformanceId === "string" ? body.favoritePerformanceId.trim() : "",
+      favoriteEpisodeSeason: typeof body?.favoriteEpisodeSeason === "string" ? body.favoriteEpisodeSeason.trim() : "",
+      favoriteEpisode: typeof body?.favoriteEpisode === "string" ? body.favoriteEpisode.trim() : "",
+      favoriteStarGuest: typeof body?.favoriteStarGuest === "string" ? body.favoriteStarGuest.trim() : ""
+    };
+    if (fields.description.length > 500 || Object.entries(fields).some(([key,value]) => key !== "description" && value.length > 180)) return json({error:"Превышена допустимая длина одного из полей."},400);
+    try {
+      await ensureUserTables(env);
+      const row = await env.DB.prepare("SELECT value FROM app_state WHERE key=?").bind("participants").first();
+      let data=[]; try { data=JSON.parse(row?.value || "[]"); } catch {}
+      const visible=(Array.isArray(data)?data:[]).filter(item=>item && ![true,1,"true","1"].includes(typeof item.hidden==="string"?item.hidden.toLowerCase():item.hidden));
+      const personName=item=>(String(item.firstName||item.first_name||"")+" "+String(item.lastName||item.last_name||"")).trim() || String(item.fullName||item.name||"").trim();
+      if(fields.favoriteParticipant && !visible.some(item=>personName(item)===fields.favoriteParticipant)) return json({error:"Участник не найден в архиве."},400);
+      if(fields.favoritePerformanceId && !visible.some(item=>String(item.id)===fields.favoritePerformanceId)) return json({error:"Выступление не найдено в архиве."},400);
+      if((fields.favoriteEpisodeSeason || fields.favoriteEpisode) && !visible.some(item=>String(item.season||"")===fields.favoriteEpisodeSeason && String(item.episode||"")===fields.favoriteEpisode)) return json({error:"Выпуск не найден в архиве."},400);
+      if(fields.favoriteStarGuest && !visible.some(item=>Array.isArray(item.starGuests) && item.starGuests.some(g=>g && String(g.name||"").trim()===fields.favoriteStarGuest))) return json({error:"Звёздный гость не найден в архиве."},400);
+      await env.DB.prepare("INSERT INTO user_profiles(user_id,description,favorite_participant,favorite_performance_id,favorite_episode_season,favorite_episode,favorite_star_guest,updated_at) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET description=excluded.description,favorite_participant=excluded.favorite_participant,favorite_performance_id=excluded.favorite_performance_id,favorite_episode_season=excluded.favorite_episode_season,favorite_episode=excluded.favorite_episode,favorite_star_guest=excluded.favorite_star_guest,updated_at=excluded.updated_at").bind(user.id,fields.description,fields.favoriteParticipant,fields.favoritePerformanceId,fields.favoriteEpisodeSeason,fields.favoriteEpisode,fields.favoriteStarGuest,new Date().toISOString()).run();
+      return json({ok:true,profile:fields},200,{"cache-control":"no-store"});
+    } catch(error) { console.error("Profile update failed:",error); return json({error:"Не удалось сохранить профиль."},500,{"cache-control":"no-store"}); }
+  }
+
+  if (request.method === "GET" && path.startsWith("/api/members/")) {
+    let username; try { username=decodeURIComponent(path.slice("/api/members/".length)); } catch { return json({error:"Некорректная ссылка."},400); }
+    if (!username || username.length>24) return json({error:"Пользователь не найден."},404);
+    try {
+      await ensureUserTables(env);
+      const row=await env.DB.prepare("SELECT u.username,u.created_at,t.tag_text,t.tag_color,p.description,p.favorite_participant,p.favorite_performance_id,p.favorite_episode_season,p.favorite_episode,p.favorite_star_guest FROM site_users u LEFT JOIN user_profile_tags t ON t.user_id=u.id LEFT JOIN user_profiles p ON p.user_id=u.id WHERE u.username_normalized=?").bind(username.toLocaleLowerCase("ru-RU")).first();
+      if (!row) return json({error:"Пользователь не найден."},404,{"cache-control":"no-store"});
+      const profile={description:row.description||"",favoriteParticipant:row.favorite_participant||"",favoritePerformanceId:row.favorite_performance_id||"",favoriteEpisodeSeason:row.favorite_episode_season||"",favoriteEpisode:row.favorite_episode||"",favoriteStarGuest:row.favorite_star_guest||""};
+      const archiveRow=await env.DB.prepare("SELECT value FROM app_state WHERE key=?").bind("participants").first();
+      let archive=[]; try { archive=JSON.parse(archiveRow?.value||"[]"); } catch {}
+      const visible=(Array.isArray(archive)?archive:[]).filter(item=>item && ![true,1,"true","1"].includes(typeof item.hidden==="string"?item.hidden.toLowerCase():item.hidden));
+      const personName=item=>(String(item.firstName||item.first_name||"")+" "+String(item.lastName||item.last_name||"")).trim() || String(item.fullName||item.name||"").trim();
+      const photo=value=>{try{const u=new URL(String(value||""));return u.protocol==="https:"?u.toString():"";}catch{return "";}};
+      const participant=visible.find(item=>personName(item)===profile.favoriteParticipant);
+      const performance=visible.find(item=>String(item.id)===profile.favoritePerformanceId);
+      const episode=visible.find(item=>String(item.season||"")===profile.favoriteEpisodeSeason && String(item.episode||"")===profile.favoriteEpisode);
+      const guestItem=visible.find(item=>Array.isArray(item.starGuests) && item.starGuests.some(g=>g && String(g.name||"").trim()===profile.favoriteStarGuest));
+      const guest=guestItem?.starGuests?.find(g=>g && String(g.name||"").trim()===profile.favoriteStarGuest);
+      const imageOf=item=>photo(item?.primaryPhoto || item?.photo || (Array.isArray(item?.photos)?item.photos[0]:""));
+      return json({user:{username:row.username,createdAt:row.created_at,profileTag:row.tag_text?{text:row.tag_text,color:row.tag_color}:null},profile,favorites:{participant:participant?{name:profile.favoriteParticipant,photo:imageOf(participant)}:null,performance:performance?{id:profile.favoritePerformanceId,name:personName(performance),song:String(performance.song||""),season:String(performance.season||""),episode:String(performance.episode||""),photo:imageOf(performance)}:null,episode:episode?{season:profile.favoriteEpisodeSeason,episode:profile.favoriteEpisode}:null,starGuest:guest?{name:profile.favoriteStarGuest,photo:photo(guest.photo)}:null}},200,{"cache-control":"public, max-age=30, s-maxage=60","x-content-type-options":"nosniff"});
+    } catch(error) { console.error("Public member profile failed:",error); return json({error:"Не удалось загрузить профиль."},500,{"cache-control":"no-store"}); }
   }
   if (path === "/api/auth/register" && request.method === "POST") {
     if(!trustedOrigin(request)) return json({error:"Недопустимый источник запроса."},403);
