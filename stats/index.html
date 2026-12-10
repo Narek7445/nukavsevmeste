@@ -100,7 +100,10 @@
  const norm=v=>String(v??'').trim();
  const personKey=e=>(norm(e.firstName)+' '+norm(e.lastName)).trim().toLocaleLowerCase('ru');
  const seasonOrder=(a,b)=>{const an=Number(a),bn=Number(b);return Number.isFinite(an)&&Number.isFinite(bn)?an-bn:Number.isFinite(an)?-1:Number.isFinite(bn)?1:a.localeCompare(b,'ru')};
+ let loading=false;
  async function load(){
+  if(loading)return;
+  loading=true;
   try{
    const res=await fetch(API+'/api/participants',{cache:'no-store'});
    if(!res.ok)throw new Error('Не удалось загрузить архив ('+res.status+').');
@@ -124,8 +127,15 @@
    const maxPeople=Math.max(1,...seasonStats.map(x=>x.people));
    $('seasonGrid').innerHTML=seasonStats.length?seasonStats.map(x=>'<article class="season-card"><div class="season-card-top"><h3>'+esc(x.season)+(Number.isFinite(Number(x.season))?' сезон':'')+'</h3><span class="season-badge">'+x.list.length+' записей</span></div><div class="season-numbers"><div class="season-number"><strong>'+x.episodes+'</strong><span>выпусков</span></div><div class="season-number"><strong>'+x.people+'</strong><span>участников</span></div><div class="season-number"><strong>'+x.hundreds+'</strong><span>100 баллов</span></div></div><div class="season-progress" title="'+x.people+' участников"><span style="width:'+(x.people/maxPeople*100)+'%"></span></div></article>').join(''):'<div class="empty">В архиве пока нет данных о сезонах.</div>';
   }catch(err){$('seasonGrid').innerHTML='<div class="empty">'+esc(err.message||'Не удалось загрузить статистику.')+'</div>'}
+  finally{loading=false}
  }
  load();
+ // Keep the figures current while the page stays open after new entries are added.
+ const refreshStats=()=>{if(!document.hidden)load()};
+ setInterval(refreshStats,30000);
+ window.addEventListener('focus',refreshStats);
+ window.addEventListener('pageshow',refreshStats);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 })();
 </script>
 </body>
