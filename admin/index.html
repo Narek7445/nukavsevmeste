@@ -1416,6 +1416,7 @@ input[type=file]{color:#687486!important}
   const target=tabs.find(button=>button.dataset.adminTab===id);
   if(target)target.click();
  };
+ window.addEventListener('load',()=>{const requested=decodeURIComponent(location.hash.slice(1));if(valid(requested))activate(requested)});
  tabs.forEach(button=>button.addEventListener('click',()=>{
   const id=button.dataset.adminTab;
   if(!id)return;
