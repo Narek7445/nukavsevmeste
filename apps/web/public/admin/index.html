@@ -17,7 +17,7 @@ a{color:inherit}.shell{width:min(1380px,100%);margin:auto;padding:28px clamp(16p
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:7px;min-width:0}.winner-toggle{padding:13px 15px;border:1px solid #d9c5a5;border-radius:9px;background:linear-gradient(110deg,#fff9ed,#fffdf9);gap:5px}.winner-toggle>span{display:flex;align-items:center;gap:9px;color:var(--wine2);font-size:13px;letter-spacing:0;text-transform:none}.winner-toggle input{width:18px;height:18px;accent-color:var(--wine);margin:0}.winner-toggle small{color:var(--muted);font-size:11px;font-weight:400;letter-spacing:0;text-transform:none}.battle-toggle{display:flex;align-items:center;gap:12px;width:100%;padding:13px 15px;border:1px solid #e5d4b7;border-radius:10px;background:linear-gradient(115deg,#fff8e9,#fffdf8);cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s;text-transform:none;letter-spacing:0;color:var(--ink)}.battle-toggle:hover{border-color:#c49a54;box-shadow:0 5px 16px #6b421014}.battle-toggle:has(input:checked){border-color:#c49a54;background:linear-gradient(115deg,#fff0cf,#fff9eb);box-shadow:inset 3px 0 #b88736}.battle-toggle input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.battle-toggle-mark{width:21px;height:21px;flex:0 0 21px;border:1.5px solid #b9a58a;border-radius:6px;background:#fff;display:grid;place-items:center;transition:.2s}.battle-toggle-mark:after{content:"";width:9px;height:5px;border-left:2px solid white;border-bottom:2px solid white;transform:rotate(-45deg) scale(0);transition:transform .16s}.battle-toggle:has(input:checked) .battle-toggle-mark{background:#9a6b27;border-color:#9a6b27}.battle-toggle:has(input:checked) .battle-toggle-mark:after{transform:rotate(-45deg) scale(1)}.battle-toggle:focus-within{outline:3px solid #9a6b2725;outline-offset:2px}.battle-toggle-copy{display:flex;flex-direction:column;gap:3px;min-width:0}.battle-toggle-copy strong{font-size:13px;font-weight:800;color:#76501e;letter-spacing:.02em;text-transform:none}.battle-toggle-copy small{font-size:11px;font-weight:400;color:var(--muted);letter-spacing:0;text-transform:none}.battle-toggle-tag{margin-left:auto;padding:5px 8px;border:1px solid #dfc18e;border-radius:5px;background:#fff6e5;color:#956b2e;font-size:9px;font-weight:900;letter-spacing:.12em}.field.full{grid-column:1/-1}label{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#756970}
 input,textarea{width:100%;border:1px solid #d9ccc3;border-radius:5px;background:#fff;padding:12px 13px;font:inherit;font-size:14px;color:var(--ink);outline:none;transition:.2s}input:focus,textarea:focus{border-color:var(--wine);box-shadow:0 0 0 3px #762f4512}input[type=file]{padding:9px}textarea{resize:vertical;min-height:76px}
 .help{color:var(--muted);font-size:11px;line-height:1.45}.score-row{display:grid;grid-template-columns:1fr auto;gap:8px}.presets{display:flex;gap:5px}.presets button{border:1px solid var(--line);background:#fff;border-radius:5px;padding:0 13px;color:var(--wine);font-weight:800;cursor:pointer}.presets button.active{background:var(--wine);color:white;border-color:var(--wine)}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}.btn{border:1px solid var(--wine);background:var(--wine);color:white;border-radius:5px;padding:12px 16px;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:.2s}.btn:hover{background:var(--wine2);transform:translateY(-1px)}.btn:disabled{opacity:.55;cursor:wait;transform:none}.btn.ghost{background:transparent;color:var(--wine)}.btn.ghost:hover{background:#f4eae8}.btn.danger{background:#fff;color:var(--red);border-color:#dfc4c4}.btn.danger:hover{background:#fbefef}.error{color:var(--red);font-size:12px;min-height:18px;margin-top:9px}.records{max-height:850px;overflow:auto}.toolbar{display:flex;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)}.toolbar input{padding:10px 12px} .person-record{border-bottom:1px solid var(--line);padding:16px 18px}.person-record-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.person-performances{padding:8px 0 0 16px}.person-performances .record{padding:10px 0;border-bottom:1px dashed var(--line)}.photo-preview{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.photo-preview img{width:92px;height:92px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#eee}.photo-preview .preview-item{position:relative}.photo-preview .photo-remove{position:absolute;top:5px;right:5px;width:25px;height:25px;padding:0;border-radius:50%;font-size:17px;line-height:1}.photo-preview .preview-item small{display:block;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:10px} .record{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #eee7e1}.record:last-child{border-bottom:0}.record-name{font:600 16px Georgia,serif;color:var(--wine2)}.record-meta{font-size:11px;color:var(--muted);margin-top:3px}.score{display:inline-block;margin-left:6px;border-radius:4px;padding:3px 6px;background:#f0e9e2;color:#655750;font:800 10px system-ui}.score.perfect{background:#f8ecd9;color:#925b20}.record-actions{display:flex;gap:6px;flex-shrink:0}.record-actions .btn{padding:8px 10px;font-size:9px}.empty{padding:38px 18px;text-align:center;color:var(--muted);font:17px Georgia,serif}.login{width:min(440px,100%);margin:10vh auto;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 25px 80px #39212a1a;padding:clamp(24px,5vw,38px)}.login .brand{margin-bottom:30px}.login h2{font:600 30px Georgia,serif;color:var(--wine2);margin:0}.login p{color:var(--muted);font-size:13px;margin:8px 0 24px}.login[hidden],#app[hidden]{display:none!important}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--wine2);color:#fff;padding:13px 19px;border-radius:7px;box-shadow:0 12px 35px #0003;font-size:13px;z-index:5;max-width:calc(100% - 30px)}.toast[hidden]{display:none}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}.btn{border:1px solid var(--wine);background:var(--wine);color:white;border-radius:5px;padding:12px 16px;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:.2s}.btn:hover{background:var(--wine2);transform:translateY(-1px)}.btn:disabled{opacity:.55;cursor:wait;transform:none}.btn.ghost{background:transparent;color:var(--wine)}.btn.ghost:hover{background:#f4eae8}.btn.danger{background:#fff;color:var(--red);border-color:#dfc4c4}.btn.danger:hover{background:#fbefef}.error{color:var(--red);font-size:12px;min-height:18px;margin-top:9px}.records{max-height:850px;overflow:auto}.toolbar{display:flex;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)}.toolbar input{padding:10px 12px} .person-record{border-bottom:1px solid var(--line);padding:16px 18px}.person-record-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.person-performances{padding:8px 0 0 16px}.person-performances .record{padding:10px 0;border-bottom:1px dashed var(--line)}.photo-preview{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.photo-preview img{width:92px;height:92px;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:#eee}.photo-preview .preview-item{position:relative}.photo-preview .photo-remove{position:absolute;top:5px;right:5px;width:25px;height:25px;padding:0;border-radius:50%;font-size:17px;line-height:1}.photo-preview .preview-item small{display:block;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:10px} .record{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #eee7e1}.record:last-child{border-bottom:0}.record-name{font:600 16px Georgia,serif;color:var(--wine2)}.record-meta{font-size:11px;color:var(--muted);margin-top:3px}.score{display:inline-block;margin-left:6px;border-radius:4px;padding:3px 6px;background:#f0e9e2;color:#655750;font:800 10px system-ui}.score.perfect{background:#f8ecd9;color:#925b20}.record-actions{display:flex;gap:6px;flex-shrink:0}.record-actions .btn{padding:8px 10px;font-size:9px}.empty{padding:38px 18px;text-align:center;color:var(--muted);font:17px Georgia,serif}.access-status{width:min(560px,calc(100% - 32px));margin:12vh auto;padding:20px;text-align:center;color:var(--muted);border:1px solid var(--line);border-radius:10px;background:var(--paper)}.access-status.error{color:var(--red)}#accessStatus[hidden],#app[hidden]{display:none!important}.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--wine2);color:#fff;padding:13px 19px;border-radius:7px;box-shadow:0 12px 35px #0003;font-size:13px;z-index:5;max-width:calc(100% - 30px)}.toast[hidden]{display:none}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.records{max-height:600px}}@media(max-width:560px){.shell{padding-top:18px}.top{align-items:flex-start}.top-actions{flex-direction:column;align-items:flex-end}.hero{align-items:flex-start;flex-direction:column}.stats{gap:7px}.stat{padding:12px}.stat strong{font-size:22px}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.panel-body{padding:17px}.panel-head{padding:17px}.record{align-items:flex-start;flex-direction:column}.record-actions{width:100%}.record-actions .btn{flex:1}.brand-mark{width:40px;height:40px}}
 
 .version-entry{padding:17px 19px;border:1px solid var(--line);border-radius:10px;background:#fffdf9;margin-bottom:10px}.version-entry-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:10px}.version-entry-head strong{color:var(--wine2);font:600 17px Georgia,serif}.version-entry-date{color:var(--muted);font-size:11px;font-weight:700}.version-entry ul{margin:0;padding-left:18px;display:grid;gap:8px}.version-change{font-size:12px;color:var(--ink)}.version-tag{display:inline-block;margin-right:5px;padding:3px 7px;border-radius:5px;background:#f2e8e2;color:var(--wine);font-size:9px;letter-spacing:.04em;text-transform:uppercase}.community-section{margin:24px 0}
@@ -432,15 +432,15 @@ a{color:inherit}
 .section-label:before{background:#bd9b63}
 label{color:#a7b0bc;font-size:9px;letter-spacing:.11em}
 input,textarea,select{color-scheme:dark}
-#app input:not([type=checkbox]):not([type=radio]):not([type=file]),#app textarea,#app select,#login input{
+#app input:not([type=checkbox]):not([type=radio]):not([type=file]),#app textarea,#app select{
  min-width:0;border:1px solid #343c48;border-radius:9px;background:#11161d;color:#e6eaf0;outline:none;
  font:500 13px Inter,ui-sans-serif,system-ui,sans-serif;transition:border-color .18s,box-shadow .18s,background .18s
 }
-#app input:not([type=checkbox]):not([type=radio]):not([type=file]),#login input{min-height:42px;padding:10px 12px}
+#app input:not([type=checkbox]):not([type=radio]):not([type=file]){min-height:42px;padding:10px 12px}
 #app textarea{padding:11px 12px;line-height:1.6}
 #app select{min-height:42px;padding:9px 12px}
 #app input::placeholder,#app textarea::placeholder{color:#626d7a}
-#app input:focus,#app textarea:focus,#app select:focus,#login input:focus{border-color:#ae8b51;box-shadow:0 0 0 3px #c5a36a20;background:#141a22}
+#app input:focus,#app textarea:focus,#app select:focus:focus{border-color:#ae8b51;box-shadow:0 0 0 3px #c5a36a20;background:#141a22}
 #app input[type=checkbox],#app input[type=radio]{accent-color:#d0ad70}
 input[type=file]{color:#9ca6b2}
 .help{color:#87929f}
@@ -561,15 +561,6 @@ input[type=file]{color:#9ca6b2}
 .bulk-delete-toolbar{border-color:#663f43;background:#261a1d}
 .version-readonly{background:#1a2028!important}
 .toast{z-index:20000;left:auto;right:24px;bottom:24px;max-width:min(420px,calc(100% - 32px));transform:none;border:1px solid #716044;border-radius:11px;background:#20251f;color:#e8e1d3;box-shadow:0 18px 50px #0007;font-size:12px}
-.login{width:min(460px,calc(100% - 28px));margin:10vh auto;padding:clamp(25px,5vw,42px);border:1px solid #343b47;border-radius:19px;background:linear-gradient(145deg,#191e26,#11151c);box-shadow:0 30px 100px #0008;color:#e9edf2}
-.login .brand{margin-bottom:34px}
-.login .brand-mark{width:48px;height:48px;border-radius:14px}
-.login .eyebrow{color:#b89a65}
-.login h2{color:#f2e5cc;font:600 31px Georgia,serif}
-.login p{color:#929ca8}
-.login label{color:#b4bdc8}
-.login input{background:#0f141b!important;border-color:#38414d!important}
-#login .btn{min-height:42px}
 .admin-command-dialog{width:min(640px,calc(100% - 24px));max-width:none;max-height:min(760px,88vh);padding:0;border:1px solid #424b57;border-radius:17px;background:#151a22;color:#e7ebf1;box-shadow:0 35px 120px #000a}
 .admin-command-dialog::backdrop{background:#07090dcc;backdrop-filter:blur(8px)}
 .admin-command-panel{display:flex;flex-direction:column;max-height:min(760px,88vh)}
@@ -861,16 +852,16 @@ a{color:inherit}
 label{color:#687486!important;font-size:9px;letter-spacing:.11em}
 input,textarea,select{color-scheme:light}
 #app input:not([type=checkbox]):not([type=radio]):not([type=file]),
-#app textarea,#app select,#login input{
+#app textarea,#app select{
  min-width:0;border:1px solid #dce2e9!important;border-radius:9px;background:#fff!important;color:#263244!important;
  font:500 13px Inter,ui-sans-serif,system-ui,sans-serif;outline:none;
  transition:border-color .18s,box-shadow .18s,background .18s
 }
-#app input:not([type=checkbox]):not([type=radio]):not([type=file]),#login input{min-height:42px;padding:10px 12px}
+#app input:not([type=checkbox]):not([type=radio]):not([type=file]){min-height:42px;padding:10px 12px}
 #app textarea{padding:11px 12px;line-height:1.6}
 #app select{min-height:42px;padding:9px 12px}
 #app input::placeholder,#app textarea::placeholder{color:#a0a9b5!important}
-#app input:focus,#app textarea:focus,#app select:focus,#login input:focus{
+#app input:focus,#app textarea:focus,#app select:focus:focus{
  border-color:#bd985c!important;box-shadow:0 0 0 3px rgba(189,152,92,.17)!important;background:#fff!important
 }
 #app input[type=checkbox],#app input[type=radio]{accent-color:#aa8245}
@@ -1009,19 +1000,6 @@ input[type=file]{color:#687486!important}
  border:1px solid #dfe5ec!important;border-radius:11px;background:#263244!important;color:#fff!important;
  box-shadow:0 18px 50px rgba(32,43,58,.2)!important;font-size:12px
 }
-.login{
- width:min(460px,calc(100% - 28px));margin:10vh auto;padding:clamp(25px,5vw,42px);
- border:1px solid #e1e6ed!important;border-radius:19px;background:linear-gradient(145deg,#fff,#fafbfd)!important;
- box-shadow:0 25px 75px rgba(32,43,58,.1)!important;color:#283447!important
-}
-.login .brand{margin-bottom:34px}
-.login .brand-mark{width:48px;height:48px;border-radius:14px}
-.login .eyebrow{color:#98733d!important}
-.login h2{color:#29364a!important;font:600 31px Georgia,serif}
-.login p{color:#778396!important}
-.login label{color:#647186!important}
-.login input{background:#fff!important;border-color:#dce2e9!important}
-#login .btn{min-height:42px}
 .admin-command-dialog{
  width:min(640px,calc(100% - 24px));max-width:none;max-height:min(760px,88vh);padding:0;
  border:1px solid #e0e5ec!important;border-radius:17px;background:#fff!important;color:#29364a!important;
@@ -1183,11 +1161,7 @@ input[type=file]{color:#687486!important}
 <body>
 <div class="fan-disclaimer" role="note"><span class="fan-disclaimer-icon" aria-hidden="true">ⓘ</span><span><strong>Фан-база.</strong> Сайт создан поклонниками и не является официальным сайтом шоу «Ну-ка, все вместе!».</span></div>
 <div class="shell">
-<section class="login" id="login">
- <div class="brand"><div class="brand-mark">N</div><div><div class="eyebrow">Ну-ка, все вместе!</div><div class="brand h1" style="font:600 21px Georgia,serif">Администрирование</div></div></div>
- <h2>Добро пожаловать</h2><p>Войдите, чтобы управлять архивом выступлений и профилями участников.</p>
- <form id="loginForm"><div class="field"><label for="password">Пароль администратора</label><input id="password" type="password" autocomplete="current-password" placeholder="Введите пароль" required></div><div class="error" id="loginError"></div><div class="actions"><button class="btn" id="loginButton" type="submit">Войти в панель →</button><a class="btn ghost" href="/" style="text-decoration:none">На сайт</a></div></form>
-</section>
+<div class="access-status" id="accessStatus" role="status">Проверка Cloudflare Access…</div>
 <main id="app" hidden>
  <header class="top"><div class="brand"><div class="brand-mark">N</div><div><div class="eyebrow">NUKA ARCHIVE / CONTROL CENTER</div><h1>Панель управления</h1></div></div><div class="top-actions"><button class="admin-command-trigger" id="adminCommandOpen" type="button"><span>Быстрые действия</span><kbd>Ctrl K</kbd></button>
 <button class="btn ghost" id="adminUsersShortcut" type="button" onclick="document.querySelector('[data-admin-tab=users]').click()">Пользователи</button><span class="version-pill" title="Версия опубликованного сайта">SITE v000025</span><button class="btn ghost" id="logout" type="button">Выйти</button></div></header>
@@ -1529,17 +1503,17 @@ input[type=file]{color:#687486!important}
  try{saved=localStorage.getItem(storageKey)||''}catch{}
  const initial=valid(requested)?requested:valid(saved)?saved:'archive';
  updatePageHeading(initial);
- if(sessionStorage.getItem('nuka-admin-token'))window.setTimeout(()=>activate(initial),0);
+ window.setTimeout(()=>activate(initial),0);
 })();
 </script>
 <script>
 function scoreWord(value){const n=Math.abs(Math.trunc(Number(value)||0)),m10=n%10,m100=n%100;return m10===1&&m100!==11?'балл':m10>=2&&m10<=4&&(m100<12||m100>14)?'балла':'баллов'}
 
 (()=>{
-const API='https://api.nukavsevmeste.org', $=id=>document.getElementById(id);
-let token=sessionStorage.getItem('nuka-admin-token')||'',entries=[],photoData=[],existingPhotos=[],removedPhotos=[],toastTimer,primaryPhotoChoice='';const selectedParticipantIds=new Set();
+const API='', $=id=>document.getElementById(id);
+let token='',entries=[],photoData=[],existingPhotos=[],removedPhotos=[],toastTimer,primaryPhotoChoice='';const selectedParticipantIds=new Set();
 const DRAFT_KEY='nuka-admin-entry-draft-v1';let restoringDraft=false,draftSaveTimer;
-const req=async(path,opts={})=>{const headers=new Headers(opts.headers||{});if(token)headers.set('Authorization','Bearer '+token);const res=await fetch(API+path,{...opts,headers});let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.error||'Ошибка сервера: '+res.status);return data};
+const req=async(path,opts={})=>{const headers=new Headers(opts.headers||{});if(token)headers.set('Authorization','Bearer '+token);const res=await fetch(API+path,{...opts,headers,credentials:'include'});let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.error||'Ошибка сервера: '+res.status);return data};
 const notify=msg=>{$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3000)};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const words=n=>n%10===1&&n%100!==11?'запись':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'записи':'записей';
@@ -1633,9 +1607,40 @@ function openAdminProfile(key){const p=profileGroups().find(x=>x.key===key);if(!
 function wizardRender(){const titles=['Сезон','Выпуск','Песня','Баллы','Фотографии'],sub=['Выберите сезон выступления.','Укажите номер выпуска или этап шоу.','Введите название исполненной песни.','Введите баллы жюри.','Добавьте фотографии выступления — необязательно.'];$('wizardTitle').textContent='Шаг '+(wizardStep+1)+' из 5 · '+titles[wizardStep];$('wizardSubtitle').textContent=sub[wizardStep];$('wizardProgress').style.width=((wizardStep+1)*20)+'%';$('wizardBack').style.visibility=wizardStep===0?'hidden':'visible';$('wizardNext').textContent=wizardStep===4?'Открыть полную форму →':'Далее →';$('wizardError').textContent='';let h='';if(wizardStep===0)h='<div class="wizard-field"><label>Сезон</label><input id="wizardSeason" list="wizardSeasonList" placeholder="Например, 7" value="'+esc(wizardData.season)+'"><datalist id="wizardSeasonList">'+[...new Set(entries.map(x=>String(x.season||'').trim()).filter(Boolean))].map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist></div>';if(wizardStep===1)h='<div class="wizard-field"><label>Выпуск</label><input id="wizardEpisode" list="wizardEpisodeList" placeholder="Например, 4 или Финал" value="'+esc(wizardData.episode)+'"><datalist id="wizardEpisodeList"><option value="Первый полуфинал"><option value="Второй полуфинал"><option value="Полуфинал"><option value="Финал"></datalist></div>';if(wizardStep===2)h='<div class="wizard-field"><label>Название песни</label><input id="wizardSong" placeholder="Введите название песни" value="'+esc(wizardData.song)+'"></div>';if(wizardStep===3)h='<div class="wizard-field"><label>Баллы жюри</label><input id="wizardScore" type="number" min="1" max="100" value="'+esc(wizardData.score)+'"><div class="wizard-choice-grid">'+[100,99,98].map(n=>'<button type="button" class="wizard-choice '+(Number(wizardData.score)===n?'active':'')+'" data-wizard-score="'+n+'">'+n+'</button>').join('')+'</div></div>';if(wizardStep===4)h='<div class="wizard-field"><label>Фотографии выступления</label><input id="wizardPhotos" type="file" accept="image/*" multiple><span class="help">Можно выбрать несколько фото. Они сохранятся в черновике, если вы закроете окно.</span><div class="photo-preview">'+(wizardData.photoData||[]).map((src,i)=>'<div class="preview-item"><img src="'+src+'" alt="Фото '+(i+1)+'"><small>Фото '+(i+1)+'</small></div>').join('')+'</div></div>';$('wizardContent').innerHTML=h;if(wizardStep===4){$('wizardPhotos').addEventListener('change',async e=>{const files=Array.from(e.target.files||[]);if(files.length>8){$('wizardError').textContent='Можно выбрать не более 8 фотографий.';return}try{wizardData.photoData=await Promise.all(files.map(optimize));wizardRender();saveDraft()}catch(err){$('wizardError').textContent=err.message}})}}
 function startWizard(){clearDraft();wizardStep=0;wizardData={season:'',episode:'',song:'',score:'100',files:[],photoData:[]};$('profileDialog').close();wizardRender();$('wizardDialog').showModal();saveDraft()}
 function wizardNext(){if(wizardStep===0){wizardData.season=$('wizardSeason').value.trim();if(!wizardData.season){$('wizardError').textContent='Укажите сезон.';return}if(!(/^битва сезонов$/i.test(wizardData.season)||/^[1-9][0-9]?$/.test(wizardData.season))){$('wizardError').textContent='Укажите номер сезона или «Битва сезонов».';return}}if(wizardStep===1)wizardData.episode=$('wizardEpisode').value.trim();if(wizardStep===2){wizardData.song=$('wizardSong').value.trim();if(!wizardData.song){$('wizardError').textContent='Введите название песни.';return}}if(wizardStep===3){wizardData.score=$('wizardScore').value;if(!Number.isInteger(Number(wizardData.score))||Number(wizardData.score)<1||Number(wizardData.score)>100){$('wizardError').textContent='Баллы должны быть от 1 до 100.';return}}if(wizardStep===4){wizardData.photoData=wizardData.photoData||[];const p=profileGroups().find(x=>x.key===selectedProfileKey);if(!p){$('wizardError').textContent='Профиль не найден. Обновите страницу.';return}const sample=p.items[0];reset();$('firstName').value=sample.firstName||'';$('lastName').value=sample.lastName||'';$('season').value=wizardData.season;$('episode').value=wizardData.episode;$('song').value=wizardData.song;$('score').value=wizardData.score;$('participantWinner').checked=p.items.some(x=>x.winner);$('participantRecords').value=(p.items.find(x=>Array.isArray(x.records)&&x.records.length)?.records||[]).join('\n');$('participantFacts').value=(p.items.find(x=>Array.isArray(x.facts)&&x.facts.length)?.facts||[]).join('\n');primaryPhotoChoice=profilePhoto(p.items);$('wizardDialog').close();$('dialogHeading').textContent='Новое выступление · '+p.name;$('saveButton').textContent='Добавить выступление →';openEntryDialog();if(wizardData.files.length){const dt=new DataTransfer();wizardData.files.forEach(f=>dt.items.add(f));$('photoFile').files=dt.files;$('photoFile').dispatchEvent(new Event('change',{bubbles:true}))}if(wizardData.photoData?.length){photoData=[...wizardData.photoData];if(!primaryPhotoChoice)primaryPhotoChoice=photoData[0];renderPhotoPreview()}$('wizardDialog').close();openEntryDialog();saveDraft();return}wizardStep++;wizardRender();saveDraft()}
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginError').textContent='';$('loginButton').disabled=true;try{const d=await req('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('password').value})});if(!d.token)throw new Error('Сервер не вернул токен авторизации.');token=d.token;sessionStorage.setItem('nuka-admin-token',token);$('password').value='';await showApp()}catch(err){$('loginError').textContent=err.message||'Не удалось войти.'}finally{$('loginButton').disabled=false}});
-async function showApp(){$('login').hidden=true;$('app').hidden=false;try{await load();try{await loadEvents()}catch(eventError){$('eventsList').innerHTML='<div class="empty">'+esc(eventError.message||'Не удалось загрузить события.')+'</div>'}try{await loadSitePolls()}catch{}updateDraftButton()}catch(err){$('app').hidden=true;$('login').hidden=false;token='';sessionStorage.removeItem('nuka-admin-token');$('loginError').textContent=err.message;throw err}}
-$('logout').addEventListener('click',()=>{token='';sessionStorage.removeItem('nuka-admin-token');entries=[];$('app').hidden=true;$('login').hidden=false;notify('Вы вышли из панели')});
+async function showApp(){
+ $('accessStatus').hidden=true;
+ $('app').hidden=false;
+ try{
+  await load();
+  try{await loadEvents()}catch(eventError){$('eventsList').innerHTML='<div class="empty">'+esc(eventError.message||'Не удалось загрузить события.')+'</div>'}
+  try{await loadSitePolls()}catch{}
+  updateDraftButton();
+ }catch(err){
+  $('app').hidden=true;
+  $('accessStatus').hidden=false;
+  $('accessStatus').classList.add('error');
+  $('accessStatus').textContent=err.message||'Не удалось загрузить панель. Обновите страницу.';
+  throw err;
+ }
+}
+async function authenticateWithAccess(){
+ try{
+  const d=await req('/api/login',{method:'POST'});
+  if(!d.token)throw new Error('Cloudflare Access не подтвердил доступ.');
+  token=d.token;
+  await showApp();
+ }catch(err){
+  $('accessStatus').hidden=false;
+  $('accessStatus').classList.add('error');
+  $('accessStatus').textContent='Не удалось подтвердить доступ через Cloudflare Access. Обновите страницу после проверки авторизации.';
+  console.error('Admin Access validation failed:',err);
+ }
+}
+authenticateWithAccess();
+$('logout').addEventListener('click',()=>{
+ token='';
+ window.location.assign('/cdn-cgi/access/logout?returnTo=https%3A%2F%2Fadmin.nukavsevmeste.org%2F');
+});
 $('entryForm').addEventListener('submit',async e=>{e.preventDefault();$('formError').textContent='';const firstName=$('firstName').value.trim(),lastName=$('lastName').value.trim(),seasonInput=$('season').value.trim(),season=/^битва сезонов$/i.test(seasonInput)?'Битва сезонов':seasonInput,song=$('song').value.trim(),score=Number($('score').value);let episode=$('episode').value.trim();if(!firstName||!song||!(/^Битва сезонов$/.test(season)||(/^[1-9][0-9]?$/.test(seasonInput)))||!Number.isInteger(score)||score<1||score>100){$('formError').textContent='Проверьте имя, сезон, песню и баллы.';return}if(episode){if(/^\d+$/.test(episode)){episode=String(Number(episode));if(Number(episode)<1){$('formError').textContent='Номер выпуска должен быть положительным.';return}}else if(/^(1\s*полуфинал|первый\s+полуфинал)$/i.test(episode))episode='Первый полуфинал';else if(/^(2\s*полуфинал|второй\s+полуфинал)$/i.test(episode))episode='Второй полуфинал';else if(/^полуфинал$/i.test(episode))episode='Полуфинал';else if(/^финал$/i.test(episode))episode='Финал';else{$('formError').textContent='Укажите номер выпуска, «Первый полуфинал», «Второй полуфинал», «Полуфинал» или «Финал».';return}}const id=$('editId').value,old=entries.find(x=>String(x.id)===id);const normalizeDuplicatePart=value=>String(value??'').normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase('ru');const duplicate=entries.find(x=>String(x.id)!==id&&normalizeDuplicatePart(x.firstName)===normalizeDuplicatePart(firstName)&&normalizeDuplicatePart(x.lastName)===normalizeDuplicatePart(lastName)&&normalizeDuplicatePart(x.season)===normalizeDuplicatePart(season)&&normalizeDuplicatePart(x.episode)===normalizeDuplicatePart(episode)&&normalizeDuplicatePart(x.song)===normalizeDuplicatePart(song));if(duplicate){$('formError').textContent='Такое выступление уже существует: этот участник, сезон, выпуск и песня уже есть в архиве.';return}const videoUrl=$('videoUrl').value.trim();if(videoUrl){try{const video=new URL(videoUrl);if(video.protocol!=='https:'||!['youtube.com','www.youtube.com','m.youtube.com','youtu.be','www.youtube-nocookie.com'].includes(video.hostname)){throw new Error()}}catch{$('formError').textContent='Укажите корректную HTTPS-ссылку на YouTube.';return}}const photos=[...new Set(existingPhotos)],uploadMap=new Map();$('saveButton').disabled=true;$('saveButton').textContent='Сохранение…';try{for(const dataUrl of photoData){const blob=await(await fetch(dataUrl)).blob(),form=new FormData();form.append('file',blob,'participant.jpg');const up=await req('/api/admin/upload',{method:'POST',body:form});photos.push(up.url);uploadMap.set(dataUrl,up.url)}const allPhotos=[...new Set(photos)],resolvedPrimary=uploadMap.get(primaryPhotoChoice)||primaryPhotoChoice||allPhotos[0]||entries.find(x=>(String(x.firstName||'')+' '+String(x.lastName||'')).trim().toLocaleLowerCase('ru')===(firstName+' '+lastName).trim().toLocaleLowerCase('ru'))?.primaryPhoto||'',item={id:id||(Date.now()+'-'+Math.random().toString(16).slice(2)),firstName,lastName,season,song,episode,score,videoUrl,hidden:!$('performanceVisible').checked,winner:$('participantWinner').checked,battle:$('performanceBattle').checked,primaryPhoto:resolvedPrimary,comment:$('comment').value.trim(),records:$('participantRecords').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),facts:$('participantFacts').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),photo:allPhotos[0]||'',photos:allPhotos};let next=entries.slice();if(old)next=next.map(x=>String(x.id)===id?item:x);else next.push(item);const personKey=(firstName+' '+lastName).trim().toLocaleLowerCase('ru');next=next.map(x=>(x.firstName+' '+x.lastName).trim().toLocaleLowerCase('ru')===personKey?{...x,records:item.records,facts:item.facts,primaryPhoto:item.primaryPhoto}:x);const saved=await req('/api/admin/participants',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({participants:next})});entries=next;clearDraft();for(const photoUrl of removedPhotos){try{const key=new URL(photoUrl).pathname.replace(/^\/images\//,'');if(key)await req('/api/admin/images/'+encodeURIComponent(key),{method:'DELETE'})}catch(error){console.warn('Не удалось удалить файл из R2:',error)}}render();reset();notify(saved.seoGeneration?.queued?'Данные сохранены · SEO-страницы обновляются автоматически':saved.seoGeneration?.reason==='not_configured'?'Данные сохранены · для SEO-автоматизации осталось подключить GitHub-токен':'Данные сохранены · SEO-обновление не запустилось')}catch(err){$('formError').textContent=err.message||'Не удалось сохранить запись.'}finally{$('saveButton').disabled=false;$('saveButton').textContent=$('editId').value?'Сохранить изменения →':'Сохранить выступление →'}});
 let guestContext=null,guestSelection=[];
 const guestMatch=(x,c)=>String(x.season||'')===c.season&&String(x.episode||'')===c.episode;
