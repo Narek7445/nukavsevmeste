@@ -48,10 +48,10 @@ const title = user ? user.username + " — профиль участника с�
             <p>{favorites.performance.name} · {favorites.performance.season} сезон · {favorites.performance.episode}</p>
             <a href={"/seasons/?season="+encodeURIComponent(favorites.performance.season)+"&episode="+encodeURIComponent(favorites.performance.episode)}>Найти в архиве ↗</a>
           </article>}
-          {favorites.episode && <article class="favorite-card">
-            <span class="favorite-label">ВЫПУСК</span><div class="favorite-symbol">№</div>
-            <h3>{favorites.episode.episode}</h3><p>{favorites.episode.season} сезон</p>
-            <a href={"/seasons/?season="+encodeURIComponent(favorites.episode.season)+"&episode="+encodeURIComponent(favorites.episode.episode)}>Открыть выпуск ↗</a>
+          {favorites.episode && <article class="favorite-card episode-favorite-card">
+            <div class="episode-card-top"><span class="favorite-label">ЛЮБИМЫЙ ВЫПУСК</span><span class="episode-season">СЕЗОН {favorites.episode.season}</span></div>
+            <div class="episode-card-main"><span class="episode-number-label">ВЫПУСК</span><strong class="episode-number">{favorites.episode.episode}</strong></div>
+            <div class="episode-card-bottom"><span>Выбран в личном архиве</span><a href={"/seasons/?season="+encodeURIComponent(favorites.episode.season)+"&episode="+encodeURIComponent(favorites.episode.episode)}>Смотреть в архиве <span aria-hidden="true">↗</span></a></div>
           </article>}
           {favorites.starGuest && <article class="favorite-card">
             <span class="favorite-label">ЗВЁЗДНЫЙ ГОСТЬ</span>
@@ -85,7 +85,20 @@ const title = user ? user.username + " — профиль участника с�
 .favorite-card h3{margin:0;color:#fff3df;font:600 20px Georgia,serif;overflow-wrap:anywhere}
 .favorite-card p{margin:8px 0;color:#b9aeb0;font-size:11px;line-height:1.6}
 .favorite-card a{display:inline-block;margin-top:10px;color:#e4c58c;text-decoration:none;font-size:10px;font-weight:800}
-.favorite-symbol{display:grid;place-items:center;width:70px;height:70px;margin:15px 0;border:1px solid #d8bb8555;border-radius:12px;color:#e4c58c;font:40px Georgia,serif}
+.episode-favorite-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:235px;overflow:hidden;padding:20px 22px;border-color:#c9a66e66;background:radial-gradient(ellipse at 85% 15%,#a47a4433,transparent 42%),linear-gradient(125deg,#30232c 0%,#1b1922 58%,#11141c 100%)}
+.episode-favorite-card:after{position:absolute;right:-22px;bottom:25px;width:170px;height:170px;border:1px solid #d8bb851c;border-radius:50%;box-shadow:0 0 0 18px #d8bb8508,0 0 0 38px #d8bb8506;content:"";pointer-events:none}
+.episode-card-top,.episode-card-bottom{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.episode-card-top .favorite-label{margin:0}
+.episode-season{padding:7px 10px;border:1px solid #d8bb8566;border-radius:99px;background:#d8bb8512;color:#f0d7a6;font-size:8px;font-weight:900;letter-spacing:.13em;white-space:nowrap}
+.episode-card-main{position:relative;z-index:1;display:flex;align-items:baseline;gap:13px;margin:24px 0 20px}
+.episode-number-label{color:#b9aeb0;font-size:9px;font-weight:900;letter-spacing:.2em}
+.episode-number{color:#fff1d7;font:600 clamp(48px,7vw,76px)/.95 Georgia,serif;letter-spacing:-.06em;text-shadow:0 5px 28px #d8bb8530;overflow-wrap:anywhere}
+.episode-card-bottom{padding-top:14px;border-top:1px solid #ffffff20}
+.episode-card-bottom>span{color:#b9aeb0;font-size:9px}
+.episode-card-bottom a{display:inline-flex;align-items:center;gap:8px;margin:0;color:#f0d39c;font-size:10px}
+.episode-card-bottom a span{font-size:15px}
+@media(min-width:651px){.episode-favorite-card{grid-column:span 2}}
+@media(max-width:650px){.episode-favorite-card{min-height:215px;padding:17px}.episode-card-main{margin:20px 0}.episode-card-bottom{align-items:flex-start;flex-direction:column;gap:10px}}
 .empty{grid-column:1/-1;padding:28px;border:1px dashed #ffffff30;border-radius:12px;color:#b9aeb0;text-align:center;font-size:12px}
 footer{display:flex;justify-content:space-between;gap:15px;margin-top:60px;padding-top:18px;border-top:1px solid #ffffff20;color:#968b92;font-size:10px}footer a{color:#e4c58c;text-decoration:none}
 .not-found{padding:100px 0;text-align:center}.not-found h1{color:#fff;font:500 40px Georgia,serif}.not-found p{color:#aaa}.not-found a{color:#e4c58c}
