@@ -76,6 +76,42 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
           }
         } catch {}
       }
+      const pickerIds = ["favorite-participant","favorite-performance","favorite-episode","favorite-star-guest"];
+      function setupVisualPicker(id, placeholder) {
+        const select=$(id);
+        if(select.dataset.visualPicker==="ready") return;
+        select.dataset.visualPicker="ready";
+        select.classList.add("native-picker-source");
+        const wrap=document.createElement("div");wrap.className="visual-picker";wrap.dataset.picker=id;
+        const trigger=document.createElement("button");trigger.type="button";trigger.className="visual-picker-trigger";trigger.setAttribute("aria-haspopup","listbox");trigger.setAttribute("aria-expanded","false");
+        const panel=document.createElement("div");panel.className="visual-picker-panel";panel.hidden=true;
+        const search=document.createElement("input");search.type="search";search.className="visual-picker-search";search.placeholder="Начни вводить для поиска…";search.setAttribute("aria-label","Поиск вариантов");
+        const list=document.createElement("div");list.className="visual-picker-options";list.setAttribute("role","listbox");
+        panel.append(search,list);select.insertAdjacentElement("afterend",wrap);wrap.append(trigger,panel);
+        const selectedLabel=()=>select.selectedOptions[0]?.textContent||placeholder;
+        const paintTrigger=()=>{trigger.innerHTML='<span class="visual-picker-value"></span><span class="visual-picker-chevron" aria-hidden="true">⌄</span>';trigger.querySelector(".visual-picker-value").textContent=selectedLabel();trigger.classList.toggle("has-value",!!select.value);};
+        const render=()=>{
+          const query=search.value.trim().toLocaleLowerCase("ru");
+          const options=[...select.options].filter(option=>option.value && option.textContent.toLocaleLowerCase("ru").includes(query));
+          list.replaceChildren();
+          if(!options.length){const empty=document.createElement("p");empty.className="visual-picker-empty";empty.textContent="Ничего не найдено";list.append(empty);return;}
+          options.forEach(option=>{
+            const item=document.createElement("button");item.type="button";item.className="visual-picker-option";item.setAttribute("role","option");item.setAttribute("aria-selected",String(option.value===select.value));
+            const title=document.createElement("span");title.textContent=option.textContent;item.append(title);
+            if(option.value===select.value){const check=document.createElement("span");check.className="visual-picker-check";check.textContent="✓";item.append(check);}
+            item.addEventListener("click",()=>{select.value=option.value;select.dispatchEvent(new Event("change",{bubbles:true}));paintTrigger();close();});
+            list.append(item);
+          });
+        };
+        const close=()=>{panel.hidden=true;trigger.setAttribute("aria-expanded","false");wrap.classList.remove("is-open");};
+        const open=()=>{document.querySelectorAll(".visual-picker.is-open").forEach(other=>{if(other!==wrap){other.classList.remove("is-open");other.querySelector(".visual-picker-panel").hidden=true;other.querySelector(".visual-picker-trigger").setAttribute("aria-expanded","false");}});panel.hidden=false;trigger.setAttribute("aria-expanded","true");wrap.classList.add("is-open");search.value="";render();search.focus();};
+        trigger.addEventListener("click",()=>panel.hidden?open():close());
+        search.addEventListener("input",render);
+        select.addEventListener("change",paintTrigger);
+        document.addEventListener("click",event=>{if(!wrap.contains(event.target))close();});
+        paintTrigger();
+      }
+      function syncVisualPickers(){pickerIds.forEach((id,index)=>setupVisualPicker(id,["Выбери участника","Выбери выступление","Выбери выпуск","Выбери звёздного гостя"][index]));}
       let archiveChoicesLoaded = false;
       async function loadProfileChoices(profile = {}) {
         if (archiveChoicesLoaded) return;
@@ -100,6 +136,7 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
         if(profile.favoriteEpisodeSeason && profile.favoriteEpisode) episodeNode.value=JSON.stringify([profile.favoriteEpisodeSeason,profile.favoriteEpisode]);
         addOptions("favorite-star-guest",unique(participants.flatMap(item=>(Array.isArray(item.starGuests)?item.starGuests:[]).map(guest=>String(guest?.name||"").trim()))),profile.favoriteStarGuest);
         archiveChoicesLoaded=true;
+        syncVisualPickers();
       }
       $("profile-form").addEventListener("submit", async event => {
         event.preventDefault();
@@ -156,6 +193,23 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
 .profile-editor{max-width:780px;margin:22px 0 0 55px;padding:22px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff06}
 .profile-editor label{display:grid;gap:8px;margin:0 0 16px;color:#d7cbd9;font-size:11px;font-weight:700}
 .profile-editor textarea,.profile-editor select{width:100%;padding:12px;border:1px solid #ffffff30;border-radius:9px;background:#090a12;color:#f8f1e8;font:inherit}
+.profile-editor .native-picker-source{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.visual-picker{position:relative;width:100%;margin-top:1px}
+.visual-picker-trigger{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:48px;padding:12px 14px;border:1px solid #ffffff30;border-radius:10px;background:linear-gradient(145deg,#171522,#0d0e17);color:#aaa3b2;text-align:left;font:500 13px/1.4 inherit;cursor:pointer;transition:border-color .18s,background .18s,box-shadow .18s}
+.visual-picker-trigger:hover,.visual-picker.is-open .visual-picker-trigger{border-color:#d9b66f;background:#1b1924;box-shadow:0 0 0 3px #d9b66f18}
+.visual-picker-trigger.has-value{color:#f6e7c8}
+.visual-picker-chevron{flex:none;color:#e8c783;font-size:19px;transition:transform .18s}
+.visual-picker.is-open .visual-picker-chevron{transform:rotate(180deg)}
+.visual-picker-panel{position:absolute;z-index:20;top:calc(100% + 8px);left:0;right:0;padding:10px;border:1px solid #d8b66b55;border-radius:13px;background:#171620;box-shadow:0 18px 45px #000b}
+.visual-picker-search{width:100%;margin:0 0 8px;padding:11px 12px;border:1px solid #ffffff24;border-radius:8px;background:#0c0d15;color:#fff;font:inherit;outline:none}
+.visual-picker-search:focus{border-color:#e8c783;box-shadow:0 0 0 3px #e8c78320}
+.visual-picker-options{display:grid;gap:4px;max-height:250px;overflow:auto;overscroll-behavior:contain}
+.visual-picker-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 11px;border:1px solid transparent;border-radius:8px;background:transparent;color:#e8e1e9;text-align:left;font:500 12px/1.45 inherit;cursor:pointer}
+.visual-picker-option:hover{border-color:#ffffff18;background:#ffffff0b}
+.visual-picker-option[aria-selected="true"]{border-color:#d8b66b55;background:#d8b66b16;color:#f5d99e}
+.visual-picker-check{flex:none;color:#e8c783;font-weight:900}
+.visual-picker-empty{margin:0;padding:18px 8px;color:#aaa1b1;text-align:center;font-size:12px}
+@media(max-width:640px){.visual-picker-panel{position:relative;top:auto;margin-top:7px;box-shadow:0 12px 30px #0008}.visual-picker-options{max-height:210px}}
 .profile-editor textarea{resize:vertical;min-height:95px}.profile-editor .submit{width:auto;min-width:210px}
 @media(max-width:640px){.profile-editor,.profile-public-link{margin-left:0}}
 .back{display:block;width:min(470px,100%);margin:0 auto 16px;color:#e8c783;text-decoration:none;font-size:13px}
