@@ -11,7 +11,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
       <div id="auth-panel">
         <div class="tabs"><button class="tab active" id="login-tab" type="button">Войти</button><button class="tab" id="register-tab" type="button">Регистрация</button></div>
         <form id="auth-form">
-          <label>Имя пользователя<input id="username" autocomplete="username" minlength="3" maxlength="24" required placeholder="Например, Narek_9" /></label>
+          <label>Имя пользователя<input id="username" autocomplete="username" minlength="3" maxlength="24" required placeholder="Например, user_123" /></label>
           <label>Пароль<input id="password" type="password" autocomplete="current-password" minlength="10" maxlength="128" required placeholder="Не менее 10 символов" /></label>
           <label id="confirm-field" hidden>Повторите пароль<input id="confirm-password" type="password" autocomplete="new-password" /></label>
           <p class="hint" id="hint">Минимум 10 символов.</p>
