@@ -167,10 +167,10 @@ const description = "Расставьте выступления одного у
   const check=()=>{
     if(locked||!current)return;locked=true;
     const expected=[...order].sort((a,b)=>a.score-b.score||a.id.localeCompare(b.id,"ru"));
-    const correct=order.every((item,index)=>item.id===expected[index].id);
+    const correct=order.every((item,index)=>item.score===expected[index].score);
     if(correct)points++;
-    const expectedIds=new Set(expected.map(item=>item.id));
-    if(list){Array.from(list.children).forEach(node=>{const item=node as HTMLElement;const id=item.dataset.id||"";item.classList.toggle("correct-position",expectedIds.has(id)&&order.findIndex(entry=>entry.id===id)===expected.findIndex(entry=>entry.id===id));item.classList.toggle("wrong-position",order.findIndex(entry=>entry.id===id)!==expected.findIndex(entry=>entry.id===id));});}
+    
+    if(list){Array.from(list.children).forEach(node=>{const item=node as HTMLElement;const id=item.dataset.id||"";const currentItem=order.find(entry=>entry.id===id);const position=order.findIndex(entry=>entry.id===id);item.classList.toggle("correct-position",Boolean(currentItem)&&currentItem!.score===expected[position]?.score);item.classList.toggle("wrong-position",!currentItem||currentItem.score!==expected[position]?.score);});}
     if(pointsNode)pointsNode.textContent=String(points);
     if(feedback){feedback.hidden=false;feedback.className="feedback "+(correct?"success":"error");feedback.textContent=correct?"Верно! Все выступления расположены по возрастанию баллов.":"Порядок неверный. Правильная последовательность: "+expected.map(item=>"«"+item.song+"» — "+item.score).join(" → ")+". Учитывайте, что одинаковые оценки могут стоять рядом.";}
     if(checkButton)checkButton.hidden=true;
