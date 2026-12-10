@@ -89,7 +89,8 @@ async function issueToken(secret) {
 
 const USER_TTL = 30 * 24 * 60 * 60;
 const USER_COOKIE = "nuka_user_session";
-const PASSWORD_ITERATIONS = 210000;
+// Cloudflare Workers caps PBKDF2 at 100,000 iterations.
+const PASSWORD_ITERATIONS = 100000;
 
 async function ensureUserTables(env) {
   await ensureD1Tables(env, "site-users", [
