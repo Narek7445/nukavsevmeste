@@ -95,7 +95,8 @@ const PASSWORD_ITERATIONS = 100000;
 async function ensureUserTables(env) {
   await ensureD1Tables(env, "site-users", [
     "CREATE TABLE IF NOT EXISTS site_users (id TEXT PRIMARY KEY, username TEXT NOT NULL, username_normalized TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, password_salt TEXT NOT NULL, created_at TEXT NOT NULL, last_login_at TEXT)",
-    "CREATE TABLE IF NOT EXISTS user_auth_attempts (bucket TEXT PRIMARY KEY, started_at TEXT NOT NULL, attempts INTEGER NOT NULL)"
+    "CREATE TABLE IF NOT EXISTS user_auth_attempts (bucket TEXT PRIMARY KEY, started_at TEXT NOT NULL, attempts INTEGER NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS user_profile_tags (user_id TEXT PRIMARY KEY REFERENCES site_users(id) ON DELETE CASCADE, tag_text TEXT NOT NULL, tag_color TEXT NOT NULL, updated_at TEXT NOT NULL)"
   ]);
 }
 function cookieValue(request) {
@@ -136,8 +137,8 @@ async function currentUser(request,env) {
     const p=JSON.parse(new TextDecoder().decode(fromBase64url(parts[0])));
     if(p.role!=="user"||!p.sub||Number(p.exp)<=Math.floor(Date.now()/1000)) return null;
     await ensureUserTables(env);
-    const u=await env.DB.prepare("SELECT id,username,created_at FROM site_users WHERE id=?").bind(p.sub).first();
-    return u?{id:u.id,username:u.username,createdAt:u.created_at}:null;
+    const u=await env.DB.prepare("SELECT u.id,u.username,u.created_at,t.tag_text,t.tag_color FROM site_users u LEFT JOIN user_profile_tags t ON t.user_id=u.id WHERE u.id=?").bind(p.sub).first();
+    return u?{id:u.id,username:u.username,createdAt:u.created_at,profileTag:u.tag_text?{text:u.tag_text,color:u.tag_color}:null}:null;
   } catch { return null; }
 }
 async function authRateLimit(env,bucket,max) {
@@ -698,6 +699,32 @@ async function handleApi(request, env, url) {
 
 
 
+    if (request.method === "GET" && path === "/api/admin/users") {
+      try {
+        await ensureUserTables(env);
+        const result = await env.DB.prepare("SELECT u.id,u.username,u.created_at,u.last_login_at,t.tag_text,t.tag_color FROM site_users u LEFT JOIN user_profile_tags t ON t.user_id=u.id ORDER BY u.created_at DESC").all();
+        const users = (result.results || []).map(row => ({id:row.id,username:row.username,createdAt:row.created_at,lastLoginAt:row.last_login_at,tag:row.tag_text?{text:row.tag_text,color:row.tag_color}:null}));
+        return json({users},200,{"cache-control":"no-store"});
+      } catch(error) { return json({error:"Не удалось загрузить пользователей."},500); }
+    }
+    if (request.method === "PUT" && path.startsWith("/api/admin/users/") && path.endsWith("/tag")) {
+      let userId;
+      try { userId = decodeURIComponent(path.slice("/api/admin/users/".length, -"/tag".length)); } catch { return json({error:"Некорректный идентификатор пользователя."},400); }
+      if (!userId || userId.length > 80) return json({error:"Некорректный идентификатор пользователя."},400);
+      let body; try { body = await request.json(); } catch { return json({error:"Некорректный JSON."},400); }
+      const tagText = typeof body?.text === "string" ? body.text.trim() : "";
+      const tagColor = typeof body?.color === "string" ? body.color : "";
+      if (tagText.length > 32 || tagText.split("").some(ch => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127)) return json({error:"Текст тега должен содержать не более 32 символов."},400);
+      if (tagText && !/^#[0-9a-fA-F]{6}$/.test(tagColor)) return json({error:"Выберите корректный цвет тега."},400);
+      try {
+        await ensureUserTables(env);
+        const user = await env.DB.prepare("SELECT id FROM site_users WHERE id=?").bind(userId).first();
+        if (!user) return json({error:"Пользователь не найден."},404);
+        if (!tagText) { await env.DB.prepare("DELETE FROM user_profile_tags WHERE user_id=?").bind(userId).run(); return json({ok:true,tag:null}); }
+        await env.DB.prepare("INSERT INTO user_profile_tags(user_id,tag_text,tag_color,updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET tag_text=excluded.tag_text,tag_color=excluded.tag_color,updated_at=excluded.updated_at").bind(userId,tagText,tagColor.toLowerCase(),new Date().toISOString()).run();
+        return json({ok:true,tag:{text:tagText,color:tagColor.toLowerCase()}});
+      } catch(error) { return json({error:"Не удалось сохранить тег пользователя."},500); }
+    }
     if (request.method === "GET" && path === "/api/admin/articles") {
       try { await ensureArticlesTable(env);const result=await env.DB.prepare("SELECT * FROM articles ORDER BY updated_at DESC").all();const articles=[];for(const row of result.results||[]){const article=parseArticleRow(row);article.poll=await getArticlePoll(env,row.slug);articles.push(article)}return json({articles},200,{ "cache-control":"no-store" }); }
       catch(error){return json({error:"Не удалось загрузить статьи.",detail:error.message},500);}
