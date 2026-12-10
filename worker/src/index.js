@@ -96,7 +96,8 @@ async function ensureUserTables(env) {
   await ensureD1Tables(env, "site-users", [
     "CREATE TABLE IF NOT EXISTS site_users (id TEXT PRIMARY KEY, username TEXT NOT NULL, username_normalized TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, password_salt TEXT NOT NULL, created_at TEXT NOT NULL, last_login_at TEXT)",
     "CREATE TABLE IF NOT EXISTS user_auth_attempts (bucket TEXT PRIMARY KEY, started_at TEXT NOT NULL, attempts INTEGER NOT NULL)",
-    "CREATE TABLE IF NOT EXISTS user_profile_tags (user_id TEXT PRIMARY KEY REFERENCES site_users(id) ON DELETE CASCADE, tag_text TEXT NOT NULL, tag_color TEXT NOT NULL, updated_at TEXT NOT NULL)"
+    "CREATE TABLE IF NOT EXISTS user_profile_tags (user_id TEXT PRIMARY KEY REFERENCES site_users(id) ON DELETE CASCADE, tag_text TEXT NOT NULL, tag_color TEXT NOT NULL, updated_at TEXT NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS user_profiles (user_id TEXT PRIMARY KEY REFERENCES site_users(id) ON DELETE CASCADE, description TEXT NOT NULL DEFAULT '', favorite_participant TEXT NOT NULL DEFAULT '', favorite_performance_id TEXT NOT NULL DEFAULT '', favorite_episode_season TEXT NOT NULL DEFAULT '', favorite_episode TEXT NOT NULL DEFAULT '', favorite_star_guest TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL)"
   ]);
 }
 function cookieValue(request) {
