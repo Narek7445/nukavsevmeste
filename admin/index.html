@@ -1539,7 +1539,7 @@ function scoreWord(value){const n=Math.abs(Math.trunc(Number(value)||0)),m10=n%1
 const API='https://api.nukavsevmeste.org', $=id=>document.getElementById(id);
 let token=sessionStorage.getItem('nuka-admin-token')||'',entries=[],photoData=[],existingPhotos=[],removedPhotos=[],toastTimer,primaryPhotoChoice='';const selectedParticipantIds=new Set();
 const DRAFT_KEY='nuka-admin-entry-draft-v1';let restoringDraft=false,draftSaveTimer;
-const req=async(path,opts={})=>{const headers=new Headers(opts.headers||{});if(token)headers.set('Authorization','Bearer '+token);const res=await fetch(API+path,{...opts,headers});let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.error||'Ошибка сервера: '+res.status);return data};
+const req=async(path,opts={})=>{const headers=new Headers(opts.headers||{});if(token)headers.set('Authorization','Bearer '+token);const res=await fetch(API+path,{...opts,headers,credentials:'include'});let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.error||'Ошибка сервера: '+res.status);return data};
 const notify=msg=>{$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3000)};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const words=n=>n%10===1&&n%100!==11?'запись':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'записи':'записей';
