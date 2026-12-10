@@ -739,7 +739,9 @@ async function handleApi(request, env, url) {
   }
 
   if (request.method === "POST" && path === "/api/login") {
-    if (!(await isAccessAuthorized(request))) return json({ error: "Доступ не подтверждён Cloudflare Access." }, 403);
+    const accessJwt = request.headers.get("Cf-Access-Jwt-Assertion");
+    if (!accessJwt) return json({ error: "Worker не получил JWT от Cloudflare Access. Проверьте защиту маршрута admin.nukavsevmeste.org/api/*." }, 403);
+    if (!(await isAccessAuthorized(request))) return json({ error: "JWT Cloudflare Access получен, но не прошёл проверку подписи или параметров доступа." }, 403);
     if (!env.SESSION_SECRET) return json({ error: "Сервер ещё не настроен: отсутствует SESSION_SECRET." }, 503);
     return json({ token: await issueToken(env.SESSION_SECRET), expiresIn: TOKEN_TTL_SECONDS }, 200, { "cache-control": "no-store" });
   }
@@ -1067,10 +1069,8 @@ async function handleApi(request, env, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.hostname === "admin.nukavsevmeste.org" && url.pathname.startsWith("/api/")) {
-      const target = new URL(url.pathname + url.search, "https://api.nukavsevmeste.org");
-      return fetch(new Request(target.toString(), request));
-    }
+    // Requests for admin.nukavsevmeste.org/api/* are handled directly here.
+    // This preserves the Cf-Access-Jwt-Assertion injected for the protected admin hostname.
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request, env) });
 
 

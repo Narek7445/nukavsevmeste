@@ -1632,7 +1632,7 @@ async function authenticateWithAccess(){
  }catch(err){
   $('accessStatus').hidden=false;
   $('accessStatus').classList.add('error');
-  $('accessStatus').textContent='Не удалось подтвердить доступ через Cloudflare Access. Обновите страницу после проверки авторизации.';
+  $('accessStatus').textContent=err?.message||'Не удалось подтвердить доступ через Cloudflare Access.';
   console.error('Admin Access validation failed:',err);
  }
 }
