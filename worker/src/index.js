@@ -1067,6 +1067,10 @@ async function handleApi(request, env, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.hostname === "admin.nukavsevmeste.org" && url.pathname.startsWith("/api/")) {
+      const target = new URL(url.pathname + url.search, "https://api.nukavsevmeste.org");
+      return fetch(new Request(target.toString(), request));
+    }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(request, env) });
 
 
