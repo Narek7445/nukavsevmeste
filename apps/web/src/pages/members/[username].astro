@@ -43,7 +43,7 @@ const title = user ? user.username + " — профиль участника с�
           </article>}
           {favorites.performance && <article class="favorite-card">
             <span class="favorite-label">ВЫСТУПЛЕНИЕ</span>
-            {favorites.performance.photo && <img src={favorites.performance.photo} alt="" loading="lazy" />}
+            {favorites.performance.photo && <img src={favorites.performance.photo} data-fallbacks={JSON.stringify(favorites.performance.photos || [])} alt="" loading="lazy" />}
             <h3>{favorites.performance.song ? "«"+favorites.performance.song+"»" : "Выступление"}</h3>
             <p>{favorites.performance.name} · {favorites.performance.season} сезон · {favorites.performance.episode}</p>
             <a href={"/seasons/?season="+encodeURIComponent(favorites.performance.season)+"&episode="+encodeURIComponent(favorites.performance.episode)}>Найти в архиве ↗</a>
@@ -65,6 +65,19 @@ const title = user ? user.username + " — профиль участника с�
     </> : <section class="not-found"><span class="eyebrow">404 — НЕ НАЙДЕН</span><h1>Такого пользователя нет.</h1><p>Возможно, ссылка устарела или профиль ещё не создан.</p><a href="/">На главную</a></section>}
   </main>
 </BaseLayout>
+<script>
+  document.querySelectorAll("img[data-fallbacks]").forEach(img => {
+    let candidates = [];
+    try { candidates = JSON.parse(img.dataset.fallbacks || "[]"); } catch {}
+    candidates = [...new Set([img.src, ...candidates].filter(src => typeof src === "string" && /^https:\/\//i.test(src)))];
+    let index = 0;
+    img.addEventListener("error", () => {
+      while (index < candidates.length && new URL(candidates[index], location.href).href === img.src) index++;
+      if (index < candidates.length) img.src = candidates[index++];
+      else img.hidden = true;
+    });
+  });
+</script>
 <style>
 .member-page{width:min(1120px,calc(100% - 48px));margin:auto;padding:24px 0 55px;color:#f6efe6}
 .member-page>header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:5px 0 20px;border-bottom:1px solid #ffffff20}
