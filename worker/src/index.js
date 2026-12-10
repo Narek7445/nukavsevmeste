@@ -51,6 +51,7 @@ function corsHeaders(request, env) {
     "access-control-max-age": "86400",
     "vary": "Origin"
   };
+  if (origin && allowedOrigins.has(origin)) headers["access-control-allow-credentials"] = "true";
   if (configured === "*") headers["access-control-allow-origin"] = "*";
   else if (origin && allowedOrigins.has(origin)) headers["access-control-allow-origin"] = origin;
   return headers;
@@ -83,6 +84,71 @@ async function issueToken(secret) {
   const key = await importSigningKey(secret);
   const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
   return payload + "." + base64url(new Uint8Array(signature));
+}
+
+
+const USER_TTL = 30 * 24 * 60 * 60;
+const USER_COOKIE = "nuka_user_session";
+const PASSWORD_ITERATIONS = 210000;
+
+async function ensureUserTables(env) {
+  await ensureD1Tables(env, "site-users", [
+    "CREATE TABLE IF NOT EXISTS site_users (id TEXT PRIMARY KEY, username TEXT NOT NULL, username_normalized TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, password_salt TEXT NOT NULL, created_at TEXT NOT NULL, last_login_at TEXT)",
+    "CREATE TABLE IF NOT EXISTS user_auth_attempts (bucket TEXT PRIMARY KEY, started_at TEXT NOT NULL, attempts INTEGER NOT NULL)"
+  ]);
+}
+function cookieValue(request) {
+  const raw = request.headers.get("Cookie") || "";
+  const found = raw.split(";").map(x => x.trim()).find(x => x.startsWith(USER_COOKIE + "="));
+  return found ? found.slice(USER_COOKIE.length + 1) : "";
+}
+function sessionCookie(token, age) {
+  return USER_COOKIE + "=" + token + "; Path=/; Domain=.nukavsevmeste.org; HttpOnly; Secure; SameSite=Lax; Max-Age=" + age;
+}
+function trustedOrigin(request) {
+  const origin = request.headers.get("Origin") || "";
+  return origin === "https://nukavsevmeste.org" || origin === "https://www.nukavsevmeste.org";
+}
+async function passwordHash(password, salt) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:PASSWORD_ITERATIONS,hash:"SHA-256"}, key, 256);
+  return new Uint8Array(bits);
+}
+function safeEqual(a,b) {
+  if (a.length !== b.length) return false;
+  let diff=0; for(let i=0;i<a.length;i++) diff |= a[i]^b[i];
+  return diff===0;
+}
+async function makeUserToken(user, secret) {
+  const payload=base64url(new TextEncoder().encode(JSON.stringify({role:"user",sub:user.id,username:user.username,exp:Math.floor(Date.now()/1000)+USER_TTL})));
+  const key=await importSigningKey(secret);
+  const sig=await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(payload));
+  return payload+"."+base64url(new Uint8Array(sig));
+}
+async function currentUser(request,env) {
+  if(!env.SESSION_SECRET) return null;
+  const parts=cookieValue(request).split(".");
+  if(parts.length!==2) return null;
+  try {
+    const key=await importSigningKey(env.SESSION_SECRET);
+    if(!await crypto.subtle.verify("HMAC",key,fromBase64url(parts[1]),new TextEncoder().encode(parts[0]))) return null;
+    const p=JSON.parse(new TextDecoder().decode(fromBase64url(parts[0])));
+    if(p.role!=="user"||!p.sub||Number(p.exp)<=Math.floor(Date.now()/1000)) return null;
+    await ensureUserTables(env);
+    const u=await env.DB.prepare("SELECT id,username,created_at FROM site_users WHERE id=?").bind(p.sub).first();
+    return u?{id:u.id,username:u.username,createdAt:u.created_at}:null;
+  } catch { return null; }
+}
+async function authRateLimit(env,bucket,max) {
+  const now=Date.now(),cutoff=new Date(now-15*60*1000).toISOString(),stamp=new Date(now).toISOString();
+  const row=await env.DB.prepare("SELECT started_at,attempts FROM user_auth_attempts WHERE bucket=?").bind(bucket).first();
+  if(row&&row.started_at>cutoff&&Number(row.attempts)>=max) return false;
+  if(row&&row.started_at>cutoff) await env.DB.prepare("UPDATE user_auth_attempts SET attempts=attempts+1 WHERE bucket=?").bind(bucket).run();
+  else await env.DB.prepare("INSERT INTO user_auth_attempts(bucket,started_at,attempts) VALUES(?,?,1) ON CONFLICT(bucket) DO UPDATE SET started_at=excluded.started_at,attempts=1").bind(bucket,stamp).run();
+  return true;
+}
+async function authBucket(value) {
+  return base64url(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))));
 }
 
 async function triggerSeoGeneration(env, participantCount) {
@@ -372,6 +438,66 @@ async function handleApi(request, env, url) {
   const path = url.pathname;
 
 
+
+
+  if (path === "/api/auth/me" && request.method === "GET") {
+    try { const user=await currentUser(request,env); return json({authenticated:!!user,user},200,{"cache-control":"no-store"}); }
+    catch { return json({error:"Не удалось проверить сессию."},500,{"cache-control":"no-store"}); }
+  }
+  if (path === "/api/auth/register" && request.method === "POST") {
+    if(!trustedOrigin(request)) return json({error:"Недопустимый источник запроса."},403);
+    let body; try{body=await request.json()}catch{return json({error:"Некорректный JSON."},400)}
+    const username=typeof body?.username==="string"?body.username.trim():"";
+    const password=typeof body?.password==="string"?body.password:"";
+    const normalized=username.toLocaleLowerCase("ru-RU");
+    if(!/^[\p{L}\p{N}_.-]{3,24}$/u.test(username)) return json({error:"Имя пользователя: 3–24 символа, буквы, цифры, точка, дефис или подчёркивание."},400);
+    if(password.length<10||password.length>128) return json({error:"Пароль должен содержать от 10 до 128 символов."},400);
+    if(!env.SESSION_SECRET) return json({error:"Авторизация пока не настроена."},503);
+    try {
+      await ensureUserTables(env);
+      const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+      if(!await authRateLimit(env,"register:"+await authBucket(ip),5)) return json({error:"Слишком много попыток. Повторите через 15 минут."},429);
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      const hash=await passwordHash(password,salt);
+      const user={id:crypto.randomUUID(),username,createdAt:new Date().toISOString()};
+      try {
+        await env.DB.prepare("INSERT INTO site_users(id,username,username_normalized,password_hash,password_salt,created_at) VALUES(?,?,?,?,?,?)")
+          .bind(user.id,username,normalized,base64url(hash),base64url(salt),user.createdAt).run();
+      } catch(error) {
+        if(String(error.message||"").toLowerCase().includes("unique")) return json({error:"Это имя пользователя уже занято."},409);
+        throw error;
+      }
+      const token=await makeUserToken(user,env.SESSION_SECRET);
+      return json({ok:true,user},201,{"set-cookie":sessionCookie(token,USER_TTL),"cache-control":"no-store"});
+    } catch(error) { console.error("Registration error:",error); return json({error:"Не удалось создать аккаунт."},500); }
+  }
+  if (path === "/api/auth/login" && request.method === "POST") {
+    if(!trustedOrigin(request)) return json({error:"Недопустимый источник запроса."},403);
+    let body; try{body=await request.json()}catch{return json({error:"Некорректный JSON."},400)}
+    const username=typeof body?.username==="string"?body.username.trim():"";
+    const password=typeof body?.password==="string"?body.password:"";
+    if(!username||username.length>24||!password||password.length>128) return json({error:"Проверьте имя пользователя и пароль."},400);
+    if(!env.SESSION_SECRET) return json({error:"Авторизация пока не настроена."},503);
+    try {
+      await ensureUserTables(env);
+      const ip=request.headers.get("CF-Connecting-IP")||"unknown";
+      const bucket="login:"+await authBucket(ip+"|"+username.toLocaleLowerCase("ru-RU"));
+      if(!await authRateLimit(env,bucket,8)) return json({error:"Слишком много попыток входа. Повторите через 15 минут."},429);
+      const row=await env.DB.prepare("SELECT id,username,password_hash,password_salt,created_at FROM site_users WHERE username_normalized=?").bind(username.toLocaleLowerCase("ru-RU")).first();
+      let valid=false;
+      if(row){const candidate=await passwordHash(password,fromBase64url(row.password_salt));valid=safeEqual(candidate,fromBase64url(row.password_hash))}
+      if(!valid) return json({error:"Неверное имя пользователя или пароль."},401);
+      await env.DB.prepare("DELETE FROM user_auth_attempts WHERE bucket=?").bind(bucket).run();
+      await env.DB.prepare("UPDATE site_users SET last_login_at=? WHERE id=?").bind(new Date().toISOString(),row.id).run();
+      const user={id:row.id,username:row.username,createdAt:row.created_at};
+      const token=await makeUserToken(user,env.SESSION_SECRET);
+      return json({ok:true,user},200,{"set-cookie":sessionCookie(token,USER_TTL),"cache-control":"no-store"});
+    } catch(error) { console.error("Login error:",error); return json({error:"Не удалось выполнить вход."},500); }
+  }
+  if (path === "/api/auth/logout" && request.method === "POST") {
+    if(!trustedOrigin(request)) return json({error:"Недопустимый источник запроса."},403);
+    return json({ok:true},200,{"set-cookie":sessionCookie("",0),"cache-control":"no-store"});
+  }
 
   // Legacy compatibility: analytics are no longer written to D1.
   if (request.method === "POST" && path === "/api/analytics/view") {

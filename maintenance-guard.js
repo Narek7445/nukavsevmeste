@@ -20,6 +20,11 @@
     }
   };
 
+  const accountScript = document.createElement('script');
+  accountScript.src = '/assets/account.js';
+  accountScript.defer = true;
+  document.head.appendChild(accountScript);
+
   check();
   setInterval(check, 30000);
 })();
