@@ -63,6 +63,44 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
           if (data.authenticated && data.user) show(data.user);
         } catch {}
       }
+      let archiveChoicesLoaded = false;
+      async function loadProfileChoices(profile = {}) {
+        if (archiveChoicesLoaded) return;
+        const response = await fetch(API + "/api/participants", {headers:{accept:"application/json"},cache:"no-store"});
+        if (!response.ok) throw new Error("Не удалось загрузить архив для выбора избранного.");
+        const data = await response.json();
+        const participants = (data.participants || []).filter(item => item && ![true,1,"true","1"].includes(item.hidden));
+        const nameOf = item => (String(item.firstName || item.first_name || "") + " " + String(item.lastName || item.last_name || "")).trim() || String(item.fullName || item.name || "").trim();
+        const unique = values => [...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ru"));
+        const addOptions = (id, values, selected) => {
+          const node=$(id);node.replaceChildren(new Option("Не выбрано",""));
+          values.forEach(value=>node.add(new Option(value,value)));
+          node.value=selected || "";
+        };
+        addOptions("favorite-participant",unique(participants.map(nameOf)),profile.favoriteParticipant);
+        const performanceNode=$("favorite-performance");performanceNode.replaceChildren(new Option("Не выбрано",""));
+        participants.filter(item=>item.id).forEach(item=>performanceNode.add(new Option(nameOf(item)+" — "+(item.song||"Песня не указана")+" · "+(item.season||"?")+" сезон / "+(item.episode||"выпуск"),String(item.id))));
+        performanceNode.value=profile.favoritePerformanceId || "";
+        const episodeValues=unique(participants.map(item=>JSON.stringify([String(item.season||""),String(item.episode||"")])));
+        const episodeNode=$("favorite-episode");episodeNode.replaceChildren(new Option("Не выбрано",""));
+        episodeValues.forEach(value=>{const pair=JSON.parse(value);episodeNode.add(new Option((pair[0]||"Сезон не указан")+" сезон · "+(pair[1]||"выпуск"),value));});
+        if(profile.favoriteEpisodeSeason && profile.favoriteEpisode) episodeNode.value=JSON.stringify([profile.favoriteEpisodeSeason,profile.favoriteEpisode]);
+        addOptions("favorite-star-guest",unique(participants.flatMap(item=>(Array.isArray(item.starGuests)?item.starGuests:[]).map(guest=>String(guest?.name||"").trim()))),profile.favoriteStarGuest);
+        archiveChoicesLoaded=true;
+      }
+      $("profile-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        const button=$("profile-save");button.disabled=true;button.textContent="Сохраняем…";
+        let episode=["",""];try{if($("favorite-episode").value)episode=JSON.parse($("favorite-episode").value);}catch{}
+        const body={description:$("profile-description").value,favoriteParticipant:$("favorite-participant").value,favoritePerformanceId:$("favorite-performance").value,favoriteEpisodeSeason:episode[0],favoriteEpisode:episode[1],favoriteStarGuest:$("favorite-star-guest").value};
+        try {
+          const response=await fetch(API+"/api/auth/profile",{method:"PUT",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+          const result=await response.json();if(!response.ok)throw new Error(result.error||"Не удалось сохранить профиль.");
+          $("account-message").textContent="Профиль сохранён."; $("account-message").className="message success";
+          await refresh();
+        } catch(error) {$("account-message").textContent=error.message||"Ошибка сохранения.";}
+        finally {button.disabled=false;button.textContent="Сохранить профиль";}
+      });
       $("login-tab").addEventListener("click", () => setMode("login"));
       $("register-tab").addEventListener("click", () => setMode("register"));
       $("auth-form").addEventListener("submit", async (event) => {
@@ -101,6 +139,12 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
 .account-brand{display:grid;gap:4px;color:#fffaf2;text-decoration:none;white-space:nowrap}.account-brand strong{font-size:13px;letter-spacing:.12em}.account-brand small{color:#b6aeb8;font-size:8px;letter-spacing:.16em}
 .account-shell{min-height:calc(100vh - 42px);display:grid;place-items:center;padding:28px 18px;background:radial-gradient(ellipse at 50% 0,#483047,transparent 60%),#090a12}.account-shell.profile-mode{display:block;padding:30px clamp(18px,5vw,64px);background:#090a12}.account-shell.profile-mode .back{display:none}.account-card.profile-mode>.eyebrow,.account-card.profile-mode>h1,.account-card.profile-mode>.intro{display:none}
 .account-card{width:min(470px,100%);padding:clamp(24px,6vw,38px);border:1px solid #d7b36c66;border-radius:18px;background:linear-gradient(145deg,#1d1926f5,#11111bf5);box-shadow:0 25px 80px #0008}.account-card.profile-mode{width:auto;max-width:none;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}.profile-summary{display:flex;align-items:center;gap:13px;min-height:48px}.profile-icon{display:grid;place-items:center;width:42px;height:42px;flex:none;border:1px solid #e8c78380;border-radius:50%;background:#e8c78312;color:#e8c783}.profile-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.profile-tag{display:inline-flex;align-items:center;padding:5px 10px;border:1px solid var(--tag-color);border-radius:99px;background:color-mix(in srgb,var(--tag-color) 15%,transparent);color:var(--tag-color);font-size:10px;font-weight:900;white-space:nowrap}#profile-name{color:#f8f1e8;font:600 22px Georgia,serif;overflow-wrap:anywhere}.account-card.profile-mode .logout{margin:18px 0 0 55px}.account-card.profile-mode #account-message{margin-left:55px}
+.profile-public-link{margin:13px 0 20px 55px;color:#aaa1b1;font-size:11px}.profile-public-link a{color:#e8c783;text-decoration:none;overflow-wrap:anywhere}
+.profile-editor{max-width:780px;margin:22px 0 0 55px;padding:22px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff06}
+.profile-editor label{display:grid;gap:8px;margin:0 0 16px;color:#d7cbd9;font-size:11px;font-weight:700}
+.profile-editor textarea,.profile-editor select{width:100%;padding:12px;border:1px solid #ffffff30;border-radius:9px;background:#090a12;color:#f8f1e8;font:inherit}
+.profile-editor textarea{resize:vertical;min-height:95px}.profile-editor .submit{width:auto;min-width:210px}
+@media(max-width:640px){.profile-editor,.profile-public-link{margin-left:0}}
 .back{display:block;width:min(470px,100%);margin:0 auto 16px;color:#e8c783;text-decoration:none;font-size:13px}
 .eyebrow{color:#e8c783;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
 h1{font:600 clamp(30px,7vw,40px)/1.1 Georgia,serif;margin:10px 0;color:#f8f1e8}.intro{color:#bcb3c3;font-size:13px;margin:0 0 24px}
