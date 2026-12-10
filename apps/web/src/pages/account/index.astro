@@ -1,7 +1,9 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteNavigation from "../../components/SiteNavigation.astro";
 ---
 <BaseLayout title="Аккаунт — Ну-ка, все вместе!" description="Вход и регистрация на сайте-фан-архиве шоу «Ну-ка, все вместе!»." canonical="https://nukavsevmeste.org/account/">
+  <header class="account-site-header"><a class="account-brand" href="/" aria-label="На главную"><strong>НУ-КА, ВСЕ ВМЕСТЕ!</strong><small>НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</small></a><SiteNavigation /></header>
   <main class="account-shell">
     <a class="back" href="/">← На главную</a>
     <section class="account-card">
@@ -85,6 +87,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
   </script>
 </BaseLayout>
 <style>
+.account-site-header{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:20px;width:min(1440px,100%);margin:0 auto;padding:18px clamp(18px,5vw,64px);border-bottom:1px solid #ffffff1c;background:#111015}
+.account-brand{display:grid;gap:4px;color:#fffaf2;text-decoration:none;white-space:nowrap}.account-brand strong{font-size:13px;letter-spacing:.12em}.account-brand small{color:#b6aeb8;font-size:8px;letter-spacing:.16em}
 .account-shell{min-height:calc(100vh - 42px);display:grid;place-items:center;padding:28px 18px;background:radial-gradient(ellipse at 50% 0,#483047,transparent 60%),#090a12}
 .account-card{width:min(470px,100%);padding:clamp(24px,6vw,38px);border:1px solid #d7b36c66;border-radius:18px;background:linear-gradient(145deg,#1d1926f5,#11111bf5);box-shadow:0 25px 80px #0008}
 .back{display:block;width:min(470px,100%);margin:0 auto 16px;color:#e8c783;text-decoration:none;font-size:13px}

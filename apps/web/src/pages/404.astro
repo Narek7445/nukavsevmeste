@@ -14,6 +14,8 @@ Astro.response.headers.set("Cache-Control", "no-store");
     <title>Страница не найдена — Ну-ка, все вместе!</title>
   </head>
   <body>
+    <a class="account-entry" data-account-link href="/account/" aria-label="Авторизация"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20c.5-3.6 2.8-5.5 6.5-5.5s6 1.9 6.5 5.5"></path></svg><span data-account-label>Авторизация</span></a>
+    <script is:inline>fetch("https://api.nukavsevmeste.org/api/auth/me",{credentials:"include",cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(d?.authenticated&&d.user?.username){const a=document.querySelector("[data-account-link]");a.querySelector("[data-account-label]").textContent=d.user.username;a.setAttribute("aria-label","Аккаунт: "+d.user.username)}}).catch(()=>{});</script>
     <main>
       <div class="brand">Ну-ка, все вместе!</div>
       <div class="number" aria-label="Ошибка 404">404</div>
@@ -78,6 +80,7 @@ Astro.response.headers.set("Cache-Control", "no-store");
     backdrop-filter: blur(14px);
     animation: appear .7s both;
   }
+  .account-entry{position:fixed;z-index:3;top:20px;right:22px;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 13px;border:1px solid #f1c47799;border-radius:999px;background:#171326dd;color:var(--gold);font-size:12px;font-weight:800;text-decoration:none}.account-entry svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .brand {
     color: var(--gold);
     font-size: 11px;

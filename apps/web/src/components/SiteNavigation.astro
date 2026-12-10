@@ -7,7 +7,6 @@ const links = [
   { label: "Эксперты", href: "/experts/", path: "/experts/" },
   { label: "Победители", href: "/winners/", path: "/winners/" },
   { label: "Игры", href: "/games/", path: "/games/" },
-  { label: "Войти", href: "/account/", path: "/account/" },
 ];
 const currentPath = Astro.url.pathname;
 ---
@@ -15,6 +14,7 @@ const currentPath = Astro.url.pathname;
   {links.map((item) => (
     <a href={item.href} class={item.path !== "/" && currentPath.startsWith(item.path) ? "active" : undefined} aria-current={item.path !== "/" && currentPath.startsWith(item.path) ? "page" : undefined}>{item.label}</a>
   ))}
+  <a class="account-link" data-account-link href="/account/" aria-label="Авторизация"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20c.5-3.6 2.8-5.5 6.5-5.5s6 1.9 6.5 5.5"></path></svg><span data-account-label>Авторизация</span></a>
 </nav>
 <details class="mobile-nav">
   <summary aria-label="Открыть меню" title="Открыть меню"><span></span><span></span></summary>
@@ -22,6 +22,7 @@ const currentPath = Astro.url.pathname;
     {links.map((item) => (
       <a href={item.href} class={item.path !== "/" && currentPath.startsWith(item.path) ? "active" : undefined} aria-current={item.path !== "/" && currentPath.startsWith(item.path) ? "page" : undefined}>{item.label}</a>
     ))}
+    <a class="account-link" data-account-link href="/account/" aria-label="Авторизация"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20c.5-3.6 2.8-5.5 6.5-5.5s6 1.9 6.5 5.5"></path></svg><span data-account-label>Авторизация</span></a>
   </nav>
 </details>
 <style is:global>
@@ -40,4 +41,8 @@ const currentPath = Astro.url.pathname;
   @media(max-width:900px){.desktop-nav{gap:clamp(10px,1.6vw,18px)!important}.desktop-nav a{font-size:11px!important}}
   @media(max-width:760px){.desktop-nav{display:none!important}.mobile-nav{display:block!important}}
   @media(prefers-reduced-motion:reduce){.desktop-nav a,.desktop-nav a::after{transition:none!important}}
+  .desktop-nav .account-link{display:inline-flex!important;align-items:center!important;gap:8px!important;min-height:40px!important;padding:0 13px!important;border:1px solid rgba(230,200,143,.62)!important;border-radius:999px!important;background:rgba(230,200,143,.09)!important;color:#f2d59d!important;text-shadow:none!important;white-space:nowrap!important}.desktop-nav .account-link::after{display:none!important}
+  .desktop-nav .account-link svg,.mobile-nav .account-link svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .mobile-nav nav .account-link{display:flex!important;align-items:center!important;gap:10px!important;margin-top:5px!important;padding:12px!important;border:1px solid rgba(230,200,143,.4)!important;border-radius:8px!important;color:#f2d59d!important;font-weight:800!important}.account-link [data-account-label]{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
+<script is:inline>(()=>{const links=document.querySelectorAll("[data-account-link]");if(!links.length)return;fetch("https://api.nukavsevmeste.org/api/auth/me",{credentials:"include",cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(!d?.authenticated||!d.user?.username)return;links.forEach(a=>{const t=a.querySelector("[data-account-label]");if(t)t.textContent=d.user.username;a.setAttribute("aria-label","Аккаунт: "+d.user.username)})}).catch(()=>{})})();</script>

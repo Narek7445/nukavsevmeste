@@ -54,6 +54,8 @@ const navigation = [
 
         <nav class="desktop-nav" aria-label="Основная навигация">
           {navigation.map((item) => <a href={item.href}>{item.label}</a>)}
+            <a class="account-link" data-account-link href="/account/" aria-label="Авторизация"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20c.5-3.6 2.8-5.5 6.5-5.5s6 1.9 6.5 5.5"></path></svg><span data-account-label>Авторизация</span></a>
+          <a class="account-link" data-account-link href="/account/" aria-label="Авторизация"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20c.5-3.6 2.8-5.5 6.5-5.5s6 1.9 6.5 5.5"></path></svg><span data-account-label>Авторизация</span></a>
         </nav>
 
         <details class="mobile-nav">
@@ -65,7 +67,7 @@ const navigation = [
           </nav>
         </details>
       </header>
-
+      <script is:inline>(()=>{const links=document.querySelectorAll("[data-account-link]");if(!links.length)return;fetch("https://api.nukavsevmeste.org/api/auth/me",{credentials:"include",cache:"no-store"}).then(r=>r.ok?r.json():null).then(d=>{if(!d?.authenticated||!d.user?.username)return;links.forEach(a=>{const t=a.querySelector("[data-account-label]");if(t)t.textContent=d.user.username;a.setAttribute("aria-label","Аккаунт: "+d.user.username)})}).catch(()=>{})})();</script>
       <main>
         <section class="hero" aria-labelledby="hero-title">
           <div class="hero-backdrop"></div>
@@ -1222,6 +1224,9 @@ const navigation = [
     :global(.favorite-tags) { gap: 5px; }
     :global(.favorite-tag) { min-height: 24px; padding: 5px 7px; font-size: 8px; }
   }
+  .site-header .account-link{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 13px;border:1px solid rgba(230,200,143,.62);border-radius:999px;background:rgba(230,200,143,.09);color:#f2d59d;text-decoration:none;font-size:11px;font-weight:800;white-space:nowrap}.site-header .account-link::after{display:none}
+  .site-header .account-link svg,.mobile-nav nav .account-link svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}.site-header .account-link span{max-width:135px;overflow:hidden;text-overflow:ellipsis}
+  .mobile-nav nav .account-link{display:flex;align-items:center;gap:10px;margin-top:5px;padding:12px;border:1px solid rgba(230,200,143,.4);border-radius:8px;color:#f2d59d;font-size:12px;font-weight:800;text-decoration:none}
 </style>
 
 
