@@ -76,7 +76,6 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
           }
         } catch {}
       }
-      const pickerIds = ["favorite-participant","favorite-performance","favorite-episode","favorite-star-guest"];
       let profileArchiveParticipants = [];
       const normalizeSearch = value => String(value||"").toLocaleLowerCase("ru").replace(/ё/g,"е").trim();
       const personName = item => (String(item.firstName||item.first_name||"")+" "+String(item.lastName||item.last_name||"")).trim() || String(item.fullName||item.name||"").trim();
@@ -158,7 +157,7 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
         let chosenEpisodeSeason="",chosenEpisodeValue="";
         function renderEpisode(){
           episodeSteps.replaceChildren();let selectedSeason=chosenEpisodeSeason,selectedEpisode=chosenEpisodeValue;
-          try{const pair=JSON.parse(episode.select.value||"[]");if(pair[0]){selectedSeason=String(pair[0]);selectedEpisode=String(pair[1]||"");chosenEpisodeSeason=selectedSeason;chosenEpisodeValue=selectedEpisode;}}catch{}catch{}
+          try{const pair=JSON.parse(episode.select.value||"[]");if(pair[0]){selectedSeason=String(pair[0]);selectedEpisode=String(pair[1]||"");chosenEpisodeSeason=selectedSeason;chosenEpisodeValue=selectedEpisode;}}catch{}
           const seasonSection=document.createElement("div");seasonSection.className="favorite-step";const h=document.createElement("h4");h.textContent="1. Выбери сезон";seasonSection.append(h);
           seasonCards(seasonSection,seasonsFor(profileArchiveParticipants),selectedSeason,season=>{chosenEpisodeSeason=season;chosenEpisodeValue="";episode.select.value="";episode.current.textContent="Не выбрано";renderEpisode();});episodeSteps.append(seasonSection);
           if(selectedSeason)renderEpisodeStep(selectedSeason,selectedEpisode);
