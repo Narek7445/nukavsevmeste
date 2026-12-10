@@ -55,7 +55,6 @@ const navigation = [
         <nav class="desktop-nav" aria-label="Основная навигация">
           {navigation.map((item) => <a href={item.href}>{item.label}</a>)}
             <a class="account-link" data-account-link href="/account/" aria-label="Авторизация"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20c.5-3.6 2.8-5.5 6.5-5.5s6 1.9 6.5 5.5"></path></svg><span data-account-label>Авторизация</span></a>
-          <a class="account-link" data-account-link href="/account/" aria-label="Авторизация"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20c.5-3.6 2.8-5.5 6.5-5.5s6 1.9 6.5 5.5"></path></svg><span data-account-label>Авторизация</span></a>
         </nav>
 
         <details class="mobile-nav">
@@ -64,6 +63,7 @@ const navigation = [
           </summary>
           <nav aria-label="Мобильная навигация">
             {navigation.map((item) => <a href={item.href}>{item.label}</a>)}
+            <a class="account-link" data-account-link href="/account/" aria-label="Авторизация"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20c.5-3.6 2.8-5.5 6.5-5.5s6 1.9 6.5 5.5"></path></svg><span data-account-label>Авторизация</span></a>
           </nav>
         </details>
       </header>
