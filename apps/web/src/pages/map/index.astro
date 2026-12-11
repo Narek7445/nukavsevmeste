@@ -30,7 +30,7 @@ const description = "Интерактивная карта девяти сезо
 </BaseLayout>
 
 <style>
-.map-page{width:min(1240px,calc(100% - 48px));margin:0 auto;padding:24px 0 54px;color:#f5f0e8}
+.map-page{width:min(1240px,calc(100% - 48px));height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;margin:0 auto;padding:24px 0 22px;color:#f5f0e8}
 .brand-row{display:flex;align-items:center;justify-content:space-between;gap:22px;padding-bottom:18px;border-bottom:1px solid #ffffff18}
 .brand{display:flex;align-items:center;gap:10px;color:#f8f0e6;text-decoration:none;font:800 12px "DM Sans",Arial,sans-serif;letter-spacing:.06em;white-space:nowrap}.brand:first-letter{color:#e6c88f;font-size:27px}
 .hero{position:relative;isolation:isolate;overflow:hidden;margin:25px 0 22px;padding:clamp(28px,5vw,58px);border:1px solid #e6c88f26;border-radius:20px;background:radial-gradient(circle at 85% 25%,#a17a4828,transparent 35%),linear-gradient(120deg,#211a25,#3a2635 62%,#51303b);box-shadow:0 22px 60px #0003}
@@ -38,8 +38,8 @@ const description = "Интерактивная карта девяти сезо
 .map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 2px 22px}.breadcrumbs{display:flex;align-items:center;flex-wrap:wrap;gap:9px;color:#a89ba3;font-size:11px}.crumb{border:0;padding:4px 0;background:none;color:#e6c88f;font:700 11px "DM Sans",Arial,sans-serif;cursor:pointer}.crumb.current{color:#f5f0e8;cursor:default}.crumb-sep{color:#786d76}
 .zoom-hint{display:flex;align-items:center;gap:9px;max-width:510px;padding:9px 13px;border:1px solid #d7b77842;border-radius:999px;background:#d7b7780d;color:#e4d0a8;font-size:10px;font-weight:700;line-height:1.45}.zoom-icon{display:grid;place-items:center;flex:none;width:23px;height:23px;border-radius:50%;background:#d7b77820;font-size:17px}
 .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 2px 16px}.section-head h2{margin:0;color:#f4eadf;font:500 clamp(25px,4vw,35px)/1.08 Georgia,serif}.section-head p{margin:7px 0 0;color:#a99da4;font-size:11px}
-.map-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,20px)}
-.map-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(190px,22vw,270px);overflow:hidden;border:1px solid #ffffff1c;border-radius:15px;background:#312630;box-shadow:0 12px 28px #0002;color:#fff;text-align:left;cursor:pointer;isolation:isolate;transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+.map-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;overflow:hidden;border:1px solid #ffffff20;border-radius:16px}
+.map-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(190px,22vw,270px);overflow:hidden;border:0;border-right:1px solid #ffffff24;border-bottom:1px solid #ffffff24;border-radius:0;background:#312630;box-shadow:0 12px 28px #0002;color:#fff;text-align:left;cursor:pointer;isolation:isolate;transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
 .map-card:hover{transform:translateY(-5px) scale(1.012);border-color:#d7b77899;box-shadow:0 20px 42px #0005}.map-card:focus-visible{outline:2px solid #e6c88f;outline-offset:4px}.card-image,.card-placeholder{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}.card-placeholder{background:radial-gradient(circle at 25% 20%,#d9ad8540,transparent 40%),linear-gradient(145deg,#795467,#302333)}.card-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#130f1200 12%,#130f126e 54%,#130f12ed 100%)}
 .card-top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center}.card-index{display:grid;place-items:center;width:36px;height:36px;border:1px solid #ffffff55;border-radius:10px;background:#21192388;backdrop-filter:blur(8px);font:500 16px Georgia,serif}.card-arrow{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;background:#fff;color:#3a2635;font-size:18px;transition:transform .2s}.map-card:hover .card-arrow{transform:translate(2px,-2px)}
 .card-content{padding:18px}.card-kicker{display:block;margin-bottom:7px;color:#e6c88f;font-size:8px;font-weight:900;letter-spacing:.17em;text-transform:uppercase}.card-title{display:block;color:#fff8ef;font:500 clamp(21px,2.7vw,31px)/1.04 Georgia,serif;letter-spacing:-.025em}.card-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.meta-pill{padding:5px 8px;border:1px solid #ffffff38;border-radius:99px;background:#ffffff15;color:#f3e8df;font-size:9px;font-weight:700;backdrop-filter:blur(7px)}
@@ -56,12 +56,20 @@ const description = "Интерактивная карта девяти сезо
 
 <style is:global>
 /* Runtime-rendered map cards are inserted through innerHTML and need global selectors. */
+html:has(.map-page),body:has(.map-page){height:100%;overflow:hidden;overscroll-behavior:none}
+.map-page{overscroll-behavior:none}
+#mapContent{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;transform-origin:center center}
+#mapContent::-webkit-scrollbar{display:none}
+#mapContent.zoom-in{animation:mapZoomIn .62s cubic-bezier(.18,.78,.22,1) both}
+#mapContent.zoom-out{animation:mapZoomOut .36s cubic-bezier(.4,0,.8,.2) both}
+@keyframes mapZoomIn{from{opacity:.25;transform:scale(.48)}to{opacity:1;transform:scale(1)}}
+@keyframes mapZoomOut{from{opacity:1;transform:scale(1)}to{opacity:.25;transform:scale(.48)}}
 #mapContent .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 2px 16px}
 #mapContent .section-head h2{margin:0;color:#f4eadf;font:500 clamp(25px,4vw,35px)/1.08 Georgia,serif}
 #mapContent .section-head p{margin:7px 0 0;color:#a99da4;font-size:11px}
-#mapContent .map-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,20px)}
-#mapContent .map-card{position:relative;display:flex;width:100%;min-width:0;flex-direction:column;justify-content:flex-end;min-height:clamp(190px,22vw,270px);overflow:hidden;border:1px solid #ffffff1c;border-radius:15px;padding:0;background:#312630;box-shadow:0 12px 28px #0002;color:#fff;text-align:left;font:inherit;cursor:pointer;isolation:isolate;transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
-#mapContent .map-card:hover{transform:translateY(-5px) scale(1.012);border-color:#d7b77899;box-shadow:0 20px 42px #0005}
+#mapContent .map-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;overflow:hidden;border:1px solid #ffffff20;border-radius:16px}
+#mapContent .map-card{position:relative;display:flex;width:100%;min-width:0;flex-direction:column;justify-content:flex-end;min-height:clamp(190px,22vw,270px);overflow:hidden;border:0;border-right:1px solid #ffffff24;border-bottom:1px solid #ffffff24;border-radius:0;padding:0;background:#312630;box-shadow:0 12px 28px #0002;color:#fff;text-align:left;font:inherit;cursor:pointer;isolation:isolate;transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+#mapContent .map-card:hover{transform:none;border-color:#ffffff24;box-shadow:inset 0 0 0 1px #d7b77866}
 #mapContent .map-card:focus-visible{outline:2px solid #e6c88f;outline-offset:4px}
 #mapContent .card-image,#mapContent .card-placeholder{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
 #mapContent .card-placeholder{background:radial-gradient(circle at 25% 20%,#d9ad8540,transparent 40%),linear-gradient(145deg,#795467,#302333)}
@@ -75,8 +83,8 @@ const description = "Интерактивная карта девяти сезо
 #mapContent .card-title{display:block;color:#fff8ef;font:500 clamp(21px,2.7vw,31px)/1.04 Georgia,serif;letter-spacing:-.025em}
 #mapContent .card-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 #mapContent .meta-pill{padding:5px 8px;border:1px solid #ffffff38;border-radius:99px;background:#ffffff15;color:#f3e8df;font-size:9px;font-weight:700;backdrop-filter:blur(7px)}
-#mapContent .people-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#mapContent .person-card{display:grid;grid-template-columns:112px minmax(0,1fr);min-width:0;min-height:130px;overflow:hidden;border:1px solid #ffffff17;border-radius:13px;background:#1b1820;box-shadow:0 8px 22px #0002}
+#mapContent .people-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;overflow:hidden;border:1px solid #ffffff20;border-radius:16px}
+#mapContent .person-card{display:grid;grid-template-columns:112px minmax(0,1fr);min-width:0;min-height:130px;overflow:hidden;border:0;border-right:1px solid #ffffff20;border-bottom:1px solid #ffffff20;border-radius:0;background:#1b1820;box-shadow:0 8px 22px #0002}
 #mapContent .person-photo{position:relative;min-height:130px;background:linear-gradient(145deg,#6b4b5d,#302735)}
 #mapContent .person-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #mapContent .person-initials{display:grid;place-items:center;width:100%;height:100%;color:#f4d9a6;font:500 30px Georgia,serif}
@@ -116,41 +124,45 @@ function crumbs(parts){$("breadcrumbs").innerHTML=parts.map((p,i)=>i===parts.len
 function renderSeasons(){currentSeason="";currentEpisode="";crumbs([{label:"Все сезоны"}]);const cards=Array.from({length:9},(_,i)=>{const s=String(i+1),items=seasonItems(s),st=stats(items);return card({title:"Сезон "+s,kicker:"История сезона",meta:'<span class="meta-pill">'+st.episodes+' выпусков</span><span class="meta-pill">'+st.people+' участников</span>',index:s,photo:photoCover(items),kind:"season"})}).join("");$("mapContent").innerHTML='<div class="section-head"><div><h2>Девять сезонов. Одна история.</h2><p>Выберите сезон, чтобы открыть его выпуски и участников.</p></div></div><div class="map-grid">'+cards+'</div>'}
 function renderEpisodes(season){currentSeason=season;currentEpisode="";crumbs([{label:"Все сезоны",back:"seasons"},{label:"Сезон "+season}]);const items=seasonItems(season),groups=episodeGroups(items);const cards=groups.map(([episode,list],i)=>{const st=stats(list);return card({title:/^\d+$/.test(episode)?"Выпуск "+episode:episode,kicker:"Сезон "+season,meta:'<span class="meta-pill">'+list.length+' выступлений</span><span class="meta-pill">'+st.people+' участников</span>',index:i+1,photo:photoCover(list),kind:"episode"})}).join("");$("mapContent").innerHTML='<div class="section-head"><div><h2>Сезон '+esc(season)+'</h2><p>'+groups.length+' выпусков · '+items.length+' выступлений</p></div></div>'+(cards?'<div class="map-grid">'+cards+'</div>':'<div class="empty-state"><strong>Выпусков пока нет</strong>В этом сезоне пока нет опубликованных выступлений.</div>')}
 function renderPeople(season,episode){currentSeason=season;currentEpisode=episode;const label=/^\d+$/.test(episode)?"Выпуск "+episode:episode;crumbs([{label:"Все сезоны",back:"seasons"},{label:"Сезон "+season,back:"episodes"},{label}]);const items=seasonItems(season).filter(x=>(clean(x.episode)||"Выпуск не указан")===episode);const html=items.map((x,i)=>{const name=[clean(x.firstName),clean(x.lastName)].filter(Boolean).join(" ")||"Участник не указан",photo=imageOf(x),score=Number(x.score),valid=Number.isFinite(score)&&score>0,initials=name.split(/\s+/).slice(0,2).map(p=>p[0]||"").join("").toLocaleUpperCase("ru");return '<article class="person-card"><div class="person-photo">'+(photo?'<img src="'+esc(photo)+'" alt="Фотография: '+esc(name)+'" loading="lazy">':'<div class="person-initials">'+esc(initials||"♫")+'</div>')+'</div><div class="person-info"><span class="person-label">Выступление · '+String(i+1).padStart(2,"0")+'</span><h3 class="person-name">'+esc(name)+'</h3><p class="person-song">'+esc(x.song||"Песня не указана")+'</p><div class="person-bottom"><span class="score '+(score===100?"perfect":"")+'"><strong>'+(valid?esc(score):"—")+'</strong><small>'+(valid?word(score,"балл","балла","баллов"):"баллов")+'</small></span></div></div></article>'}).join("");$("mapContent").innerHTML='<div class="section-head"><div><h2>'+esc(label)+'</h2><p>Сезон '+esc(season)+' · '+items.length+' выступлений</p></div></div>'+(html?'<div class="people-grid">'+html+'</div>':'<div class="empty-state"><strong>Участников пока нет</strong>В этом выпуске ещё нет опубликованных выступлений.</div>')}
+let wheelLocked=false;
+const mapRoot=$("mapContent");
+function animateMap(direction,render){
+  if(wheelLocked)return;
+  wheelLocked=true;
+  if(direction==="out"){
+    mapRoot.classList.remove("zoom-in");mapRoot.classList.add("zoom-out");
+    setTimeout(()=>{render();mapRoot.classList.remove("zoom-out");mapRoot.classList.add("zoom-in");requestAnimationFrame(()=>requestAnimationFrame(()=>mapRoot.classList.remove("zoom-in")));setTimeout(()=>wheelLocked=false,640)},360);
+  }else{
+    render();mapRoot.classList.remove("zoom-out");mapRoot.classList.add("zoom-in");
+    requestAnimationFrame(()=>requestAnimationFrame(()=>mapRoot.classList.remove("zoom-in")));
+    setTimeout(()=>wheelLocked=false,650);
+  }
+}
 function zoomIntoCard(btn){
   if(!btn)return;
-  if(btn.dataset.kind==="season")renderEpisodes(btn.dataset.index);
+  if(btn.dataset.kind==="season")animateMap("in",()=>renderEpisodes(btn.dataset.index));
   else if(btn.dataset.kind==="episode"){
     const group=episodeGroups(seasonItems(currentSeason))[Number(btn.dataset.index)-1];
-    if(group)renderPeople(currentSeason,group[0]);
+    if(group)animateMap("in",()=>renderPeople(currentSeason,group[0]));
   }
 }
 function zoomOut(){
-  if(currentEpisode){renderEpisodes(currentSeason);return true;}
-  if(currentSeason){renderSeasons();return true;}
+  if(currentEpisode){animateMap("out",()=>renderEpisodes(currentSeason));return true;}
+  if(currentSeason){animateMap("out",renderSeasons);return true;}
   return false;
 }
-// Mouse wheel is the primary desktop navigation; click remains as an accessible tap alternative.
-$("mapContent").addEventListener("click",event=>{
+// Wheel events are captured globally so the browser never scrolls the document on this page.
+window.addEventListener("wheel",event=>{
+  if(!document.querySelector(".map-page"))return;
+  event.preventDefault();
+  const card=event.target.closest?.("#mapContent .map-card");
+  if(event.deltaY>12&&card)zoomIntoCard(card);
+  else if(event.deltaY< -12)zoomOut();
+},{passive:false,capture:true});
+mapRoot.addEventListener("click",event=>{
   const btn=event.target.closest("[data-kind]");
   if(btn)zoomIntoCard(btn);
 });
-let wheelLocked=false;
-$("mapContent").addEventListener("wheel",event=>{
-  const cardUnderPointer=event.target.closest?.(".map-card");
-  if(event.deltaY>25&&cardUnderPointer){
-    event.preventDefault();
-    if(wheelLocked)return;
-    wheelLocked=true;
-    zoomIntoCard(cardUnderPointer);
-    setTimeout(()=>wheelLocked=false,650);
-  }else if(event.deltaY< -25&&currentSeason){
-    event.preventDefault();
-    if(wheelLocked)return;
-    wheelLocked=true;
-    zoomOut();
-    setTimeout(()=>wheelLocked=false,650);
-  }
-},{passive:false});
 $("breadcrumbs").addEventListener("click",event=>{const back=event.target.closest("[data-back]")?.dataset.back;if(back==="seasons")renderSeasons();if(back==="episodes")renderEpisodes(currentSeason)});
 function progress(value,status){$("progressFill").style.width=value+"%";$("progressPercent").textContent=value+"%";if(status)$("progressStatus").textContent=status}
 function preload(src){return new Promise(resolve=>{if(!src)return resolve();const img=new Image();img.onload=resolve;img.onerror=resolve;img.src=src;if(img.decode)img.decode().then(resolve).catch(resolve)})}
