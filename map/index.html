@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4efe8">
+<title>Карта проекта — Ну-ка, все вместе!</title>
+<meta name="description" content="Интерактивная карта сезонов, выпусков и участников шоу «Ну-ка, все вместе!».">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://nukavsevmeste.org/map/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/assets/site-theme.css">
+<script src="/maintenance-guard.js" defer></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{--ink:#29232a;--muted:#82777d;--paper:#f4efe8;--card:#fffdf9;--wine:#71334b;--wine-dark:#421d30;--gold:#d6b477;--line:#e9e1d9}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(circle at 88% 0%,#ead8cf 0,transparent 34%),radial-gradient(circle at 0 70%,#eee3d8 0,transparent 28%),var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif}
+.fan-disclaimer{display:flex;justify-content:center;align-items:center;gap:9px;padding:10px 16px;background:linear-gradient(100deg,#30203f,#56304f 52%,#304653);color:#fff8ef;text-align:center;font-size:12px}.fan-disclaimer strong{color:#ffd58b}
+.page{width:min(1280px,100%);margin:auto;padding:22px clamp(15px,4vw,52px) 60px}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:800;letter-spacing:-.04em}.brand-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--wine);color:#fff;font:24px Georgia,serif}
+.nav-links{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.nav-link{padding:9px 13px;border:1px solid #dfd2c8;border-radius:999px;color:var(--wine);text-decoration:none;font-size:11px;font-weight:800;transition:.2s}.nav-link:hover,.nav-link.active{background:var(--wine);border-color:var(--wine);color:#fff}
+.hero{position:relative;overflow:hidden;margin:26px 0 22px;padding:clamp(25px,5vw,54px);border-radius:25px;background:linear-gradient(118deg,#281a29,#54283e 64%,#754251);color:#fff;box-shadow:0 20px 50px #321a2b25}
+.hero:after{content:'⌘';position:absolute;right:5%;top:50%;transform:translateY(-54%) rotate(-12deg);font:clamp(150px,25vw,280px)/1 Georgia,serif;color:#ffffff0b;pointer-events:none}
+.kicker{position:relative;z-index:1;color:#e3c99e;font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+.hero h1{position:relative;z-index:1;margin:13px 0 12px;font:600 clamp(42px,7vw,76px)/.98 Georgia,serif;letter-spacing:-.055em}
+.hero p{position:relative;z-index:1;max-width:650px;margin:0;color:#f0e4e7;font-size:14px;line-height:1.7}
+.map-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 2px 18px;min-height:44px}
+.breadcrumbs{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:12px}.crumb{border:0;background:none;padding:4px 0;color:var(--wine);font:700 12px 'DM Sans',sans-serif;cursor:pointer}.crumb.current{color:var(--ink);cursor:default}.crumb-sep{color:#b7a69b}
+.zoom-hint{display:flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid #e4d4bb;border-radius:999px;background:#fffaf0;color:#76552e;font-size:11px;font-weight:700;white-space:nowrap}.zoom-icon{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#f0dfc0;font-size:16px}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin:0 2px 16px}.section-head h2{margin:0;color:var(--wine-dark);font:600 clamp(25px,4vw,35px)/1.1 Georgia,serif}.section-head p{margin:6px 0 0;color:var(--muted);font-size:12px}
+.map-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,22px);perspective:1200px}
+.map-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(190px,23vw,285px);overflow:hidden;border:1px solid #e3d7cb;border-radius:19px;background:#e8ddd2;box-shadow:0 10px 26px #35202a0b;cursor:pointer;text-align:left;color:#fff;isolation:isolate;transform:translateZ(0);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
+.map-card:hover{transform:translateY(-6px) scale(1.015);box-shadow:0 22px 42px #35202a22;border-color:#c8a875}.map-card:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.card-image{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1)}.map-card:hover .card-image{transform:scale(1.07)}
+.card-image-placeholder{position:absolute;inset:0;z-index:-2;background:radial-gradient(circle at 30% 20%,#ffffff3d,transparent 40%),linear-gradient(145deg,#a87979,#503349)}
+.card-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#1d11110a 15%,#1d11116e 56%,#1d1111dc 100%)}
+.card-top{position:absolute;top:15px;left:15px;right:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card-index{display:grid;place-items:center;width:38px;height:38px;border:1px solid #ffffff80;border-radius:12px;background:#24172155;backdrop-filter:blur(8px);font:600 17px Georgia,serif}
+.card-arrow{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ffffffd9;color:var(--wine);font-size:19px;transition:transform .25s}.map-card:hover .card-arrow{transform:scale(1.1) translate(2px,-2px)}
+.card-content{padding:19px}.card-kicker{margin-bottom:7px;color:#f0d7a7;font-size:9px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}.card-title{margin:0;font:600 clamp(22px,3vw,34px)/1.02 Georgia,serif;letter-spacing:-.03em}.card-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;color:#f5e9e6;font-size:10px;font-weight:700}.meta-pill{padding:5px 8px;border:1px solid #ffffff45;border-radius:99px;background:#ffffff18;backdrop-filter:blur(6px)}
+.episode-card{min-height:220px}.episode-card .card-title{font-size:clamp(20px,2.5vw,29px)}
+.people-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.person-card{display:grid;grid-template-columns:112px minmax(0,1fr);min-height:132px;overflow:hidden;border:1px solid #e4d8cd;border-radius:17px;background:var(--card);box-shadow:0 8px 22px #35202a0a;transition:transform .25s,box-shadow .25s}
+.person-card:hover{transform:translateY(-3px);box-shadow:0 15px 30px #35202a16}
+.person-photo{position:relative;min-height:132px;background:linear-gradient(145deg,#e8d9ce,#cbb5a9)}.person-photo img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}.person-initials{display:grid;place-items:center;width:100%;height:100%;color:#fff;font:600 32px Georgia,serif;background:linear-gradient(145deg,#a87979,#503349)}
+.person-info{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:15px}.person-label{color:#987b55;font-size:9px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}.person-name{margin:7px 0 8px;color:var(--wine-dark);font:600 clamp(17px,2vw,23px)/1.08 Georgia,serif;overflow-wrap:anywhere}.person-song{margin:0;color:var(--muted);font-size:11px;line-height:1.4}.person-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px}.score{display:inline-flex;align-items:baseline;gap:4px;padding:6px 9px;border:1px solid #e6d2ae;border-radius:9px;background:linear-gradient(135deg,#fff8e9,#f5e8d0);color:#805a2d;white-space:nowrap}.score strong{font:600 23px/.9 Georgia,serif}.score small{font-size:8px;font-weight:800;text-transform:uppercase}.score.perfect{border-color:#cda96b;background:linear-gradient(135deg,#f9edce,#e9d3a3)}
+.person-open{color:var(--wine);font-size:10px;font-weight:800;text-decoration:none}.person-open:hover{text-decoration:underline}
+.empty{padding:55px 20px;border:1px dashed #d4c2b7;border-radius:19px;background:#fff9;text-align:center;color:var(--muted);line-height:1.7}.empty strong{display:block;margin-bottom:6px;color:var(--wine);font:600 25px Georgia,serif}
+.footer{display:flex;justify-content:space-between;gap:15px;margin-top:48px;padding-top:18px;border-top:1px solid var(--line);color:#978b88;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 35%,#583247,#251a29 70%);color:#fff;transition:opacity .55s,visibility .55s}.loader.done{opacity:0;visibility:hidden;pointer-events:none}
+.loader-inner{width:min(420px,100%);text-align:center}.loader-mark{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 24px;border:1px solid #d6b47780;border-radius:22px;background:#ffffff0b;color:#e7c991;font:34px Georgia,serif;box-shadow:0 0 45px #d6b47718;animation:markPulse 1.8s ease-in-out infinite}
+.loader-title{margin:0;font:600 34px Georgia,serif;letter-spacing:-.03em}.loader-sub{margin:10px 0 25px;color:#d9cbd0;font-size:12px;line-height:1.6}
+.progress-track{height:6px;overflow:hidden;border-radius:99px;background:#ffffff20;box-shadow:inset 0 1px 2px #0003}.progress-fill{width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#b98c55,#f1d9a4,#d6b477);box-shadow:0 0 18px #d6b47780;transition:width .12s linear}
+.progress-meta{display:flex;justify-content:space-between;margin-top:11px;color:#d7c5cb;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}.progress-percent{color:#f0d7a7;font-variant-numeric:tabular-nums}
+@keyframes markPulse{50%{transform:translateY(-4px);box-shadow:0 8px 35px #d6b4772a}}
+@keyframes appear{from{opacity:0;transform:translateY(15px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:760px){.nav{flex-direction:column;align-items:stretch}.nav-links{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding:2px 1px 7px;scrollbar-width:none}.nav-links::-webkit-scrollbar{display:none}.nav-link{flex:none;white-space:nowrap}.map-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.map-card{min-height:210px}.people-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.page{padding:14px 12px 42px}.hero{margin:18px 0;border-radius:19px}.hero h1{font-size:clamp(39px,12vw,56px)}.hero p{font-size:13px}.map-toolbar{align-items:flex-start;flex-direction:column}.zoom-hint{white-space:normal}.map-grid{gap:10px}.map-card{min-height:178px;border-radius:15px}.card-content{padding:13px}.card-title{font-size:23px}.card-top{top:10px;left:10px;right:10px}.card-index{width:33px;height:33px}.card-meta{font-size:9px}.person-card{grid-template-columns:94px minmax(0,1fr);min-height:120px}.person-photo{min-height:120px}.person-info{padding:11px}.person-name{font-size:17px}.person-song{font-size:10px}.person-bottom{margin-top:8px}.score strong{font-size:20px}.section-head{align-items:flex-start;flex-direction:column}}
+@media(max-width:360px){.map-grid{grid-template-columns:1fr}.map-card{min-height:200px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="loader" id="loader" role="status" aria-live="polite">
+ <div class="loader-inner"><div class="loader-mark">♫</div><h1 class="loader-title">Загружаем карту...</h1><p class="loader-sub">Собираем сезоны, выпуски и фотографии участников.<br>Подготавливаем всё для плавного путешествия.</p><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><div class="progress-meta"><span id="progressStatus">Подключаемся к архиву</span><span class="progress-percent" id="progressPercent">0%</span></div></div>
+</div>
+<div class="fan-disclaimer" role="note"><span aria-hidden="true">ⓘ</span><span><strong>Фан-база.</strong> Сайт создан поклонниками и не является официальным сайтом шоу «Ну-ка, все вместе!».</span></div>
+<main class="page">
+<nav class="nav"><a class="brand" href="/"><span class="brand-mark">♫</span><span>НУ-КА, ВСЕ ВМЕСТЕ!</span></a><div class="nav-links"><a class="nav-link" href="/seasons/">Сезоны</a><a class="nav-link" href="/contestants/">Все конкурсанты</a><a class="nav-link active" href="/map/">Карта проекта</a><a class="nav-link" href="/stats/">Статистика</a><a class="nav-link" href="/">На главную</a></div></nav>
+<header class="hero"><div class="kicker">Интерактивная история шоу</div><h1>Карта<br>проекта.</h1><p>От сезона — к выпуску, от выпуска — к каждому участнику. Исследуйте историю проекта, приближая интересующие вас карточки.</p></header>
+<div class="map-toolbar"><div class="breadcrumbs" id="breadcrumbs"><span class="crumb current">Все сезоны</span></div><div class="zoom-hint"><span class="zoom-icon">＋</span><span>Нажимайте на карточки, чтобы увеличивать и переходить глубже. Вернуться назад можно по цепочке сверху.</span></div></div>
+<section id="mapContent" aria-live="polite"><div class="empty"><strong>Готовим карту</strong>Собираем архив выступлений…</div></section>
+<footer class="footer"><span>Ну-ка, все вместе!</span><span>Интерактивная карта</span></footer>
+</main>
+<script>
+(()=>{
+ const API='https://api.nukavsevmeste.org';
+ const $=id=>document.getElementById(id);
+ const started=performance.now(),MIN_LOADING=3700;
+ let entries=[],stage='seasons',activeSeason='',activeEpisode='',progress=0,progressTimer;
+ const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ const norm=value=>String(value??'').trim();
+ const imageFor=item=>[...(Array.isArray(item.photos)?item.photos:[]),item.photo||''].find(v=>typeof v==='string'&&v.trim())||'';
+ const scoreWord=value=>{const n=Math.abs(Math.trunc(Number(value)||0)),a=n%10,b=n%100;return a===1&&b!==11?'балл':a>=2&&a<=4&&(b<12||b>14)?'балла':'баллов'};
+ const seasonSort=(a,b)=>Number(a)-Number(b);
+ const episodeSort=(a,b)=>{const na=Number(a),nb=Number(b);if(Number.isFinite(na)&&Number.isFinite(nb))return na-nb;if(Number.isFinite(na))return -1;if(Number.isFinite(nb))return 1;const rank=x=>/^(1\s*полуфинал|первый полуфинал)$/i.test(x)?9000:/^(2\s*полуфинал|второй полуфинал)$/i.test(x)?9100:/^полуфинал$/i.test(x)?9200:/^финал$/i.test(x)?10000:5000;return rank(a)-rank(b)||a.localeCompare(b,'ru')};
+ function setProgress(value,status){progress=Math.max(progress,Math.min(96,value));$('progressFill').style.width=progress+'%';$('progressPercent').textContent=Math.round(progress)+'%';if(status)$('progressStatus').textContent=status}
+ function preload(url){return new Promise(resolve=>{if(!url)return resolve();const img=new Image();img.onload=()=>resolve();img.onerror=()=>resolve();img.src=url;if(img.decode)img.decode().then(resolve).catch(resolve)})}
+ function groupByEpisode(items){const map=new Map();items.forEach(item=>{const key=norm(item.episode)||'Выпуск не указан';if(!map.has(key))map.set(key,[]);map.get(key).push(item)});return [...map.entries()].sort((a,b)=>episodeSort(a[0],b[0]))}
+ function seasonStats(items){const episodes=groupByEpisode(items);return {episodes:episodes.length,performances:items.length,people:new Set(items.map(x=>(norm(x.firstName)+' '+norm(x.lastName)).trim().toLocaleLowerCase('ru')).filter(Boolean)).size}}
+ function cover(items){for(const item of items){const src=imageFor(item);if(src)return src}return ''}
+ function cardMarkup({title,kicker,meta,index,photo,kind}){return '<button class="map-card '+(kind==='episode'?'episode-card':'')+'" type="button" data-kind="'+kind+'" data-index="'+index+'" aria-label="Приблизить: '+escapeHTML(title)+'">'+(photo?'<img class="card-image" src="'+escapeHTML(photo)+'" alt="" loading="lazy">':'<span class="card-image-placeholder"></span>')+'<span class="card-shade"></span><span class="card-top"><span class="card-index">'+String(index).padStart(2,'0')+'</span><span class="card-arrow">↗</span></span><span class="card-content"><span class="card-kicker">'+escapeHTML(kicker)+'</span><span class="card-title">'+escapeHTML(title)+'</span><span class="card-meta">'+meta+'</span></span></button>'}
+ function renderSeasons(){
+  stage='seasons';activeSeason='';activeEpisode='';$('breadcrumbs').innerHTML='<span class="crumb current">Все сезоны</span>';
+  const cards=Array.from({length:9},(_,i)=>{const season=String(i+1),items=entries.filter(x=>norm(x.season)===season),s=seasonStats(items);return cardMarkup({title:'Сезон '+season,kicker:'История сезона',meta:'<span class="meta-pill">'+s.episodes+' выпусков</span><span class="meta-pill">'+s.people+' участников</span>',index:season,photo:cover(items),kind:'season'})}).join('');
+  $('mapContent').innerHTML='<div class="section-head"><div><h2>Девять сезонов. Одна история.</h2><p>Выберите сезон, чтобы открыть его выпуски и участников.</p></div></div><div class="map-grid">'+cards+'</div>';
+ }
+ function renderEpisodes(season){
+  stage='episodes';activeSeason=season;activeEpisode='';$('breadcrumbs').innerHTML='<button class="crumb" data-back="seasons">Все сезоны</button><span class="crumb-sep">/</span><span class="crumb current">Сезон '+escapeHTML(season)+'</span>';
+  const items=entries.filter(x=>norm(x.season)===season),groups=groupByEpisode(items);
+  const cards=groups.map(([episode,list],i)=>{const s=seasonStats(list);return cardMarkup({title:/^\d+$/.test(episode)?'Выпуск '+episode:episode,kicker:'Сезон '+season,meta:'<span class="meta-pill">'+list.length+' выступлений</span><span class="meta-pill">'+s.people+' участников</span>',index:i+1,photo:cover(list),kind:'episode'})}).join('');
+  $('mapContent').innerHTML='<div class="section-head"><div><h2>Сезон '+escapeHTML(season)+'</h2><p>'+groups.length+' выпусков · '+items.length+' выступлений</p></div></div>'+(cards?'<div class="map-grid">'+cards+'</div>':'<div class="empty"><strong>Выпусков пока нет</strong>В этом сезоне ещё нет опубликованных выступлений.</div>');
+ }
+ function renderPeople(season,episode){
+  stage='people';activeSeason=season;activeEpisode=episode;$('breadcrumbs').innerHTML='<button class="crumb" data-back="seasons">Все сезоны</button><span class="crumb-sep">/</span><button class="crumb" data-back="episodes">Сезон '+escapeHTML(season)+'</button><span class="crumb-sep">/</span><span class="crumb current">'+escapeHTML(/^\d+$/.test(episode)?'Выпуск '+episode:episode)+'</span>';
+  const items=entries.filter(x=>norm(x.season)===season&&(norm(x.episode)||'Выпуск не указан')===episode);
+  const people=items.map((item,index)=>{const name=[norm(item.firstName),norm(item.lastName)].filter(Boolean).join(' ')||'Участник не указан',photo=imageFor(item),score=Number(item.score),valid=Number.isFinite(score)&&score>0,initials=name.split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toLocaleUpperCase('ru')||'♫';return '<article class="person-card"><div class="person-photo">'+(photo?'<img src="'+escapeHTML(photo)+'" alt="Фотография: '+escapeHTML(name)+'" loading="lazy">':'<div class="person-initials">'+escapeHTML(initials)+'</div>')+'</div><div class="person-info"><div class="person-label">Участник · '+String(index+1).padStart(2,'0')+'</div><h3 class="person-name">'+escapeHTML(name)+'</h3><p class="person-song">'+escapeHTML(item.song||'Песня не указана')+'</p><div class="person-bottom"><span class="score '+(score===100?'perfect':'')+'"><strong>'+(valid?escapeHTML(score):'—')+'</strong><small>'+(valid?scoreWord(score):'баллов')+'</small></span><a class="person-open" href="/contestants/?profile='+encodeURIComponent(name)+'">Профиль ↗</a></div></div></article>'}).join('');
+  $('mapContent').innerHTML='<div class="section-head"><div><h2>'+escapeHTML(/^\d+$/.test(episode)?'Выпуск '+episode:episode)+'</h2><p>Сезон '+escapeHTML(season)+' · '+items.length+' выступлений</p></div></div>'+(people?'<div class="people-grid">'+people+'</div>':'<div class="empty"><strong>Участников пока нет</strong>В этом выпуске ещё нет опубликованных выступлений.</div>');
+ }
+ $('mapContent').addEventListener('click',event=>{const card=event.target.closest('[data-kind]');if(!card)return;const kind=card.dataset.kind;if(kind==='season')renderEpisodes(card.dataset.index);else if(kind==='episode'){const groups=groupByEpisode(entries.filter(x=>norm(x.season)===activeSeason));const group=groups[Number(card.dataset.index)-1];if(group)renderPeople(activeSeason,group[0])}});
+ $('breadcrumbs').addEventListener('click',event=>{const back=event.target.closest('[data-back]')?.dataset.back;if(back==='seasons')renderSeasons();if(back==='episodes')renderEpisodes(activeSeason)});
+ async function init(){
+  const apiPromise=fetch(API+'/api/participants',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('Ошибка сервера: '+r.status);return r.json()});
+  const progressSteps=[['Подключаемся к архиву',12],['Получаем сезоны и выпуски',34],['Собираем фотографии',58],['Подготавливаем карточки',82]];
+  let step=0;progressTimer=setInterval(()=>{if(step<progressSteps.length){setProgress(progressSteps[step][1],progressSteps[step][0]);step++}},650);
+  try{
+   const data=await apiPromise;if(!Array.isArray(data.participants))throw new Error('Сервер вернул некорректный формат архива');
+   entries=data.participants.filter(x=>!x.hidden&&/^[1-9]$/.test(norm(x.season)));
+   setProgress(70,'Обрабатываем фотографии сезонов');
+   const firstImages=Array.from({length:9},(_,i)=>cover(entries.filter(x=>norm(x.season)===String(i+1)))).filter(Boolean);
+   await Promise.all(firstImages.map(preload));
+   setProgress(91,'Почти готово — открываем карту');
+   renderSeasons();
+  }catch(error){$('mapContent').innerHTML='<div class="empty"><strong>Не удалось загрузить карту</strong>'+escapeHTML(error.message||'Попробуйте обновить страницу позже.')+'</div>';setProgress(95,'Завершаем подготовку')}
+  clearInterval(progressTimer);
+  const remaining=Math.max(0,MIN_LOADING-(performance.now()-started));await new Promise(resolve=>setTimeout(resolve,remaining));
+  $('progressFill').style.width='100%';$('progressPercent').textContent='100%';$('progressStatus').textContent='Готово';
+  setTimeout(()=>$('loader').classList.add('done'),220);
+ }
+ init();
+})();
+</script>
+</body></html>
