@@ -58,9 +58,13 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
         if (tag && /^#[0-9a-f]{6}$/i.test(tag.color || "")) {
           tagNode.textContent = tag.text;
           tagNode.style.setProperty("--tag-color", tag.color);
+          tagNode.style.setProperty("--tag-color-end", /^#[0-9a-f]{6}$/i.test(tag.colorEnd || "") ? tag.colorEnd : tag.color);
+          tagNode.classList.toggle("gradient", tag.gradient === true);
         } else {
           tagNode.textContent = "";
+          tagNode.classList.remove("gradient");
           tagNode.style.removeProperty("--tag-color");
+          tagNode.style.removeProperty("--tag-color-end");
         }
         $("account-shell").classList.add("profile-mode");
         $("account-card").classList.add("profile-mode");
@@ -79,7 +83,8 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
       let profileArchiveParticipants = [];
       const normalizeSearch = value => String(value||"").toLocaleLowerCase("ru").replace(/ё/g,"е").trim();
       const personName = item => (String(item.firstName||item.first_name||"")+" "+String(item.lastName||item.last_name||"")).trim() || String(item.fullName||item.name||"").trim();
-      const performanceLabel = item => (item.song||"Песня не указана")+" · "+(item.season||"?")+" сезон / "+(item.episode||"выпуск");
+      const seasonDisplayLabel = value => /battle|битв/i.test(String(value||"")) ? "Битва сезонов" : /^сезон\s/i.test(String(value||"")) ? String(value) : "Сезон "+String(value||"?");
+      const performanceLabel = item => (item.song||"Песня не указана")+" · "+seasonDisplayLabel(item.season)+" / "+(item.episode||"выпуск");
       const photoCandidatesFor = items => {
         const hiddenPhotos=new Set(profileArchiveParticipants.filter(x=>[true,1,"true","1"].includes(x.hidden)).flatMap(x=>[...(Array.isArray(x.photos)?x.photos:[]),x.photo||"",x.primaryPhoto||""]).filter(Boolean));
         const candidates=items.flatMap(x=>[x.primaryPhoto||"",x.photo||"",...(Array.isArray(x.photos)?x.photos:[])]).filter(src=>typeof src==="string"&&/^https:\/\//i.test(src)&&!hiddenPhotos.has(src));
@@ -138,7 +143,7 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
         });
         const guestResults=document.createElement("div");guestResults.className="favorite-search-results";guests.content.append(guestResults);guestSearch.dispatchEvent(new Event("input"));
         function seasonsFor(items){return [...new Set(items.map(x=>String(x.season||"").trim()).filter(Boolean))].sort((a,b)=>Number(a)-Number(b));}
-        function seasonCards(container,seasons,selected,onPick){const grid=document.createElement("div");grid.className="favorite-season-grid";seasons.forEach(season=>{const b=document.createElement("button");b.type="button";b.className="favorite-season-card"+(selected===season?" selected":"");const n=document.createElement("strong");n.textContent=season;const label=document.createElement("small");label.textContent="СЕЗОН";b.append(n,label);b.addEventListener("click",()=>onPick(season));grid.append(b)});container.append(grid);}
+        function seasonCards(container,seasons,selected,onPick){const grid=document.createElement("div");grid.className="favorite-season-grid";seasons.forEach(season=>{const b=document.createElement("button");b.type="button";b.className="favorite-season-card"+(selected===season?" selected":"");const n=document.createElement("strong");n.textContent=seasonDisplayLabel(season);const label=document.createElement("small");label.textContent=/battle|битв/i.test(String(season))?"СПЕЦВЫПУСК":"СЕЗОН";b.append(n,label);b.addEventListener("click",()=>onPick(season));grid.append(b)});container.append(grid);}
         let chosenPerformanceSeason="",chosenPerformanceEpisode="";
         function renderPerformance(){
           performanceSteps.replaceChildren();let selectedSeason=chosenPerformanceSeason,selectedEpisode=chosenPerformanceEpisode;
@@ -167,7 +172,7 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
           episodeSteps.querySelectorAll(".favorite-step.dynamic").forEach(x=>x.remove());
           const episodes=[...new Set(profileArchiveParticipants.filter(x=>String(x.season||"")===season&&![true,1,"true","1"].includes(x.hidden)).map(x=>String(x.episode||"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ru",{numeric:true}));
           const section=document.createElement("div");section.className="favorite-step dynamic";const h=document.createElement("h4");h.textContent="2. Выбери выпуск";section.append(h);
-          const grid=document.createElement("div");grid.className="favorite-episode-grid";episodes.forEach(ep=>{const b=document.createElement("button");b.type="button";b.className="favorite-episode-card"+(episodeValue===ep?" selected":"");b.textContent=ep;b.addEventListener("click",()=>{chosenEpisodeSeason=season;chosenEpisodeValue=ep;episode.select.value=JSON.stringify([season,ep]);episode.current.textContent=season+" сезон · "+ep+" выпуск";renderEpisode()});grid.append(b)});section.append(grid);episodeSteps.append(section);
+          const grid=document.createElement("div");grid.className="favorite-episode-grid";episodes.forEach(ep=>{const b=document.createElement("button");b.type="button";b.className="favorite-episode-card"+(episodeValue===ep?" selected":"");b.textContent=ep;b.addEventListener("click",()=>{chosenEpisodeSeason=season;chosenEpisodeValue=ep;episode.select.value=JSON.stringify([season,ep]);episode.current.textContent=seasonDisplayLabel(season)+" · "+ep+" выпуск";renderEpisode()});grid.append(b)});section.append(grid);episodeSteps.append(section);
         }
         performance.select.addEventListener("change",renderPerformance);episode.select.addEventListener("change",renderEpisode);
         renderPerformance();renderEpisode();
@@ -190,11 +195,65 @@ import SiteNavigation from "../../components/SiteNavigation.astro";
         performanceNode.value=profile.favoritePerformanceId||"";
         const episodeNode=$("favorite-episode");episodeNode.replaceChildren(new Option("Не выбрано",""));
         const episodePairs=unique(participants.map(item=>JSON.stringify([String(item.season||""),String(item.episode||"")])));
-        episodePairs.forEach(value=>{const pair=JSON.parse(value);episodeNode.add(new Option(pair[0]+" сезон · "+pair[1]+" выпуск",value));});
+        episodePairs.forEach(value=>{const pair=JSON.parse(value);episodeNode.add(new Option(seasonDisplayLabel(pair[0])+" · "+pair[1]+" выпуск",value));});
         if(profile.favoriteEpisodeSeason&&profile.favoriteEpisode)episodeNode.value=JSON.stringify([profile.favoriteEpisodeSeason,profile.favoriteEpisode]);
         addOptions("favorite-star-guest",unique(participants.flatMap(item=>(Array.isArray(item.starGuests)?item.starGuests:[]).map(guest=>String(guest?.name||"").trim()))),profile.favoriteStarGuest);
         archiveChoicesLoaded=true;
         setupFavoritePickers();
+        buildFavoriteSidebar();
+      }
+      function buildFavoriteSidebar() {
+        const panel = $("account-panel"), form = $("profile-form");
+        if (panel.querySelector(".profile-dashboard-layout")) return;
+        const summary = panel.querySelector(".profile-summary"), publicLink = panel.querySelector(".profile-public-link");
+        const description = $("profile-description").closest("label");
+        const layout = document.createElement("div"); layout.className = "profile-dashboard-layout";
+        const sidebar = document.createElement("aside"); sidebar.className = "profile-sidebar";
+        const navTitle = document.createElement("div"); navTitle.className = "profile-sidebar-title"; navTitle.textContent = "МОИ ИЗБРАННЫЕ";
+        const nav = document.createElement("nav"); nav.className = "profile-sidebar-nav"; nav.setAttribute("aria-label", "Избранное");
+        const main = document.createElement("div"); main.className = "profile-main";
+        const content = document.createElement("div"); content.className = "profile-section-content";
+        const sections = [
+          ["favorite-episode", "Избранный выпуск"],
+          ["favorite-participant", "Избранный участник"],
+          ["favorite-performance", "Избранное выступление"],
+          ["favorite-star-guest", "Избранный звёздный гость"]
+        ];
+        let activeSection = "favorite-episode";
+        const panels = new Map();
+        sections.forEach(([id, label], index) => {
+          const button = document.createElement("button"); button.type = "button";
+          button.className = "profile-sidebar-button" + (index === 0 ? " active" : "");
+          button.textContent = label; button.setAttribute("aria-pressed", index === 0 ? "true" : "false");
+          button.addEventListener("click", () => {
+            if (activeSection === id) return;
+            const current = panels.get(activeSection), next = panels.get(id);
+            content.classList.add("switching");
+            window.setTimeout(() => {
+              current.hidden = true; next.hidden = false; activeSection = id;
+              nav.querySelectorAll("button").forEach(item => {
+                const selected = item.dataset.section === id;
+                item.classList.toggle("active", selected); item.setAttribute("aria-pressed", String(selected));
+              });
+              requestAnimationFrame(() => content.classList.remove("switching"));
+            }, 140);
+          });
+          button.dataset.section = id; nav.append(button);
+          const picker = form.querySelector('.favorite-picker[data-for="' + id + '"]');
+          if (picker) { const sourceLabel = picker.closest("label"); if (sourceLabel) sourceLabel.hidden = true; }
+          const section = document.createElement("section"); section.className = "profile-favorite-panel";
+          const heading = document.createElement("h2"); heading.textContent = label; section.append(heading);
+          if (picker) section.append(picker);
+          section.hidden = index !== 0; panels.set(id, section); content.append(section);
+        });
+        if (summary) sidebar.append(summary);
+        if (publicLink) sidebar.append(publicLink);
+        sidebar.append(navTitle, nav);
+        const editorTop = document.createElement("div"); editorTop.className = "profile-editor-top";
+        editorTop.append(description);
+        main.append(editorTop, content, $("profile-save"), $("account-message"));
+        layout.append(sidebar, main);
+        form.append(layout);
       }
       $("profile-form").addEventListener("submit", async event => {
         event.preventDefault();
@@ -297,6 +356,7 @@ input:focus{outline:2px solid #e8c783}.hint{font-size:11px;color:#aaa1b1}
 .submit:disabled{opacity:.6}.message{min-height:22px;color:#f0a7a7;font-size:13px;margin:12px 0 0}.message.success{color:#9ed9b1}
 .profile{border:1px solid #ffffff25;border-radius:12px;padding:18px;background:#ffffff08}#profile-name{font:600 26px Georgia,serif;color:#e8c783;overflow-wrap:anywhere}
 .logout{margin-top:18px;padding:11px 15px;border:1px solid #ffffff40;border-radius:8px;background:transparent;color:#f3d9d9;cursor:pointer}[hidden]{display:none!important}
+
 </style>
 
 <style is:global>
@@ -343,4 +403,5 @@ input:focus{outline:2px solid #e8c783}.hint{font-size:11px;color:#aaa1b1}
   .favorite-picker-heading{align-items:flex-start;flex-direction:column}
   .favorite-picker-current{max-width:100%;text-align:left}
 }
+.profile-tag{border:1px solid transparent;background:var(--tag-color);color:#fff!important;white-space:normal;overflow-wrap:anywhere}.profile-tag.gradient{background:linear-gradient(100deg,var(--tag-color),var(--tag-color-end));background-size:200% 100%;animation:profileTagGradient 5s linear infinite}@keyframes profileTagGradient{to{background-position:200% 50%}}.profile-editor{max-width:none;margin:22px 0 0;padding:0;border:0;background:transparent}.profile-dashboard-layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;align-items:start}.profile-sidebar{position:sticky;top:18px;min-width:0;padding:14px;border:1px solid #ffffff20;border-radius:15px;background:linear-gradient(145deg,#1b1824,#111019)}.profile-sidebar .profile-summary{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px 11px;align-items:center}.profile-sidebar .profile-icon{grid-row:span 2}.profile-sidebar #profile-tag{grid-column:2;justify-self:start;max-width:100%}.profile-sidebar #profile-name{grid-column:2;min-width:0}.profile-sidebar .profile-public-link{margin:13px 0 18px;overflow-wrap:anywhere}.profile-sidebar-title{padding:10px 8px;color:#a99eae;font-size:9px;font-weight:900;letter-spacing:.16em}.profile-sidebar-nav{display:grid;gap:5px}.profile-sidebar-button{width:100%;padding:12px 11px;border:1px solid transparent;border-radius:9px;background:transparent;color:#d9cfdd;text-align:left;font:700 12px/1.35 system-ui;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}.profile-sidebar-button:hover{background:#ffffff0b;transform:translateX(2px)}.profile-sidebar-button.active{border-color:#e8c78355;background:#e8c78318;color:#f3d69a}.profile-main{min-width:0}.profile-editor-top{margin-bottom:14px;padding:17px;border:1px solid #ffffff20;border-radius:13px;background:#ffffff06}.profile-editor-top label{margin:0}.profile-section-content{min-width:0;transition:opacity .22s,transform .22s}.profile-section-content.switching{opacity:0;transform:translateY(8px)}.profile-favorite-panel h2{margin:0 0 13px;color:#f5e8d0;font:600 clamp(21px,3vw,27px)/1.2 Georgia,serif;overflow-wrap:anywhere}.profile-favorite-panel .favorite-picker{margin-bottom:0}.profile-main>#profile-save{width:100%;margin-top:15px}.profile-main>#account-message{margin:10px 0 0}.profile-editor label{min-width:0}@media(max-width:760px){.profile-dashboard-layout{grid-template-columns:1fr;gap:13px}.profile-sidebar{position:static}.profile-sidebar-nav{grid-template-columns:1fr 1fr}.profile-sidebar-button{font-size:11px;padding:10px 8px}.profile-sidebar .profile-summary{grid-template-columns:38px minmax(0,1fr)}.profile-sidebar .profile-icon{width:38px;height:38px}}@media(prefers-reduced-motion:reduce){.profile-tag.gradient{animation:none}.profile-sidebar-button,.profile-section-content{transition:none}}
 </style>

@@ -18,6 +18,7 @@ const user = data?.user;
 const profile = data?.profile || {};
 const favorites = data?.favorites || {};
 const validColor = typeof user?.profileTag?.color === "string" && /^#[0-9a-f]{6}$/i.test(user.profileTag.color);
+const seasonDisplayLabel = (value: unknown) => /battle|битв/i.test(String(value || "")) ? "Битва сезонов" : /^сезон\s/i.test(String(value || "")) ? String(value) : "Сезон " + String(value || "?");
 const canonical = "https://nukavsevmeste.org/members/" + encodeURIComponent(username) + "/";
 const description = user ? (profile.description || ("Публичный профиль пользователя " + user.username + " на фан-сайте «Ну-ка, все вместе!».")) : "Пользователь не найден.";
 const title = user ? user.username + " — профиль участника сообщества" : "Профиль не найден";
@@ -29,7 +30,7 @@ const title = user ? user.username + " — профиль участника с�
       <section class="member-hero">
         <div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5.5 20c.5-3.6 2.8-5.5 6.5-5.5s6 1.9 6.5 5.5"></path></svg></div>
         <div class="member-heading"><span class="eyebrow">УЧАСТНИК СООБЩЕСТВА</span><h1>{user.username}</h1>
-          {user.profileTag?.text && <span class="member-tag" style={validColor ? "--tag-color:"+user.profileTag.color : ""}>{user.profileTag.text}</span>}
+          {user.profileTag?.text && <span class={"member-tag" + (user.profileTag.gradient ? " gradient" : "")} style={validColor ? "--tag-color:"+user.profileTag.color+";--tag-color-end:"+(user.profileTag.colorEnd || user.profileTag.color) : ""}>{user.profileTag.text}</span>}
         </div>
       </section>
       {profile.description && <section class="bio"><span class="eyebrow">О СЕБЕ</span><p>{profile.description}</p></section>}
@@ -45,11 +46,11 @@ const title = user ? user.username + " — профиль участника с�
             <span class="favorite-label">ВЫСТУПЛЕНИЕ</span>
             {favorites.performance.photo && <img src={favorites.performance.photo} data-fallbacks={JSON.stringify(favorites.performance.photos || [])} alt="" loading="lazy" />}
             <h3>{favorites.performance.song ? "«"+favorites.performance.song+"»" : "Выступление"}</h3>
-            <p>{favorites.performance.name} · {favorites.performance.season} сезон · {favorites.performance.episode}</p>
+            <p>{favorites.performance.name} · {seasonDisplayLabel(favorites.performance.season)} · выпуск {favorites.performance.episode}</p>
             <a href={"/seasons/?season="+encodeURIComponent(favorites.performance.season)+"&episode="+encodeURIComponent(favorites.performance.episode)}>Найти в архиве ↗</a>
           </article>}
           {favorites.episode && <article class="favorite-card episode-favorite-card">
-            <div class="episode-card-top"><span class="favorite-label">ЛЮБИМЫЙ ВЫПУСК</span><span class="episode-season">СЕЗОН {favorites.episode.season}</span></div>
+            <div class="episode-card-top"><span class="favorite-label">ЛЮБИМЫЙ ВЫПУСК</span><span class="episode-season">{seasonDisplayLabel(favorites.episode.season).toLocaleUpperCase("ru")}</span></div>
             <div class="episode-card-main"><span class="episode-number-label">ВЫПУСК</span><strong class="episode-number">{favorites.episode.episode}</strong></div>
             <div class="episode-card-bottom"><span>Выбран в личном архиве</span><a href={"/seasons/?season="+encodeURIComponent(favorites.episode.season)+"&episode="+encodeURIComponent(favorites.episode.episode)}>Смотреть в архиве <span aria-hidden="true">↗</span></a></div>
           </article>}
@@ -87,7 +88,7 @@ const title = user ? user.username + " — профиль участника с�
 .avatar svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .eyebrow{color:#c9a66e;font-size:9px;font-weight:900;letter-spacing:.18em}
 .member-heading h1{margin:8px 0;color:#fff5e8;font:600 clamp(34px,6vw,58px)/1 Georgia,serif;overflow-wrap:anywhere}
-.member-tag{display:inline-flex;margin-top:7px;padding:6px 11px;border:1px solid var(--tag-color,#c9a66e);border-radius:99px;background:color-mix(in srgb,var(--tag-color,#c9a66e) 16%,transparent);color:var(--tag-color,#e6c98e);font-size:10px;font-weight:900}
+.member-tag{display:inline-flex;max-width:100%;margin-top:7px;padding:6px 11px;border:1px solid transparent;border-radius:99px;background:var(--tag-color,#8a674b);color:#fff;font-size:10px;font-weight:900;overflow-wrap:anywhere}.member-tag.gradient{background:linear-gradient(100deg,var(--tag-color),var(--tag-color-end));background-size:200% 100%;animation:memberTagFlow 5s linear infinite}@keyframes memberTagFlow{to{background-position:200% 50%}}
 .bio{max-width:780px;margin:0 0 42px;padding:22px 24px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff08}
 .bio p{margin:10px 0 0;color:#e5dcd1;font-size:14px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
 .section-heading{margin-bottom:17px}.section-heading h2{margin:8px 0;color:#fff4e6;font:500 clamp(26px,4vw,38px) Georgia,serif}
@@ -115,5 +116,5 @@ const title = user ? user.username + " — профиль участника с�
 .empty{grid-column:1/-1;padding:28px;border:1px dashed #ffffff30;border-radius:12px;color:#b9aeb0;text-align:center;font-size:12px}
 footer{display:flex;justify-content:space-between;gap:15px;margin-top:60px;padding-top:18px;border-top:1px solid #ffffff20;color:#968b92;font-size:10px}footer a{color:#e4c58c;text-decoration:none}
 .not-found{padding:100px 0;text-align:center}.not-found h1{color:#fff;font:500 40px Georgia,serif}.not-found p{color:#aaa}.not-found a{color:#e4c58c}
-@media(max-width:650px){.member-page{width:calc(100% - 30px);padding-top:16px}.member-page>header{align-items:flex-start;flex-direction:column}.member-hero{padding:42px 0 28px;gap:15px}.avatar{width:65px;height:65px}.avatar svg{width:29px;height:29px}.favorite-grid{grid-template-columns:1fr}.bio{padding:17px}.member-page footer{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.member-tag.gradient{animation:none}}\n@media(max-width:650px){.member-page{width:calc(100% - 30px);padding-top:16px}.member-page>header{align-items:flex-start;flex-direction:column}.member-hero{padding:42px 0 28px;gap:15px}.avatar{width:65px;height:65px}.avatar svg{width:29px;height:29px}.favorite-grid{grid-template-columns:1fr}.bio{padding:17px}.member-page footer{flex-direction:column}}
 </style>
