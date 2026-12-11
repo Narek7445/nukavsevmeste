@@ -53,6 +53,49 @@ const description = "Интерактивная карта девяти сезо
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 
+
+<style is:global>
+/* Runtime-rendered map cards are inserted through innerHTML and need global selectors. */
+#mapContent .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 2px 16px}
+#mapContent .section-head h2{margin:0;color:#f4eadf;font:500 clamp(25px,4vw,35px)/1.08 Georgia,serif}
+#mapContent .section-head p{margin:7px 0 0;color:#a99da4;font-size:11px}
+#mapContent .map-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,20px)}
+#mapContent .map-card{position:relative;display:flex;width:100%;min-width:0;flex-direction:column;justify-content:flex-end;min-height:clamp(190px,22vw,270px);overflow:hidden;border:1px solid #ffffff1c;border-radius:15px;padding:0;background:#312630;box-shadow:0 12px 28px #0002;color:#fff;text-align:left;font:inherit;cursor:pointer;isolation:isolate;transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s}
+#mapContent .map-card:hover{transform:translateY(-5px) scale(1.012);border-color:#d7b77899;box-shadow:0 20px 42px #0005}
+#mapContent .map-card:focus-visible{outline:2px solid #e6c88f;outline-offset:4px}
+#mapContent .card-image,#mapContent .card-placeholder{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+#mapContent .card-placeholder{background:radial-gradient(circle at 25% 20%,#d9ad8540,transparent 40%),linear-gradient(145deg,#795467,#302333)}
+#mapContent .card-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#130f1200 12%,#130f126e 54%,#130f12ed 100%)}
+#mapContent .card-top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:center}
+#mapContent .card-index{display:grid;place-items:center;width:36px;height:36px;border:1px solid #ffffff55;border-radius:10px;background:#21192388;backdrop-filter:blur(8px);font:500 16px Georgia,serif}
+#mapContent .card-arrow{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;background:#fff;color:#3a2635;font-size:18px;transition:transform .2s}
+#mapContent .map-card:hover .card-arrow{transform:translate(2px,-2px)}
+#mapContent .card-content{display:block;padding:18px}
+#mapContent .card-kicker{display:block;margin-bottom:7px;color:#e6c88f;font-size:8px;font-weight:900;letter-spacing:.17em;text-transform:uppercase}
+#mapContent .card-title{display:block;color:#fff8ef;font:500 clamp(21px,2.7vw,31px)/1.04 Georgia,serif;letter-spacing:-.025em}
+#mapContent .card-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#mapContent .meta-pill{padding:5px 8px;border:1px solid #ffffff38;border-radius:99px;background:#ffffff15;color:#f3e8df;font-size:9px;font-weight:700;backdrop-filter:blur(7px)}
+#mapContent .people-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#mapContent .person-card{display:grid;grid-template-columns:112px minmax(0,1fr);min-width:0;min-height:130px;overflow:hidden;border:1px solid #ffffff17;border-radius:13px;background:#1b1820;box-shadow:0 8px 22px #0002}
+#mapContent .person-photo{position:relative;min-height:130px;background:linear-gradient(145deg,#6b4b5d,#302735)}
+#mapContent .person-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#mapContent .person-initials{display:grid;place-items:center;width:100%;height:100%;color:#f4d9a6;font:500 30px Georgia,serif}
+#mapContent .person-info{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:14px}
+#mapContent .person-label{color:#c5a978;font-size:8px;font-weight:900;letter-spacing:.15em;text-transform:uppercase}
+#mapContent .person-name{margin:7px 0;color:#f5eee5;font:500 clamp(17px,2vw,22px)/1.1 Georgia,serif;overflow-wrap:anywhere}
+#mapContent .person-song{margin:0;color:#a89da4;font-size:10px;line-height:1.4}
+#mapContent .person-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+#mapContent .score{display:inline-flex;align-items:baseline;gap:4px;padding:6px 9px;border:1px solid #d7b77845;border-radius:8px;background:#d7b77812;color:#e8cc92}
+#mapContent .score strong{font:500 22px/.9 Georgia,serif}
+#mapContent .score small{font-size:8px;font-weight:800;text-transform:uppercase}
+#mapContent .score.perfect{border-color:#d7b778a8;background:#d7b77820;color:#ffe2a5}
+#mapContent .empty-state{padding:50px 20px;border:1px dashed #d7b77855;border-radius:14px;background:#1b1820;text-align:center;color:#a89da4}
+#mapContent .empty-state strong{display:block;margin-bottom:8px;color:#f0d9ae;font:500 24px Georgia,serif}
+@media(max-width:760px){#mapContent .map-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#mapContent .map-card{min-height:195px}#mapContent .people-grid{grid-template-columns:1fr}}
+@media(max-width:480px){#mapContent .map-grid{gap:9px}#mapContent .map-card{min-height:174px;border-radius:12px}#mapContent .card-content{padding:12px}#mapContent .card-title{font-size:22px}#mapContent .card-top{top:10px;left:10px;right:10px}#mapContent .card-index{width:31px;height:31px}#mapContent .person-card{grid-template-columns:94px minmax(0,1fr);min-height:118px}#mapContent .person-photo{min-height:118px}#mapContent .person-info{padding:10px}#mapContent .person-name{font-size:17px}#mapContent .person-song{font-size:9px}#mapContent .score strong{font-size:20px}}
+@media(max-width:350px){#mapContent .map-grid{grid-template-columns:1fr}#mapContent .map-card{min-height:195px}}
+</style>
+
 <script>
 // @ts-nocheck
 const API="https://api.nukavsevmeste.org";
