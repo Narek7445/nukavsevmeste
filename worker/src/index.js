@@ -92,6 +92,7 @@ const USER_COOKIE = "nuka_user_session";
 // Cloudflare Workers caps PBKDF2 at 100,000 iterations.
 const PASSWORD_ITERATIONS = 100000;
 
+const userTagSchemaSetup = new WeakMap();
 async function ensureUserTables(env) {
   await ensureD1Tables(env, "site-users", [
     "CREATE TABLE IF NOT EXISTS site_users (id TEXT PRIMARY KEY, username TEXT NOT NULL, username_normalized TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, password_salt TEXT NOT NULL, created_at TEXT NOT NULL, last_login_at TEXT)",
@@ -99,6 +100,16 @@ async function ensureUserTables(env) {
     "CREATE TABLE IF NOT EXISTS user_profile_tags (user_id TEXT PRIMARY KEY REFERENCES site_users(id) ON DELETE CASCADE, tag_text TEXT NOT NULL, tag_color TEXT NOT NULL, updated_at TEXT NOT NULL)",
     "CREATE TABLE IF NOT EXISTS user_profiles (user_id TEXT PRIMARY KEY REFERENCES site_users(id) ON DELETE CASCADE, description TEXT NOT NULL DEFAULT '', favorite_participant TEXT NOT NULL DEFAULT '', favorite_performance_id TEXT NOT NULL DEFAULT '', favorite_episode_season TEXT NOT NULL DEFAULT '', favorite_episode TEXT NOT NULL DEFAULT '', favorite_star_guest TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL)"
   ]);
+  let setup = userTagSchemaSetup.get(env.DB);
+  if (!setup) {
+    setup = (async () => {
+      for (const sql of ["ALTER TABLE user_profile_tags ADD COLUMN tag_color_end TEXT NOT NULL DEFAULT ''", "ALTER TABLE user_profile_tags ADD COLUMN tag_gradient INTEGER NOT NULL DEFAULT 0"]) {
+        try { await env.DB.prepare(sql).run(); } catch (error) { if (!/duplicate column/i.test(String(error?.message || error))) throw error; }
+      }
+    })().catch(error => { userTagSchemaSetup.delete(env.DB); throw error; });
+    userTagSchemaSetup.set(env.DB, setup);
+  }
+  await setup;
 }
 function cookieValue(request) {
   const raw = request.headers.get("Cookie") || "";
@@ -138,8 +149,8 @@ async function currentUser(request,env) {
     const p=JSON.parse(new TextDecoder().decode(fromBase64url(parts[0])));
     if(p.role!=="user"||!p.sub||Number(p.exp)<=Math.floor(Date.now()/1000)) return null;
     await ensureUserTables(env);
-    const u=await env.DB.prepare("SELECT u.id,u.username,u.created_at,t.tag_text,t.tag_color,p.description,p.favorite_participant,p.favorite_performance_id,p.favorite_episode_season,p.favorite_episode,p.favorite_star_guest FROM site_users u LEFT JOIN user_profile_tags t ON t.user_id=u.id LEFT JOIN user_profiles p ON p.user_id=u.id WHERE u.id=?").bind(p.sub).first();
-    return u?{id:u.id,username:u.username,createdAt:u.created_at,profileTag:u.tag_text?{text:u.tag_text,color:u.tag_color}:null,profile:{description:u.description||"",favoriteParticipant:u.favorite_participant||"",favoritePerformanceId:u.favorite_performance_id||"",favoriteEpisodeSeason:u.favorite_episode_season||"",favoriteEpisode:u.favorite_episode||"",favoriteStarGuest:u.favorite_star_guest||""}}:null;
+    const u=await env.DB.prepare("SELECT u.id,u.username,u.created_at,t.tag_text,t.tag_color,t.tag_color_end,t.tag_gradient,p.description,p.favorite_participant,p.favorite_performance_id,p.favorite_episode_season,p.favorite_episode,p.favorite_star_guest FROM site_users u LEFT JOIN user_profile_tags t ON t.user_id=u.id LEFT JOIN user_profiles p ON p.user_id=u.id WHERE u.id=?").bind(p.sub).first();
+    return u?{id:u.id,username:u.username,createdAt:u.created_at,profileTag:u.tag_text?{text:u.tag_text,color:u.tag_color,colorEnd:u.tag_color_end||u.tag_color,gradient:Number(u.tag_gradient)===1}:null,profile:{description:u.description||"",favoriteParticipant:u.favorite_participant||"",favoritePerformanceId:u.favorite_performance_id||"",favoriteEpisodeSeason:u.favorite_episode_season||"",favoriteEpisode:u.favorite_episode||"",favoriteStarGuest:u.favorite_star_guest||""}}:null;
   } catch { return null; }
 }
 async function authRateLimit(env,bucket,max) {
@@ -481,7 +492,7 @@ async function handleApi(request, env, url) {
     if (!username || username.length>24) return json({error:"Пользователь не найден."},404);
     try {
       await ensureUserTables(env);
-      const row=await env.DB.prepare("SELECT u.username,u.created_at,t.tag_text,t.tag_color,p.description,p.favorite_participant,p.favorite_performance_id,p.favorite_episode_season,p.favorite_episode,p.favorite_star_guest FROM site_users u LEFT JOIN user_profile_tags t ON t.user_id=u.id LEFT JOIN user_profiles p ON p.user_id=u.id WHERE u.username_normalized=?").bind(username.toLocaleLowerCase("ru-RU")).first();
+      const row=await env.DB.prepare("SELECT u.username,u.created_at,t.tag_text,t.tag_color,t.tag_color_end,t.tag_gradient,p.description,p.favorite_participant,p.favorite_performance_id,p.favorite_episode_season,p.favorite_episode,p.favorite_star_guest FROM site_users u LEFT JOIN user_profile_tags t ON t.user_id=u.id LEFT JOIN user_profiles p ON p.user_id=u.id WHERE u.username_normalized=?").bind(username.toLocaleLowerCase("ru-RU")).first();
       if (!row) return json({error:"Пользователь не найден."},404,{"cache-control":"no-store"});
       const profile={description:row.description||"",favoriteParticipant:row.favorite_participant||"",favoritePerformanceId:row.favorite_performance_id||"",favoriteEpisodeSeason:row.favorite_episode_season||"",favoriteEpisode:row.favorite_episode||"",favoriteStarGuest:row.favorite_star_guest||""};
       const archiveRow=await env.DB.prepare("SELECT value FROM app_state WHERE key=?").bind("participants").first();
@@ -756,8 +767,8 @@ async function handleApi(request, env, url) {
     if (request.method === "GET" && path === "/api/admin/users") {
       try {
         await ensureUserTables(env);
-        const result = await env.DB.prepare("SELECT u.id,u.username,u.created_at,u.last_login_at,t.tag_text,t.tag_color FROM site_users u LEFT JOIN user_profile_tags t ON t.user_id=u.id ORDER BY u.created_at DESC").all();
-        const users = (result.results || []).map(row => ({id:row.id,username:row.username,createdAt:row.created_at,lastLoginAt:row.last_login_at,tag:row.tag_text?{text:row.tag_text,color:row.tag_color}:null}));
+        const result = await env.DB.prepare("SELECT u.id,u.username,u.created_at,u.last_login_at,t.tag_text,t.tag_color,t.tag_color_end,t.tag_gradient FROM site_users u LEFT JOIN user_profile_tags t ON t.user_id=u.id ORDER BY u.created_at DESC").all();
+        const users = (result.results || []).map(row => ({id:row.id,username:row.username,createdAt:row.created_at,lastLoginAt:row.last_login_at,tag:row.tag_text?{text:row.tag_text,color:row.tag_color,colorEnd:row.tag_color_end||row.tag_color,gradient:Number(row.tag_gradient)===1}:null}));
         return json({users},200,{"cache-control":"no-store"});
       } catch(error) { return json({error:"Не удалось загрузить пользователей."},500); }
     }
@@ -768,15 +779,17 @@ async function handleApi(request, env, url) {
       let body; try { body = await request.json(); } catch { return json({error:"Некорректный JSON."},400); }
       const tagText = typeof body?.text === "string" ? body.text.trim() : "";
       const tagColor = typeof body?.color === "string" ? body.color : "";
+      const tagColorEnd = typeof body?.colorEnd === "string" ? body.colorEnd : tagColor;
+      const tagGradient = body?.gradient === true;
       if (tagText.length > 32 || tagText.split("").some(ch => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127)) return json({error:"Текст тега должен содержать не более 32 символов."},400);
-      if (tagText && !/^#[0-9a-fA-F]{6}$/.test(tagColor)) return json({error:"Выберите корректный цвет тега."},400);
+      if (tagText && (!/^#[0-9a-fA-F]{6}$/.test(tagColor) || (tagGradient && !/^#[0-9a-fA-F]{6}$/.test(tagColorEnd)))) return json({error:"Выберите корректные цвета тега."},400);
       try {
         await ensureUserTables(env);
         const user = await env.DB.prepare("SELECT id FROM site_users WHERE id=?").bind(userId).first();
         if (!user) return json({error:"Пользователь не найден."},404);
         if (!tagText) { await env.DB.prepare("DELETE FROM user_profile_tags WHERE user_id=?").bind(userId).run(); return json({ok:true,tag:null}); }
-        await env.DB.prepare("INSERT INTO user_profile_tags(user_id,tag_text,tag_color,updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET tag_text=excluded.tag_text,tag_color=excluded.tag_color,updated_at=excluded.updated_at").bind(userId,tagText,tagColor.toLowerCase(),new Date().toISOString()).run();
-        return json({ok:true,tag:{text:tagText,color:tagColor.toLowerCase()}});
+        await env.DB.prepare("INSERT INTO user_profile_tags(user_id,tag_text,tag_color,tag_color_end,tag_gradient,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET tag_text=excluded.tag_text,tag_color=excluded.tag_color,tag_color_end=excluded.tag_color_end,tag_gradient=excluded.tag_gradient,updated_at=excluded.updated_at").bind(userId,tagText,tagColor.toLowerCase(),(tagGradient?tagColorEnd:tagColor).toLowerCase(),tagGradient?1:0,new Date().toISOString()).run();
+        return json({ok:true,tag:{text:tagText,color:tagColor.toLowerCase(),colorEnd:(tagGradient?tagColorEnd:tagColor).toLowerCase(),gradient:tagGradient}});
       } catch(error) { return json({error:"Не удалось сохранить тег пользователя."},500); }
     }
     if (request.method === "GET" && path === "/api/admin/articles") {
