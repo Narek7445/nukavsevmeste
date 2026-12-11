@@ -19,7 +19,7 @@ const description = "Интерактивная карта девяти сезо
     </header>
     <div class="map-toolbar">
       <nav class="breadcrumbs" id="breadcrumbs" aria-label="Навигационная цепочка"><span class="current">Все сезоны</span></nav>
-      <div class="zoom-hint"><span class="zoom-icon">＋</span><span>Нажимайте на карточки, чтобы увеличивать карту и переходить глубже. Вернуться назад можно по цепочке сверху.</span></div>
+      <div class="zoom-hint"><span class="zoom-icon">＋</span><span>Наведите курсор на карточку и прокрутите колесико мыши вниз, чтобы приблизить её. Колесико вверх — чтобы отдалить карту и вернуться назад.</span></div>
     </div>
     <main id="mapContent" aria-live="polite"><div class="empty-state"><strong>Готовим карту</strong><span>Собираем архив выступлений…</span></div></main>
     <footer class="page-footer"><span>НУ-КА, ВСЕ ВМЕСТЕ!</span><span>ИНТЕРАКТИВНАЯ КАРТА</span></footer>
@@ -116,7 +116,41 @@ function crumbs(parts){$("breadcrumbs").innerHTML=parts.map((p,i)=>i===parts.len
 function renderSeasons(){currentSeason="";currentEpisode="";crumbs([{label:"Все сезоны"}]);const cards=Array.from({length:9},(_,i)=>{const s=String(i+1),items=seasonItems(s),st=stats(items);return card({title:"Сезон "+s,kicker:"История сезона",meta:'<span class="meta-pill">'+st.episodes+' выпусков</span><span class="meta-pill">'+st.people+' участников</span>',index:s,photo:photoCover(items),kind:"season"})}).join("");$("mapContent").innerHTML='<div class="section-head"><div><h2>Девять сезонов. Одна история.</h2><p>Выберите сезон, чтобы открыть его выпуски и участников.</p></div></div><div class="map-grid">'+cards+'</div>'}
 function renderEpisodes(season){currentSeason=season;currentEpisode="";crumbs([{label:"Все сезоны",back:"seasons"},{label:"Сезон "+season}]);const items=seasonItems(season),groups=episodeGroups(items);const cards=groups.map(([episode,list],i)=>{const st=stats(list);return card({title:/^\d+$/.test(episode)?"Выпуск "+episode:episode,kicker:"Сезон "+season,meta:'<span class="meta-pill">'+list.length+' выступлений</span><span class="meta-pill">'+st.people+' участников</span>',index:i+1,photo:photoCover(list),kind:"episode"})}).join("");$("mapContent").innerHTML='<div class="section-head"><div><h2>Сезон '+esc(season)+'</h2><p>'+groups.length+' выпусков · '+items.length+' выступлений</p></div></div>'+(cards?'<div class="map-grid">'+cards+'</div>':'<div class="empty-state"><strong>Выпусков пока нет</strong>В этом сезоне пока нет опубликованных выступлений.</div>')}
 function renderPeople(season,episode){currentSeason=season;currentEpisode=episode;const label=/^\d+$/.test(episode)?"Выпуск "+episode:episode;crumbs([{label:"Все сезоны",back:"seasons"},{label:"Сезон "+season,back:"episodes"},{label}]);const items=seasonItems(season).filter(x=>(clean(x.episode)||"Выпуск не указан")===episode);const html=items.map((x,i)=>{const name=[clean(x.firstName),clean(x.lastName)].filter(Boolean).join(" ")||"Участник не указан",photo=imageOf(x),score=Number(x.score),valid=Number.isFinite(score)&&score>0,initials=name.split(/\s+/).slice(0,2).map(p=>p[0]||"").join("").toLocaleUpperCase("ru");return '<article class="person-card"><div class="person-photo">'+(photo?'<img src="'+esc(photo)+'" alt="Фотография: '+esc(name)+'" loading="lazy">':'<div class="person-initials">'+esc(initials||"♫")+'</div>')+'</div><div class="person-info"><span class="person-label">Выступление · '+String(i+1).padStart(2,"0")+'</span><h3 class="person-name">'+esc(name)+'</h3><p class="person-song">'+esc(x.song||"Песня не указана")+'</p><div class="person-bottom"><span class="score '+(score===100?"perfect":"")+'"><strong>'+(valid?esc(score):"—")+'</strong><small>'+(valid?word(score,"балл","балла","баллов"):"баллов")+'</small></span></div></div></article>'}).join("");$("mapContent").innerHTML='<div class="section-head"><div><h2>'+esc(label)+'</h2><p>Сезон '+esc(season)+' · '+items.length+' выступлений</p></div></div>'+(html?'<div class="people-grid">'+html+'</div>':'<div class="empty-state"><strong>Участников пока нет</strong>В этом выпуске ещё нет опубликованных выступлений.</div>')}
-$("mapContent").addEventListener("click",event=>{const btn=event.target.closest("[data-kind]");if(!btn)return;if(btn.dataset.kind==="season")renderEpisodes(btn.dataset.index);else if(btn.dataset.kind==="episode"){const group=episodeGroups(seasonItems(currentSeason))[Number(btn.dataset.index)-1];if(group)renderPeople(currentSeason,group[0])}});
+function zoomIntoCard(btn){
+  if(!btn)return;
+  if(btn.dataset.kind==="season")renderEpisodes(btn.dataset.index);
+  else if(btn.dataset.kind==="episode"){
+    const group=episodeGroups(seasonItems(currentSeason))[Number(btn.dataset.index)-1];
+    if(group)renderPeople(currentSeason,group[0]);
+  }
+}
+function zoomOut(){
+  if(currentEpisode){renderEpisodes(currentSeason);return true;}
+  if(currentSeason){renderSeasons();return true;}
+  return false;
+}
+// Mouse wheel is the primary desktop navigation; click remains as an accessible tap alternative.
+$("mapContent").addEventListener("click",event=>{
+  const btn=event.target.closest("[data-kind]");
+  if(btn)zoomIntoCard(btn);
+});
+let wheelLocked=false;
+$("mapContent").addEventListener("wheel",event=>{
+  const cardUnderPointer=event.target.closest?.(".map-card");
+  if(event.deltaY>25&&cardUnderPointer){
+    event.preventDefault();
+    if(wheelLocked)return;
+    wheelLocked=true;
+    zoomIntoCard(cardUnderPointer);
+    setTimeout(()=>wheelLocked=false,650);
+  }else if(event.deltaY< -25&&currentSeason){
+    event.preventDefault();
+    if(wheelLocked)return;
+    wheelLocked=true;
+    zoomOut();
+    setTimeout(()=>wheelLocked=false,650);
+  }
+},{passive:false});
 $("breadcrumbs").addEventListener("click",event=>{const back=event.target.closest("[data-back]")?.dataset.back;if(back==="seasons")renderSeasons();if(back==="episodes")renderEpisodes(currentSeason)});
 function progress(value,status){$("progressFill").style.width=value+"%";$("progressPercent").textContent=value+"%";if(status)$("progressStatus").textContent=status}
 function preload(src){return new Promise(resolve=>{if(!src)return resolve();const img=new Image();img.onload=resolve;img.onerror=resolve;img.src=src;if(img.decode)img.decode().then(resolve).catch(resolve)})}
