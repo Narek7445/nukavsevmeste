@@ -357,6 +357,24 @@ input:focus{outline:2px solid #e8c783}.hint{font-size:11px;color:#aaa1b1}
 .profile{border:1px solid #ffffff25;border-radius:12px;padding:18px;background:#ffffff08}#profile-name{font:600 26px Georgia,serif;color:#e8c783;overflow-wrap:anywhere}
 .logout{margin-top:18px;padding:11px 15px;border:1px solid #ffffff40;border-radius:8px;background:transparent;color:#f3d9d9;cursor:pointer}[hidden]{display:none!important}
 
+/* The signed-in account panel itself must span the full desktop content width. */
+@media(min-width:1100px){
+  #account-panel{
+    display:block;
+    width:100%;
+    max-width:none;
+    min-width:0;
+    box-sizing:border-box;
+  }
+  #account-panel>.profile-editor{
+    display:block;
+    width:100%;
+    max-width:none;
+    min-width:0;
+    box-sizing:border-box;
+  }
+}
+
 </style>
 
 <style is:global>
