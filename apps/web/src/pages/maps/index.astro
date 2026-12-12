@@ -73,6 +73,9 @@ const canonical = "https://nukavsevmeste.org/maps/";
   let episodeFocus = "";
   let scale = 1;
   let levelScale = 1;
+  let wheelTargetScale = 1;
+  let wheelFrame = 0;
+  let wheelAnchor = null;
   let offsetX = 0;
   let offsetY = 0;
   const pointers = new Map();
@@ -213,6 +216,7 @@ const canonical = "https://nukavsevmeste.org/maps/";
         episodeGrid.classList.add("child-grid", "episode-world");
         episodeKeys.forEach((episode, index) => {
           const episodeCell = make("div", "map-cell episode-cell");
+          episodeCell.style.setProperty("--reveal-delay", Math.min(index, 10) * 14 + "ms");
           const title = episode === "__unassigned__" ? "Вне выпусков" : episode;
           const episodeTile = makeTile(episode === "__unassigned__" ? "unassigned-tile" : "episode-tile", title, "ВЫПУСК " + String(index + 1).padStart(2, "0"), episode, "");
           episodeTile.querySelector(".tile-detail").textContent = episodes.get(episode).length + " выступлений";
@@ -222,7 +226,11 @@ const canonical = "https://nukavsevmeste.org/maps/";
             episodeCell.classList.add("is-expanded");
             const performanceGrid = gridFor(episodeCell, episodes.get(episode).length);
             performanceGrid.classList.add("child-grid", "performance-world");
-            episodes.get(episode).forEach((item) => performanceGrid.append(makePerformanceCard(item)));
+            episodes.get(episode).forEach((item, index) => {
+              const performanceCard = makePerformanceCard(item);
+              performanceCard.style.setProperty("--reveal-delay", Math.min(index, 10) * 14 + "ms");
+              performanceGrid.append(performanceCard);
+            });
             episodeCell.append(performanceGrid);
           }
           episodeGrid.append(episodeCell);
@@ -257,7 +265,20 @@ const canonical = "https://nukavsevmeste.org/maps/";
     });
   }
 
+  function constrainCamera() {
+    const width = viewport.clientWidth;
+    const height = viewport.clientHeight;
+    if (scale <= 1) {
+      offsetX = (width - width * scale) / 2;
+      offsetY = (height - height * scale) / 2;
+      return;
+    }
+    offsetX = Math.max(width * (1 - scale), Math.min(0, offsetX));
+    offsetY = Math.max(height * (1 - scale), Math.min(0, offsetY));
+  }
+
   function updateTransform() {
+    constrainCamera();
     board.style.transform = "translate3d(" + offsetX + "px," + offsetY + "px,0) scale(" + scale + ")";
   }
 
@@ -274,11 +295,11 @@ const canonical = "https://nukavsevmeste.org/maps/";
     return node && viewport.contains(node) ? node : null;
   }
 
-  function zoomAt(factor, clientX, clientY) {
+  function applyScale(nextScale, clientX, clientY) {
     const rect = viewport.getBoundingClientRect();
     const x = clientX - rect.left;
     const y = clientY - rect.top;
-    const nextScale = Math.max(0.35, Math.min(8, scale * factor));
+    nextScale = Math.max(1, Math.min(8, nextScale));
     if (nextScale === scale) return;
     const worldX = (x - offsetX) / scale;
     const worldY = (y - offsetY) / scale;
@@ -302,12 +323,37 @@ const canonical = "https://nukavsevmeste.org/maps/";
     }
   }
 
+  function zoomAt(factor, clientX, clientY) {
+    applyScale(scale * factor, clientX, clientY);
+  }
+
+  function animateWheelZoom() {
+    if (!wheelAnchor) {
+      wheelFrame = 0;
+      return;
+    }
+    const delta = wheelTargetScale - scale;
+    if (Math.abs(delta) < 0.0015) {
+      applyScale(wheelTargetScale, wheelAnchor.x, wheelAnchor.y);
+      wheelFrame = 0;
+      return;
+    }
+    applyScale(scale + delta * 0.2, wheelAnchor.x, wheelAnchor.y);
+    wheelFrame = window.requestAnimationFrame(animateWheelZoom);
+  }
+
   viewport.addEventListener("wheel", (event) => {
     event.preventDefault();
-    zoomAt(Math.exp(-event.deltaY * 0.002), event.clientX, event.clientY);
+    wheelTargetScale = Math.max(1, Math.min(8, wheelTargetScale * Math.exp(-event.deltaY * 0.002)));
+    wheelAnchor = { x: event.clientX, y: event.clientY };
+    if (!wheelFrame) wheelFrame = window.requestAnimationFrame(animateWheelZoom);
   }, { passive: false });
 
   viewport.addEventListener("pointerdown", (event) => {
+    if (wheelFrame) window.cancelAnimationFrame(wheelFrame);
+    wheelFrame = 0;
+    wheelAnchor = null;
+    wheelTargetScale = scale;
     const captureTarget = event.target instanceof Element ? event.target : viewport;
     captureTarget.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
@@ -337,6 +383,7 @@ const canonical = "https://nukavsevmeste.org/maps/";
   });
   const releasePointer = (event) => {
     pointers.delete(event.pointerId);
+    wheelTargetScale = scale;
     if (pointers.size < 2) {
       lastPinchDistance = 0;
       viewport.classList.remove("is-pinching");
@@ -608,7 +655,7 @@ const canonical = "https://nukavsevmeste.org/maps/";
   .maps-page .map-cell>.map-tile:hover{transform:none}
   .maps-page .map-cell.is-expanded>.map-tile{opacity:.12}
   .maps-page .child-grid{z-index:2}
-  .maps-page .child-grid>.map-cell,.maps-page .performance-world>.performance-card{animation:map-cell-reveal .32s cubic-bezier(.2,.75,.25,1) both}
+  .maps-page .child-grid>.map-cell,.maps-page .performance-world>.performance-card{animation:map-cell-reveal .38s cubic-bezier(.2,.75,.25,1) both;animation-delay:var(--reveal-delay,0ms);will-change:transform,opacity}
   .maps-page .tile-label{font-size:clamp(12px,1.6vw,28px)}
   .maps-page .tile-index{top:10px;left:12px;font-size:8px}
   .maps-page .tile-detail{font-size:9px}
@@ -618,6 +665,23 @@ const canonical = "https://nukavsevmeste.org/maps/";
   .maps-page .performance-world .performance-details h3{font-size:clamp(10px,1.15vw,16px)}
   .maps-page .performance-world .performance-score,.maps-page .performance-world .performance-song{font-size:clamp(8px,.8vw,11px)}
   @keyframes map-cell-reveal{from{opacity:.25;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+  .maps-page .map-board{backface-visibility:hidden}
+  .maps-page .map-tile{backface-visibility:hidden}
+  .maps-page .map-cell{transition:border-color .28s ease,box-shadow .28s ease}
+  .maps-page .map-cell.is-expanded{border-color:#e6ca83;box-shadow:inset 0 0 28px #fff4c31c}
+  .maps-page .map-cell.is-expanded>.map-tile{transition:opacity .3s ease}
+  .maps-page .child-grid{background:#6d572f}
+  .maps-page .child-grid>.map-cell{box-shadow:inset 0 0 0 1px #fff3}
+  .maps-page .map-viewport{cursor:grab}
+  .maps-page .map-viewport:active{cursor:grabbing}
+  .maps-page .performance-world .performance-photo{overflow:hidden}
+  .maps-page .performance-world .performance-photo img{object-fit:cover;transition:transform .5s cubic-bezier(.2,.75,.25,1)}
+  .maps-page .performance-world>.performance-card:hover .performance-photo img{transform:scale(1.045)}
+  @media(prefers-reduced-motion:reduce){
+    .maps-page .child-grid>.map-cell,.maps-page .performance-world>.performance-card{animation-duration:1ms;animation-delay:0ms}
+    .maps-page .map-cell,.maps-page .map-cell.is-expanded>.map-tile{transition-duration:1ms}
+  }
+
   @media(max-width:760px){
     .maps-page .map-title-row{padding:27px 14px 38px}
     .maps-page .map-title-row h1{font-size:21px}
