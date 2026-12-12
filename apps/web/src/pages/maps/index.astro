@@ -297,7 +297,8 @@ const canonical = "https://nukavsevmeste.org/maps/";
   }, { passive: false });
 
   viewport.addEventListener("pointerdown", (event) => {
-    viewport.setPointerCapture(event.pointerId);
+    const captureTarget = event.target instanceof Element ? event.target : viewport;
+    captureTarget.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointers.size === 1) panPointer = { id: event.pointerId, x: event.clientX, y: event.clientY, offsetX, offsetY };
     if (pointers.size === 2) {
