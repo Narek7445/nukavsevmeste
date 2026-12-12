@@ -72,6 +72,7 @@ const canonical = "https://nukavsevmeste.org/maps/";
   let seasonFocus = "";
   let episodeFocus = "";
   let scale = 1;
+  let levelScale = 1;
   let offsetX = 0;
   let offsetY = 0;
   const pointers = new Map();
@@ -113,9 +114,67 @@ const canonical = "https://nukavsevmeste.org/maps/";
     return tile;
   };
 
+  function gridFor(container, count) {
+    const rect = container.getBoundingClientRect();
+    const view = viewport.getBoundingClientRect();
+    const ratio = rect.height && rect.width ? rect.width / rect.height
+      : container.classList.contains("map-cell") ? 1 : (view.height ? view.width / view.height : 1);
+    const columns = Math.max(1, Math.min(Math.max(1, count), Math.ceil(Math.sqrt(Math.max(1, count) * ratio))));
+    const rows = Math.ceil(Math.max(1, count) / columns);
+    const grid = make("div", "spatial-grid");
+    grid.style.gridTemplateColumns = "repeat(" + columns + ", minmax(0, 1fr))";
+    grid.style.gridTemplateRows = "repeat(" + rows + ", minmax(0, 1fr))";
+    return grid;
+  }
+
+  function makePerformanceCard(item) {
+    const card = make("article", "performance-card");
+    const profileSlug = slugifyProfileName(nameOf(item));
+    card.dataset.profileUrl = "/profiles/" + encodeURIComponent(profileSlug) + "/";
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("aria-label", "Открыть профиль участника " + nameOf(item));
+    const openProfilePrompt = () => {
+      profileYesButton.dataset.href = card.dataset.profileUrl;
+      profileDialog.showModal();
+    };
+    card.addEventListener("click", openProfilePrompt);
+    card.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openProfilePrompt();
+      }
+    });
+    const image = make("div", "performance-photo");
+    const src = safePhoto(item);
+    if (src) {
+      const img = make("img");
+      img.src = src;
+      img.alt = nameOf(item);
+      img.loading = "lazy";
+      img.decoding = "async";
+      image.append(img);
+    } else {
+      image.append(make("span", "photo-placeholder", nameOf(item).trim().split(" ").slice(0, 2).map((part) => part[0] || "").join("").toLocaleUpperCase("ru")));
+    }
+    const details = make("div", "performance-details");
+    details.append(make("h3", "", nameOf(item)));
+    if (isHidden(item.battle)) {
+      const badge = make("span", "battle-badge", "БАТТЛ");
+      badge.setAttribute("aria-label", "Выступление в баттле");
+      details.append(badge);
+    }
+    const score = item.score === undefined || item.score === null || String(item.score).trim() === ""
+      ? "Баллы не указаны"
+      : String(item.score) + " баллов";
+    details.append(make("span", "performance-score", score));
+    details.append(make("p", "performance-song", String(item.song ?? item.songTitle ?? "Песня не указана")));
+    card.append(image, details);
+    return card;
+  }
+
   function render() {
     clearBoard();
-    const count = performances.length;
     if (level === 0) {
       const card = make("section", "project-card");
       card.append(make("span", "project-orbit orbit-a"));
@@ -123,108 +182,58 @@ const canonical = "https://nukavsevmeste.org/maps/";
       card.append(make("span", "project-label", "Карта проекта"));
       board.append(card);
       locationLabel.textContent = "Карта проекта";
-    } else if (level === 1) {
-      const heading = make("div", "level-heading");
-      heading.append(make("span", "level-kicker", "АТЛАС ПРОЕКТА"));
-      heading.append(make("h2", "", "Сезоны"));
-      heading.append(make("p", "", seasons.length + (seasons.length === 1 ? " сезон" : " сезона") + " · " + count + " выступлений в архиве"));
-      board.append(heading);
-      const grid = make("div", "tile-grid");
-      seasons.forEach((season) => {
-        const items = performances.filter((item) => seasonOf(item) === season);
-        grid.append(makeTile("season-tile", seasonTitle(season), "СЕЗОН", season, ""));
-        const tile = grid.lastElementChild;
-        tile.querySelector(".tile-detail").textContent = items.length + " выступлений";
-      });
-      board.append(grid);
-      locationLabel.textContent = "Сезоны проекта";
-    } else if (level === 2) {
-      const items = performances.filter((item) => seasonOf(item) === seasonFocus);
-      const byEpisode = new Map();
-      const withoutEpisode = [];
-      items.forEach((item) => {
-        const episode = episodeOf(item);
-        if (!episode) withoutEpisode.push(item);
-        else byEpisode.set(episode, [...(byEpisode.get(episode) || []), item]);
-      });
-      const heading = make("div", "level-heading");
-      heading.append(make("span", "level-kicker", "СЕЗОН " + seasonFocus));
-      heading.append(make("h2", "", "Выпуски"));
-      heading.append(make("p", "", seasonTitle(seasonFocus) + " · " + items.length + " выступлений"));
-      board.append(heading);
-      const grid = make("div", "tile-grid");
-      [...byEpisode.keys()].sort((a, b) => a.localeCompare(b, "ru", { numeric: true })).forEach((episode, index) => {
-        grid.append(makeTile("episode-tile", episode, "ВЫПУСК " + String(index + 1).padStart(2, "0"), episode, ""));
-        const tile = grid.lastElementChild;
-        tile.querySelector(".tile-detail").textContent = byEpisode.get(episode).length + " выступлений";
-      });
-      if (withoutEpisode.length) {
-        grid.append(makeTile("unassigned-tile", "Вне выпусков", "ОТДЕЛЬНО", "__unassigned__", ""));
-        grid.lastElementChild.querySelector(".tile-detail").textContent = withoutEpisode.length + " выступлений";
-      }
-      if (!byEpisode.size && !withoutEpisode.length) grid.append(make("div", "empty-state", "В этом сезоне пока нет выступлений."));
-      board.append(grid);
-      locationLabel.textContent = seasonTitle(seasonFocus);
-    } else {
-      const seasonItems = performances.filter((item) => seasonOf(item) === seasonFocus);
-      const items = episodeFocus === "__unassigned__"
-        ? seasonItems.filter((item) => !episodeOf(item))
-        : seasonItems.filter((item) => episodeOf(item) === episodeFocus);
-      const heading = make("div", "level-heading");
-      heading.append(make("span", "level-kicker", seasonTitle(seasonFocus)));
-      heading.append(make("h2", "", episodeFocus === "__unassigned__" ? "Выступления вне выпусков" : "Выпуск " + episodeFocus));
-      heading.append(make("p", "", items.length + " выступлений на карте"));
-      board.append(heading);
-      const grid = make("div", "performance-grid");
-      items.forEach((item) => {
-        const card = make("article", "performance-card");
-        const profileSlug = slugifyProfileName(nameOf(item));
-        card.dataset.profileUrl = "/profiles/" + encodeURIComponent(profileSlug) + "/";
-        card.setAttribute("role", "button");
-        card.setAttribute("tabindex", "0");
-        card.setAttribute("aria-label", "Открыть профиль участника " + nameOf(item));
-        const openProfilePrompt = () => {
-          profileYesButton.dataset.href = card.dataset.profileUrl;
-          profileDialog.showModal();
-        };
-        card.addEventListener("click", openProfilePrompt);
-        card.addEventListener("keydown", (event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            openProfilePrompt();
-          }
-        });
-        const image = make("div", "performance-photo");
-        const src = safePhoto(item);
-        if (src) {
-          const img = make("img");
-          img.src = src;
-          img.alt = nameOf(item);
-          img.loading = "lazy";
-          img.decoding = "async";
-          image.append(img);
-        } else {
-          image.append(make("span", "photo-placeholder", nameOf(item).trim().split(" ").slice(0, 2).map((part) => part[0] || "").join("").toLocaleUpperCase("ru")));
-        }
-        const details = make("div", "performance-details");
-        details.append(make("h3", "", nameOf(item)));
-        if (isHidden(item.battle)) {
-          const badge = make("span", "battle-badge", "БАТТЛ");
-          badge.setAttribute("aria-label", "Выступление в баттле");
-          details.append(badge);
-        }
-        const score = item.score === undefined || item.score === null || String(item.score).trim() === ""
-          ? "Баллы не указаны"
-          : String(item.score) + " баллов";
-        details.append(make("span", "performance-score", score));
-        details.append(make("p", "performance-song", String(item.song ?? item.songTitle ?? "Песня не указана")));
-        card.append(image, details);
-        grid.append(card);
-      });
-      if (!items.length) grid.append(make("div", "empty-state", "В этом выпуске пока нет выступлений."));
-      board.append(grid);
-      locationLabel.textContent = seasonTitle(seasonFocus) + " · " + (episodeFocus === "__unassigned__" ? "Вне выпусков" : "Выпуск " + episodeFocus);
+      updateZoomPath();
+      updateTransform();
+      return;
     }
+
+    locationLabel.textContent = level === 1
+      ? "Сезоны проекта"
+      : seasonTitle(seasonFocus) + (level >= 3 ? " · Выпуск " + (episodeFocus === "__unassigned__" ? "вне выпусков" : episodeFocus) : "");
+
+    const world = gridFor(board, seasons.length);
+    world.classList.add("season-world");
+    seasons.forEach((season) => {
+      const seasonItems = performances.filter((item) => seasonOf(item) === season);
+      const seasonCell = make("div", "map-cell season-cell");
+      const seasonTile = makeTile("season-tile", seasonTitle(season), "СЕЗОН", season, "");
+      seasonTile.querySelector(".tile-detail").textContent = seasonItems.length + " выступлений";
+      seasonCell.append(seasonTile);
+
+      if (level >= 2 && season === seasonFocus) {
+        seasonCell.classList.add("is-expanded");
+        const episodes = new Map();
+        seasonItems.forEach((item) => {
+          const episode = episodeOf(item);
+          const key = episode || "__unassigned__";
+          episodes.set(key, [...(episodes.get(key) || []), item]);
+        });
+        const episodeKeys = [...episodes.keys()].sort((a, b) => a === "__unassigned__" ? 1 : b === "__unassigned__" ? -1 : a.localeCompare(b, "ru", { numeric: true }));
+        const episodeGrid = gridFor(seasonCell, episodeKeys.length);
+        episodeGrid.classList.add("child-grid", "episode-world");
+        episodeKeys.forEach((episode, index) => {
+          const episodeCell = make("div", "map-cell episode-cell");
+          const title = episode === "__unassigned__" ? "Вне выпусков" : episode;
+          const episodeTile = makeTile(episode === "__unassigned__" ? "unassigned-tile" : "episode-tile", title, "ВЫПУСК " + String(index + 1).padStart(2, "0"), episode, "");
+          episodeTile.querySelector(".tile-detail").textContent = episodes.get(episode).length + " выступлений";
+          episodeCell.append(episodeTile);
+
+          if (level >= 3 && episode === episodeFocus) {
+            episodeCell.classList.add("is-expanded");
+            const performanceGrid = gridFor(episodeCell, episodes.get(episode).length);
+            performanceGrid.classList.add("child-grid", "performance-world");
+            episodes.get(episode).forEach((item) => performanceGrid.append(makePerformanceCard(item)));
+            episodeCell.append(performanceGrid);
+          }
+          episodeGrid.append(episodeCell);
+        });
+        if (!episodeKeys.length) episodeGrid.append(make("div", "empty-state", "В этом сезоне пока нет выпусков."));
+        seasonCell.append(episodeGrid);
+      }
+      world.append(seasonCell);
+    });
+    if (!seasons.length) world.append(make("div", "empty-state", "В архиве пока нет сезонов."));
+    board.append(world);
     updateZoomPath();
     updateTransform();
   }
@@ -252,45 +261,12 @@ const canonical = "https://nukavsevmeste.org/maps/";
     board.style.transform = "translate3d(" + offsetX + "px," + offsetY + "px,0) scale(" + scale + ")";
   }
 
-  let transitionCopy = null;
-  let transitionTimer = 0;
   function enterLevel(nextLevel, season, episode) {
-    if (pointers.size >= 2) {
-      for (const pointerId of pointers.keys()) {
-        try { viewport.setPointerCapture(pointerId); } catch {}
-      }
-    }
-    if (transitionTimer) {
-      window.clearTimeout(transitionTimer);
-      transitionTimer = 0;
-      transitionCopy?.remove();
-      transitionCopy = null;
-      board.classList.remove("is-entering");
-    }
-    const outgoing = board.cloneNode(true);
-    outgoing.removeAttribute("id");
-    outgoing.setAttribute("aria-hidden", "true");
-    outgoing.setAttribute("inert", "");
-    outgoing.classList.remove("is-changing", "is-entering", "is-leaving");
-    outgoing.classList.add("map-transition-copy", "is-leaving");
-    viewport.append(outgoing);
-    transitionCopy = outgoing;
-
     level = nextLevel;
     seasonFocus = season ?? "";
     episodeFocus = episode ?? "";
-    scale = 1;
-    offsetX = 0;
-    offsetY = 0;
-    board.classList.add("is-entering");
+    levelScale = scale;
     render();
-
-    transitionTimer = window.setTimeout(() => {
-      outgoing.remove();
-      board.classList.remove("is-entering");
-      transitionCopy = null;
-      transitionTimer = 0;
-    }, 260);
   }
 
   function pointTile(x, y) {
@@ -302,7 +278,7 @@ const canonical = "https://nukavsevmeste.org/maps/";
     const rect = viewport.getBoundingClientRect();
     const x = clientX - rect.left;
     const y = clientY - rect.top;
-    const nextScale = Math.max(0.55, Math.min(3.6, scale * factor));
+    const nextScale = Math.max(0.35, Math.min(8, scale * factor));
     if (nextScale === scale) return;
     const worldX = (x - offsetX) / scale;
     const worldY = (y - offsetY) / scale;
@@ -311,14 +287,15 @@ const canonical = "https://nukavsevmeste.org/maps/";
     scale = nextScale;
     updateTransform();
 
-    if (scale >= 1.55) {
+    const relativeScale = scale / levelScale;
+    if (relativeScale >= 1.55) {
       const target = pointTile(clientX, clientY);
       if (level === 0) enterLevel(1);
       else if (level === 1 && target?.dataset.zoomTarget === "season-tile") enterLevel(2, target.dataset.value);
       else if (level === 2 && ["episode-tile", "unassigned-tile"].includes(target?.dataset.zoomTarget || "")) {
         enterLevel(3, seasonFocus, target.dataset.value);
       }
-    } else if (scale <= 0.68 && level > 0) {
+    } else if (relativeScale <= 0.68 && level > 0) {
       if (level === 3) enterLevel(2, seasonFocus, "");
       else if (level === 2) enterLevel(1);
       else enterLevel(0);
@@ -611,5 +588,45 @@ const canonical = "https://nukavsevmeste.org/maps/";
     .maps-page .zoom-path{margin-top:4px;padding:16px 0 7px}
     .maps-page .zoom-path-label{font-size:clamp(8px,2.4vw,11px)}
     .maps-page .map-hint{font-size:8px}
+  }
+  .maps-page .map-section{padding:0}
+  .maps-page .map-viewport{position:absolute;z-index:0;inset:0;width:100%;height:100%;min-height:0;overflow:hidden;flex:none}
+  .maps-page .map-board{inset:0;padding:0;transform-origin:0 0;will-change:transform}
+  .maps-page .project-card{min-height:0}
+  .maps-page .map-title-row{position:absolute;z-index:5;top:0;left:0;right:0;width:100%;margin:0;padding:30px 20px 40px;gap:5px;background:linear-gradient(180deg,#211c23f2 0%,#47391fbe 42%,#b8955526 78%,transparent 100%);pointer-events:none}
+  .maps-page .map-title-row h1{font-size:clamp(21px,2.6vw,29px)}
+  .maps-page .map-title-row .eyebrow{color:#f5dfa7;font-size:8px}
+  .maps-page .map-intro{color:#f0e6d2;font-size:11px}
+  .maps-page .map-toolbar{position:absolute;z-index:5;top:clamp(98px,13vh,130px);left:0;right:0;width:100%;min-height:0;margin:0;padding:10px 16px 22px;background:linear-gradient(180deg,#b895551b 0%,#b895550c 55%,transparent 100%);pointer-events:none}
+  .maps-page .map-location{color:#f5dfa7;font-size:10px;letter-spacing:.14em;text-shadow:0 1px 12px #000}
+  .maps-page .zoom-path{position:absolute;z-index:5;right:0;bottom:0;left:0;width:100%;margin:0;padding:30px 18px max(26px,env(safe-area-inset-bottom));background:linear-gradient(0deg,#211c23f5 0%,#47391fbd 48%,#b8955526 82%,transparent 100%)}
+  .maps-page .zoom-path ol{width:min(1080px,100%);margin:0 auto}
+  .maps-page .map-hint{position:absolute;z-index:6;right:16px;bottom:calc(75px + env(safe-area-inset-bottom));left:16px;margin:0 auto;color:#f0e6d2;font-size:9px;text-shadow:0 1px 8px #000;text-align:center;pointer-events:none}
+  .maps-page .spatial-grid{position:absolute;inset:0;display:grid;gap:2px;padding:0}
+  .maps-page .map-cell{position:relative;min-width:0;min-height:0;overflow:hidden;border:1px solid #b6904c;background:linear-gradient(145deg,#f5df9f,#d8b96e)}
+  .maps-page .map-cell>.map-tile{position:absolute;inset:0;width:100%;height:100%;min-height:0;aspect-ratio:auto;border:0;border-radius:0}
+  .maps-page .map-cell>.map-tile:hover{transform:none}
+  .maps-page .map-cell.is-expanded>.map-tile{opacity:.12}
+  .maps-page .child-grid{z-index:2}
+  .maps-page .child-grid>.map-cell,.maps-page .performance-world>.performance-card{animation:map-cell-reveal .32s cubic-bezier(.2,.75,.25,1) both}
+  .maps-page .tile-label{font-size:clamp(12px,1.6vw,28px)}
+  .maps-page .tile-index{top:10px;left:12px;font-size:8px}
+  .maps-page .tile-detail{font-size:9px}
+  .maps-page .performance-world>.performance-card{width:100%;height:100%;min-width:0;min-height:0;aspect-ratio:auto;gap:6px;padding:8px;border-radius:0;overflow:hidden}
+  .maps-page .performance-world .performance-photo,.maps-page .performance-world .performance-photo img{width:min(62%,180px);height:38%;min-height:40px;flex:none}
+  .maps-page .performance-world .performance-details{gap:4px;overflow:hidden}
+  .maps-page .performance-world .performance-details h3{font-size:clamp(10px,1.15vw,16px)}
+  .maps-page .performance-world .performance-score,.maps-page .performance-world .performance-song{font-size:clamp(8px,.8vw,11px)}
+  @keyframes map-cell-reveal{from{opacity:.25;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+  @media(max-width:760px){
+    .maps-page .map-title-row{padding:27px 14px 38px}
+    .maps-page .map-title-row h1{font-size:21px}
+    .maps-page .map-intro{font-size:10px}
+    .maps-page .map-toolbar{top:96px;padding:8px 12px 18px}
+    .maps-page .zoom-path{padding:25px 8px max(20px,env(safe-area-inset-bottom))}
+    .maps-page .map-hint{bottom:calc(67px + env(safe-area-inset-bottom));font-size:8px}
+    .maps-page .tile-label{font-size:clamp(10px,3.2vw,19px)}
+    .maps-page .tile-index{top:6px;left:7px;font-size:7px}
+    .maps-page .tile-detail{font-size:7px}
   }
 </style>
