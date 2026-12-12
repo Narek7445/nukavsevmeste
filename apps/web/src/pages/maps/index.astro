@@ -1,0 +1,32 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteNavigation from "../../components/SiteNavigation.astro";
+
+const title = "Карты — Ну-ка, все вместе!";
+const description = "Карты фан-архива шоу «Ну-ка, все вместе!».";
+const canonical = "https://nukavsevmeste.org/maps/";
+---
+
+<BaseLayout title={title} description={description} canonical={canonical}>
+  <main class="maps-page">
+    <header class="page-header">
+      <a class="brand" href="/" aria-label="На главную">
+        <span class="brand-copy">
+          <strong>НУ-КА, ВСЕ ВМЕСТЕ!</strong>
+          <small>НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</small>
+        </span>
+      </a>
+      <SiteNavigation />
+    </header>
+
+    <h1>Карты</h1>
+  </main>
+</BaseLayout>
+
+<style>
+  .maps-page{width:min(1240px,calc(100% - 64px));min-height:calc(100vh - 42px);margin:auto;padding:25px 0 54px}
+  .page-header{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:4px 0 21px;border-bottom:1px solid rgba(216,187,133,.2)}
+  .brand{color:#f4eee5;text-decoration:none;font-size:15px;font-weight:800;letter-spacing:.12em;white-space:nowrap}
+  .maps-page h1{margin:clamp(42px,8vw,82px) 0 0;color:#f4eee5;font:500 clamp(42px,7vw,72px)/1 Georgia,serif}
+  @media(max-width:760px){.maps-page{width:calc(100% - 36px)}.page-header{align-items:flex-start;flex-direction:column}}
+</style>
