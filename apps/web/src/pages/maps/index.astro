@@ -1,7 +1,5 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import SiteNavigation from "../../components/SiteNavigation.astro";
-
 const title = "Карта проекта — Ну-ка, все вместе!";
 const description = "Интерактивная карта архива шоу «Ну-ка, все вместе!»: сезоны, выпуски и выступления.";
 const canonical = "https://nukavsevmeste.org/maps/";
@@ -9,17 +7,8 @@ const canonical = "https://nukavsevmeste.org/maps/";
 
 <BaseLayout title={title} description={description} canonical={canonical}>
   <main class="maps-page">
-    <header class="page-header">
-      <a class="brand" href="/" aria-label="На главную">
-        <span class="brand-copy">
-          <strong>НУ-КА, ВСЕ ВМЕСТЕ!</strong>
-          <small>НЕОФИЦИАЛЬНЫЙ ФАН-АРХИВ</small>
-        </span>
-      </a>
-      <SiteNavigation />
-    </header>
-
     <section class="map-section" aria-labelledby="maps-title">
+      <a class="map-back" href="/" aria-label="Назад на главную">← <span>Назад</span></a>
       <div class="map-title-row">
         <div>
           <span class="eyebrow">АРХИВ ШОУ</span>
@@ -30,12 +19,6 @@ const canonical = "https://nukavsevmeste.org/maps/";
 
       <div class="map-toolbar">
         <div class="map-location" id="map-location" aria-live="polite">Карта проекта</div>
-        <div class="map-actions">
-          <button class="map-control" id="zoom-out" type="button" aria-label="Отдалить карту">−</button>
-          <span class="zoom-value" id="zoom-value" aria-live="polite">100%</span>
-          <button class="map-control" id="zoom-in" type="button" aria-label="Приблизить карту">+</button>
-          <button class="home-control" id="map-home" type="button">К проекту</button>
-        </div>
       </div>
 
       <div class="map-viewport" id="map-viewport" aria-label="Интерактивная карта проекта">
@@ -72,11 +55,8 @@ const canonical = "https://nukavsevmeste.org/maps/";
   const viewport = document.querySelector("#map-viewport");
   const board = document.querySelector("#map-board");
   const locationLabel = document.querySelector("#map-location");
-  const zoomLabel = document.querySelector("#zoom-value");
   const zoomPath = document.querySelector("#zoom-path-steps");
   const loading = document.querySelector("#map-loading");
-  const homeButton = document.querySelector("#map-home");
-  const zoomInButton = document.querySelector("#zoom-in");
   const profileDialog = document.querySelector("#profile-confirm");
   const profileYesButton = document.querySelector("#profile-confirm-yes");
   const profileNoButton = document.querySelector("#profile-confirm-no");
@@ -85,7 +65,6 @@ const canonical = "https://nukavsevmeste.org/maps/";
     if (href) window.location.assign(href);
   });
   profileNoButton.addEventListener("click", () => profileDialog.close());
-  const zoomOutButton = document.querySelector("#zoom-out");
 
   let performances = [];
   let seasons = [];
@@ -253,6 +232,15 @@ const canonical = "https://nukavsevmeste.org/maps/";
   function updateZoomPath() {
     zoomPath.querySelectorAll("[data-step]").forEach((step) => {
       const index = Number(step.dataset.step);
+      const label = step.querySelector(".zoom-path-label");
+      const text = index === 1 && level >= 2
+        ? seasonFocus
+        : index === 2 && level >= 3
+          ? (episodeFocus === "__unassigned__" ? "Вне выпусков" : episodeFocus)
+          : index === 3
+            ? "Выступления"
+            : ["Карта проекта", "Сезон", "Выпуск", "Выступления"][index];
+      label.textContent = text;
       step.classList.toggle("is-complete", index < level);
       step.classList.toggle("is-current", index === level);
       if (index === level) step.setAttribute("aria-current", "step");
@@ -262,7 +250,6 @@ const canonical = "https://nukavsevmeste.org/maps/";
 
   function updateTransform() {
     board.style.transform = "translate3d(" + offsetX + "px," + offsetY + "px,0) scale(" + scale + ")";
-    zoomLabel.textContent = Math.round(scale * 100) + "%";
   }
 
   let transitionCopy = null;
@@ -385,16 +372,6 @@ const canonical = "https://nukavsevmeste.org/maps/";
   viewport.addEventListener("pointerup", releasePointer);
   viewport.addEventListener("pointercancel", releasePointer);
   viewport.addEventListener("lostpointercapture", (event) => { if (event.target === viewport) releasePointer(event); });
-
-  zoomInButton.addEventListener("click", () => {
-    const rect = viewport.getBoundingClientRect();
-    zoomAt(1.22, rect.left + rect.width / 2, rect.top + rect.height / 2);
-  });
-  zoomOutButton.addEventListener("click", () => {
-    const rect = viewport.getBoundingClientRect();
-    zoomAt(1 / 1.22, rect.left + rect.width / 2, rect.top + rect.height / 2);
-  });
-  homeButton.addEventListener("click", () => enterLevel(0));
 
   render();
   fetch(API, { headers: { accept: "application/json" }, cache: "no-store" })
@@ -609,4 +586,30 @@ const canonical = "https://nukavsevmeste.org/maps/";
   @keyframes map-level-in{from{opacity:.18;transform:scale(.93)}to{opacity:1;transform:scale(1)}}
   @keyframes map-level-out{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.07)}}
   @media(prefers-reduced-motion:reduce){.map-board.is-entering>*,.map-transition-copy.is-leaving>*{animation-duration:1ms}}
+  .maps-page{position:fixed;z-index:100;inset:0;display:flex;width:100vw;height:100vh;height:100dvh;min-height:0;flex-direction:column;overflow:hidden;background:#17151b}
+  .maps-page .map-section{position:relative;display:flex;width:100%;height:100%;min-height:0;flex:1;flex-direction:column;gap:0;overflow:hidden;padding:14px clamp(14px,3vw,42px) max(10px,env(safe-area-inset-bottom))}
+  .maps-page .map-back{position:absolute;z-index:10;top:max(16px,env(safe-area-inset-top));left:clamp(14px,3vw,42px);display:inline-flex;min-height:36px;align-items:center;gap:8px;padding:0 13px;border:1px solid #d8bb8566;border-radius:3px;background:#201c23b8;color:#f0d69f;font-size:12px;font-weight:700;text-decoration:none;backdrop-filter:blur(8px);transition:background .2s,border-color .2s}
+  .maps-page .map-back:hover{border-color:#e3c477;background:#39302a}
+  .maps-page .map-title-row{width:min(740px,100%);flex:none;gap:5px;margin:0 auto;padding:30px 0 12px;text-align:center}
+  .maps-page .eyebrow{color:#f0d69f;font-size:8px;letter-spacing:.17em}
+  .maps-page .map-title-row h1{margin:3px 0 0;color:#fff0cc;font-size:clamp(22px,3vw,30px);line-height:1.05}
+  .maps-page .map-intro{margin:5px 0 0;color:#e4ddce;font-size:11px;line-height:1.4}
+  .maps-page .map-toolbar{position:relative;z-index:2;display:flex;width:100%;min-height:40px;flex:none;align-items:center;justify-content:center;margin:0;padding:5px 0 17px;background:linear-gradient(180deg,#d8bb8513 0%,#d8bb8508 55%,transparent 100%)}
+  .maps-page .map-location{justify-content:center;color:#f0d69f;font-size:11px;font-weight:800;letter-spacing:.1em;text-align:center}
+  .maps-page .map-viewport{width:100%;height:auto;min-height:0;flex:1}
+  .maps-page .zoom-path{width:min(1080px,100%);flex:none;margin:6px auto 0;padding:19px 0 8px;background:linear-gradient(180deg,transparent 0%,#d8bb8508 45%,#d8bb8514 100%)}
+  .maps-page .zoom-path-label{font-size:clamp(9px,1vw,12px);letter-spacing:.035em}
+  .maps-page .map-hint{flex:none;margin:4px auto 0;color:#d4cbb9;font-size:9px;line-height:1.35}
+  @media(max-width:760px){
+    .maps-page .map-section{padding:10px 12px max(8px,env(safe-area-inset-bottom))}
+    .maps-page .map-back{top:max(12px,env(safe-area-inset-top));left:12px;min-height:32px;padding:0 10px;font-size:11px}
+    .maps-page .map-title-row{gap:4px;padding:33px 0 8px}
+    .maps-page .map-title-row h1{font-size:23px}
+    .maps-page .map-intro{font-size:10px}
+    .maps-page .map-toolbar{min-height:34px;padding:4px 0 11px}
+    .maps-page .map-viewport{height:auto;min-height:0;flex:1}
+    .maps-page .zoom-path{margin-top:4px;padding:16px 0 7px}
+    .maps-page .zoom-path-label{font-size:clamp(8px,2.4vw,11px)}
+    .maps-page .map-hint{font-size:8px}
+  }
 </style>
