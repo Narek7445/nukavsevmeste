@@ -82,7 +82,7 @@ const canonical = "https://nukavsevmeste.org/maps/";
     return value || null;
   };
   const seasonOf = (item) => String(item.season ?? "").trim();
-  const seasonTitle = (value) => /^\\d+$/.test(value) ? "Сезон " + value : value;
+  const seasonTitle = (value) => value !== "" && Number.isFinite(Number(value)) ? "Сезон " + value : value;
   const make = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -180,7 +180,7 @@ const canonical = "https://nukavsevmeste.org/maps/";
           img.decoding = "async";
           image.append(img);
         } else {
-          image.append(make("span", "photo-placeholder", nameOf(item).split(/\\s+/).slice(0, 2).map((part) => part[0] || "").join("").toLocaleUpperCase("ru")));
+          image.append(make("span", "photo-placeholder", nameOf(item).trim().split(" ").slice(0, 2).map((part) => part[0] || "").join("").toLocaleUpperCase("ru")));
         }
         const details = make("div", "performance-details");
         details.append(make("h3", "", nameOf(item)));
