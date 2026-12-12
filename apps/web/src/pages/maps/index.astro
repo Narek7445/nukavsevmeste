@@ -42,7 +42,7 @@ const canonical = "https://nukavsevmeste.org/maps/";
         <div class="map-board" id="map-board"></div>
         <div class="map-loading" id="map-loading" role="status">Загружаем архив…</div>
       </div>
-      <p class="map-hint" id="map-hint">Приближайте карту колёсиком мыши или жестом pinch. Отдаление возвращает к предыдущему уровню.</p>
+      <p class="map-hint" id="map-hint">Приближайте колесиком мыши или разведите два пальца. Сведите пальцы, чтобы вернуться к предыдущему уровню.</p>
       <dialog class="profile-confirm" id="profile-confirm" aria-labelledby="profile-confirm-title">
         <div class="profile-confirm-card">
           <span class="profile-confirm-kicker">АРХИВ УЧАСТНИКОВ</span>
@@ -302,6 +302,7 @@ const canonical = "https://nukavsevmeste.org/maps/";
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointers.size === 1) panPointer = { id: event.pointerId, x: event.clientX, y: event.clientY, offsetX, offsetY };
     if (pointers.size === 2) {
+      viewport.classList.add("is-pinching");
       const points = [...pointers.values()];
       lastPinchDistance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
       panPointer = null;
@@ -325,7 +326,10 @@ const canonical = "https://nukavsevmeste.org/maps/";
   });
   const releasePointer = (event) => {
     pointers.delete(event.pointerId);
-    if (pointers.size < 2) lastPinchDistance = 0;
+    if (pointers.size < 2) {
+      lastPinchDistance = 0;
+      viewport.classList.remove("is-pinching");
+    }
     if (pointers.size === 1) {
       const [id, point] = [...pointers.entries()][0];
       panPointer = { id, x: point.x, y: point.y, offsetX, offsetY };
@@ -386,9 +390,11 @@ const canonical = "https://nukavsevmeste.org/maps/";
   .map-control:hover,.home-control:hover{border-color:#d8bb85;background:#302a2d;transform:translateY(-1px)}
   .zoom-value{min-width:44px;color:#a9a0a4;font-size:10px;text-align:center;font-variant-numeric:tabular-nums}
   .home-control{padding:0 15px;font:800 9px 'DM Sans',Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase}
-  .map-viewport{position:relative;height:clamp(500px,68vh,820px);overflow:hidden;border:1px solid #52474b;border-radius:12px;background:radial-gradient(ellipse at 50% 45%,#28242a 0%,#19171d 64%,#151419 100%);box-shadow:0 24px 70px #0005;touch-action:none;cursor:grab;user-select:none;isolation:isolate}
+  .map-viewport{position:relative;height:clamp(500px,68vh,820px);overflow:hidden;border:1px solid #52474b;border-radius:12px;background:radial-gradient(ellipse at 50% 45%,#28242a 0%,#19171d 64%,#151419 100%);box-shadow:0 24px 70px #0005;touch-action:none;overscroll-behavior:contain;cursor:grab;user-select:none;-webkit-user-select:none;isolation:isolate}
   .map-viewport::before{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;opacity:.23;background-image:linear-gradient(#d8bb850d 1px,transparent 1px),linear-gradient(90deg,#d8bb850d 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(ellipse at center,#000 18%,transparent 92%)}
   .map-viewport:active{cursor:grabbing}
+  .map-viewport.is-pinching{cursor:grabbing;overscroll-behavior:contain}
+  .map-viewport.is-pinching .map-board{transition:opacity 180ms ease}
   .map-board{position:absolute;z-index:0;inset:0;overflow:visible;padding:clamp(20px,3.4vw,46px);transform-origin:0 0;transition:transform 100ms linear,opacity 180ms ease}
   .map-board.is-changing{opacity:0}
   .project-card{position:relative;display:grid;place-items:center;width:100%;height:100%;min-height:350px;overflow:hidden;border:1px solid #d8bb8552;border-radius:8px;background:radial-gradient(ellipse at 50% 48%,#383039 0%,#242027 48%,#19171d 100%);box-shadow:inset 0 0 0 8px #ffffff04,inset 0 0 100px #d5b36b0b}
