@@ -2,8 +2,8 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteNavigation from "../../components/SiteNavigation.astro";
 
-const title = "Карты — Ну-ка, все вместе!";
-const description = "Карты фан-архива шоу «Ну-ка, все вместе!».";
+const title = "Карта проекта — Ну-ка, все вместе!";
+const description = "Интерактивная карта архива шоу «Ну-ка, все вместе!»: сезоны, выпуски и выступления.";
 const canonical = "https://nukavsevmeste.org/maps/";
 ---
 
@@ -19,14 +19,361 @@ const canonical = "https://nukavsevmeste.org/maps/";
       <SiteNavigation />
     </header>
 
-    <h1>Карты</h1>
+    <section class="map-section" aria-labelledby="maps-title">
+      <div class="map-title-row">
+        <div>
+          <span class="eyebrow">АРХИВ ШОУ</span>
+          <h1 id="maps-title">Карта</h1>
+        </div>
+        <p class="map-intro">Исследуйте сезоны, выпуски и выступления.</p>
+      </div>
+
+      <div class="map-toolbar">
+        <div class="map-location" id="map-location" aria-live="polite">Карта проекта</div>
+        <div class="map-actions">
+          <button class="map-control" id="zoom-out" type="button" aria-label="Отдалить карту">−</button>
+          <span class="zoom-value" id="zoom-value" aria-live="polite">100%</span>
+          <button class="map-control" id="zoom-in" type="button" aria-label="Приблизить карту">+</button>
+          <button class="home-control" id="map-home" type="button">К проекту</button>
+        </div>
+      </div>
+
+      <div class="map-viewport" id="map-viewport" aria-label="Интерактивная карта проекта">
+        <div class="map-board" id="map-board"></div>
+        <div class="map-loading" id="map-loading" role="status">Загружаем архив…</div>
+      </div>
+      <p class="map-hint" id="map-hint">Приближайте карту колёсиком мыши или жестом pinch. Отдаление возвращает к предыдущему уровню.</p>
+    </section>
   </main>
 </BaseLayout>
+
+<script>
+  const API = "https://api.nukavsevmeste.org/api/participants";
+  const viewport = document.querySelector("#map-viewport");
+  const board = document.querySelector("#map-board");
+  const locationLabel = document.querySelector("#map-location");
+  const zoomLabel = document.querySelector("#zoom-value");
+  const loading = document.querySelector("#map-loading");
+  const homeButton = document.querySelector("#map-home");
+  const zoomInButton = document.querySelector("#zoom-in");
+  const zoomOutButton = document.querySelector("#zoom-out");
+
+  let performances = [];
+  let seasons = [];
+  let level = 0;
+  let seasonFocus = "";
+  let episodeFocus = "";
+  let scale = 1;
+  let offsetX = 0;
+  let offsetY = 0;
+  const pointers = new Map();
+  let lastPinchDistance = 0;
+  let panPointer = null;
+
+  const isHidden = (value) => value === true || value === 1 || ["true", "1"].includes(String(value ?? "").trim().toLowerCase());
+  const nameOf = (item) => [item.firstName ?? item.first_name, item.lastName ?? item.last_name]
+    .map((value) => String(value ?? "").trim()).filter(Boolean).join(" ") || String(item.fullName ?? item.name ?? "Имя не указано").trim();
+  const safePhoto = (item) => {
+    const sources = [item.primaryPhoto, item.photo, ...(Array.isArray(item.photos) ? item.photos : [])];
+    return sources.find((value) => typeof value === "string" && (/^https:\/\//i.test(value) || /^data:image\/(jpeg|png|webp|avif);base64,/i.test(value))) || "";
+  };
+  const episodeOf = (item) => {
+    const value = String(item.episode ?? item.release ?? item.issue ?? "").trim();
+    return value || null;
+  };
+  const seasonOf = (item) => String(item.season ?? "").trim();
+  const seasonTitle = (value) => /^\\d+$/.test(value) ? "Сезон " + value : value;
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const clearBoard = () => { board.replaceChildren(); };
+  const makeTile = (kind, label, meta, value, extraClass) => {
+    const tile = make("article", "map-tile " + kind + (extraClass ? " " + extraClass : ""));
+    tile.dataset.zoomTarget = kind;
+    if (value !== undefined) tile.dataset.value = value;
+    tile.append(make("span", "tile-index", meta));
+    tile.append(make("strong", "tile-label", label));
+    if (kind === "season-tile") {
+      tile.append(make("span", "tile-detail", "ОТКРЫТЬ СЕЗОН МАСШТАБОМ"));
+      tile.append(make("span", "tile-watermark", "♫"));
+    } else {
+      tile.append(make("span", "tile-detail", meta));
+    }
+    return tile;
+  };
+
+  function render() {
+    clearBoard();
+    const count = performances.length;
+    if (level === 0) {
+      const card = make("section", "project-card");
+      card.append(make("span", "project-orbit orbit-a"));
+      card.append(make("span", "project-orbit orbit-b"));
+      card.append(make("span", "project-label", "КАРТА ПРОЕКТА"));
+      board.append(card);
+      locationLabel.textContent = "Карта проекта";
+    } else if (level === 1) {
+      const heading = make("div", "level-heading");
+      heading.append(make("span", "level-kicker", "АТЛАС ПРОЕКТА"));
+      heading.append(make("h2", "", "Сезоны"));
+      heading.append(make("p", "", seasons.length + (seasons.length === 1 ? " сезон" : " сезона") + " · " + count + " выступлений в архиве"));
+      board.append(heading);
+      const grid = make("div", "tile-grid");
+      seasons.forEach((season) => {
+        const items = performances.filter((item) => seasonOf(item) === season);
+        grid.append(makeTile("season-tile", seasonTitle(season), "СЕЗОН", season, ""));
+        const tile = grid.lastElementChild;
+        tile.querySelector(".tile-detail").textContent = items.length + " выступлений";
+      });
+      board.append(grid);
+      locationLabel.textContent = "Сезоны проекта";
+    } else if (level === 2) {
+      const items = performances.filter((item) => seasonOf(item) === seasonFocus);
+      const byEpisode = new Map();
+      const withoutEpisode = [];
+      items.forEach((item) => {
+        const episode = episodeOf(item);
+        if (!episode) withoutEpisode.push(item);
+        else byEpisode.set(episode, [...(byEpisode.get(episode) || []), item]);
+      });
+      const heading = make("div", "level-heading");
+      heading.append(make("span", "level-kicker", "СЕЗОН " + seasonFocus));
+      heading.append(make("h2", "", "Выпуски"));
+      heading.append(make("p", "", seasonTitle(seasonFocus) + " · " + items.length + " выступлений"));
+      board.append(heading);
+      const grid = make("div", "tile-grid");
+      [...byEpisode.keys()].sort((a, b) => a.localeCompare(b, "ru", { numeric: true })).forEach((episode, index) => {
+        grid.append(makeTile("episode-tile", episode, "ВЫПУСК " + String(index + 1).padStart(2, "0"), episode, ""));
+        const tile = grid.lastElementChild;
+        tile.querySelector(".tile-detail").textContent = byEpisode.get(episode).length + " выступлений";
+      });
+      if (withoutEpisode.length) {
+        grid.append(makeTile("unassigned-tile", "Вне выпусков", "ОТДЕЛЬНО", "__unassigned__", ""));
+        grid.lastElementChild.querySelector(".tile-detail").textContent = withoutEpisode.length + " выступлений";
+      }
+      if (!byEpisode.size && !withoutEpisode.length) grid.append(make("div", "empty-state", "В этом сезоне пока нет выступлений."));
+      board.append(grid);
+      locationLabel.textContent = seasonTitle(seasonFocus);
+    } else {
+      const seasonItems = performances.filter((item) => seasonOf(item) === seasonFocus);
+      const items = episodeFocus === "__unassigned__"
+        ? seasonItems.filter((item) => !episodeOf(item))
+        : seasonItems.filter((item) => episodeOf(item) === episodeFocus);
+      const heading = make("div", "level-heading");
+      heading.append(make("span", "level-kicker", seasonTitle(seasonFocus)));
+      heading.append(make("h2", "", episodeFocus === "__unassigned__" ? "Выступления вне выпусков" : "Выпуск " + episodeFocus));
+      heading.append(make("p", "", items.length + " выступлений на карте"));
+      board.append(heading);
+      const grid = make("div", "performance-grid");
+      items.forEach((item) => {
+        const card = make("article", "performance-card");
+        const image = make("div", "performance-photo");
+        const src = safePhoto(item);
+        if (src) {
+          const img = make("img");
+          img.src = src;
+          img.alt = nameOf(item);
+          img.loading = "lazy";
+          img.decoding = "async";
+          image.append(img);
+        } else {
+          image.append(make("span", "photo-placeholder", nameOf(item).split(/\\s+/).slice(0, 2).map((part) => part[0] || "").join("").toLocaleUpperCase("ru")));
+        }
+        const details = make("div", "performance-details");
+        details.append(make("h3", "", nameOf(item)));
+        const score = item.score === undefined || item.score === null || String(item.score).trim() === ""
+          ? "Баллы не указаны"
+          : String(item.score) + " баллов";
+        details.append(make("span", "performance-score", score));
+        details.append(make("p", "performance-song", String(item.song ?? item.songTitle ?? "Песня не указана")));
+        card.append(image, details);
+        grid.append(card);
+      });
+      if (!items.length) grid.append(make("div", "empty-state", "В этом выпуске пока нет выступлений."));
+      board.append(grid);
+      locationLabel.textContent = seasonTitle(seasonFocus) + " · " + (episodeFocus === "__unassigned__" ? "Вне выпусков" : "Выпуск " + episodeFocus);
+    }
+    updateTransform();
+  }
+
+  function updateTransform() {
+    board.style.transform = "translate3d(" + offsetX + "px," + offsetY + "px,0) scale(" + scale + ")";
+    zoomLabel.textContent = Math.round(scale * 100) + "%";
+  }
+
+  function enterLevel(nextLevel, season, episode) {
+    board.classList.add("is-changing");
+    window.setTimeout(() => {
+      level = nextLevel;
+      seasonFocus = season ?? "";
+      episodeFocus = episode ?? "";
+      scale = 1;
+      offsetX = 0;
+      offsetY = 0;
+      render();
+      board.classList.remove("is-changing");
+    }, 130);
+  }
+
+  function pointTile(x, y) {
+    const node = document.elementFromPoint(x, y)?.closest("[data-zoom-target]");
+    return node && viewport.contains(node) ? node : null;
+  }
+
+  function zoomAt(factor, clientX, clientY) {
+    const rect = viewport.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    const nextScale = Math.max(0.55, Math.min(3.6, scale * factor));
+    if (nextScale === scale) return;
+    const worldX = (x - offsetX) / scale;
+    const worldY = (y - offsetY) / scale;
+    offsetX = x - worldX * nextScale;
+    offsetY = y - worldY * nextScale;
+    scale = nextScale;
+    updateTransform();
+
+    if (scale >= 1.55) {
+      const target = pointTile(clientX, clientY);
+      if (level === 0) enterLevel(1);
+      else if (level === 1 && target?.dataset.zoomTarget === "season-tile") enterLevel(2, target.dataset.value);
+      else if (level === 2 && ["episode-tile", "unassigned-tile"].includes(target?.dataset.zoomTarget || "")) {
+        enterLevel(3, seasonFocus, target.dataset.value);
+      }
+    } else if (scale <= 0.68 && level > 0) {
+      if (level === 3) enterLevel(2, seasonFocus, "");
+      else if (level === 2) enterLevel(1);
+      else enterLevel(0);
+    }
+  }
+
+  viewport.addEventListener("wheel", (event) => {
+    event.preventDefault();
+    zoomAt(Math.exp(-event.deltaY * 0.002), event.clientX, event.clientY);
+  }, { passive: false });
+
+  viewport.addEventListener("pointerdown", (event) => {
+    viewport.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size === 1) panPointer = { id: event.pointerId, x: event.clientX, y: event.clientY, offsetX, offsetY };
+    if (pointers.size === 2) {
+      const points = [...pointers.values()];
+      lastPinchDistance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+      panPointer = null;
+    }
+  });
+  viewport.addEventListener("pointermove", (event) => {
+    if (!pointers.has(event.pointerId)) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size >= 2) {
+      const points = [...pointers.values()];
+      const distance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+      const midpointX = (points[0].x + points[1].x) / 2;
+      const midpointY = (points[0].y + points[1].y) / 2;
+      if (lastPinchDistance > 0 && distance > 0) zoomAt(distance / lastPinchDistance, midpointX, midpointY);
+      lastPinchDistance = distance;
+    } else if (panPointer && panPointer.id === event.pointerId) {
+      offsetX = panPointer.offsetX + event.clientX - panPointer.x;
+      offsetY = panPointer.offsetY + event.clientY - panPointer.y;
+      updateTransform();
+    }
+  });
+  const releasePointer = (event) => {
+    pointers.delete(event.pointerId);
+    if (pointers.size < 2) lastPinchDistance = 0;
+    if (pointers.size === 1) {
+      const [id, point] = [...pointers.entries()][0];
+      panPointer = { id, x: point.x, y: point.y, offsetX, offsetY };
+    } else if (!pointers.size) panPointer = null;
+  };
+  viewport.addEventListener("pointerup", releasePointer);
+  viewport.addEventListener("pointercancel", releasePointer);
+  viewport.addEventListener("lostpointercapture", releasePointer);
+
+  zoomInButton.addEventListener("click", () => {
+    const rect = viewport.getBoundingClientRect();
+    zoomAt(1.22, rect.left + rect.width / 2, rect.top + rect.height / 2);
+  });
+  zoomOutButton.addEventListener("click", () => {
+    const rect = viewport.getBoundingClientRect();
+    zoomAt(1 / 1.22, rect.left + rect.width / 2, rect.top + rect.height / 2);
+  });
+  homeButton.addEventListener("click", () => enterLevel(0));
+
+  render();
+  fetch(API, { headers: { accept: "application/json" }, cache: "no-store" })
+    .then((response) => {
+      if (!response.ok) throw new Error("Archive request failed");
+      return response.json();
+    })
+    .then((data) => {
+      const rows = Array.isArray(data.participants) ? data.participants : [];
+      performances = rows.filter((item) => item && !isHidden(item.hidden));
+      seasons = [...new Set(performances.map(seasonOf).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "ru", { numeric: true }));
+      loading.hidden = true;
+      render();
+    })
+    .catch((error) => {
+      console.error("Map archive unavailable:", error);
+      loading.textContent = "Архив временно недоступен. Попробуйте обновить страницу позже.";
+      loading.classList.add("has-error");
+    });
+</script>
 
 <style>
   .maps-page{width:min(1240px,calc(100% - 64px));min-height:calc(100vh - 42px);margin:auto;padding:25px 0 54px}
   .page-header{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:4px 0 21px;border-bottom:1px solid rgba(216,187,133,.2)}
   .brand{color:#f4eee5;text-decoration:none;font-size:15px;font-weight:800;letter-spacing:.12em;white-space:nowrap}
-  .maps-page h1{margin:clamp(42px,8vw,82px) 0 0;color:#f4eee5;font:500 clamp(42px,7vw,72px)/1 Georgia,serif}
-  @media(max-width:760px){.maps-page{width:calc(100% - 36px)}.page-header{align-items:flex-start;flex-direction:column}}
+  .map-section{padding:clamp(26px,5vw,50px) 0 24px}
+  .map-title-row{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:23px}
+  .eyebrow,.level-kicker{color:#d8bb85;font-size:9px;font-weight:900;letter-spacing:.2em}
+  .map-title-row h1{margin:11px 0 0;color:#f4eee5;font:500 clamp(38px,6vw,62px)/1 Georgia,serif}
+  .map-intro{margin:0 0 5px;color:#a9a0a5;font-size:12px;line-height:1.6}
+  .map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:11px}
+  .map-location{min-width:0;color:#e6d5b4;font:500 18px Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .map-actions{display:flex;align-items:center;gap:8px}
+  .map-control,.home-control{height:36px;border:1px solid #5a4a50;border-radius:5px;background:#211b23;color:#f0dfbf;font:700 16px Arial,sans-serif;cursor:pointer}
+  .map-control{width:36px}.map-control:hover,.home-control:hover{border-color:#d8bb85;background:#2d242b}
+  .zoom-value{min-width:42px;color:#9d9298;font-size:9px;text-align:center;font-variant-numeric:tabular-nums}
+  .home-control{padding:0 13px;font:800 9px 'DM Sans',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+  .map-viewport{position:relative;height:clamp(440px,62vh,760px);overflow:hidden;border:1px solid rgba(216,187,133,.35);border-radius:10px;background:radial-gradient(ellipse at 50% 48%,#29232b,#17151b 72%);box-shadow:0 22px 60px #0005;touch-action:none;cursor:grab;user-select:none}
+  .map-viewport:active{cursor:grabbing}
+  .map-board{position:absolute;inset:0;overflow:visible;padding:clamp(18px,3vw,42px);transform-origin:0 0;transition:transform 100ms linear,opacity 130ms ease}
+  .map-board.is-changing{opacity:0}
+  .project-card{position:relative;display:grid;place-items:center;width:100%;height:100%;min-height:350px;overflow:hidden;border:1px solid rgba(220,190,137,.34);border-radius:8px;background:radial-gradient(ellipse at 50% 50%,#3d3030,#211b23 62%,#17151b);box-shadow:inset 0 0 70px #d5b36b0b}
+  .project-label{position:relative;z-index:2;color:#f0dfbf;font:500 clamp(22px,4vw,42px) Georgia,serif;letter-spacing:.12em}
+  .project-orbit{position:absolute;left:50%;top:50%;aspect-ratio:1;border:1px solid rgba(216,187,133,.13);border-radius:50%;transform:translate(-50%,-50%)}
+  .orbit-a{width:min(64%,480px)}.orbit-b{width:min(43%,310px);border-style:dashed}
+  .level-heading{display:flex;flex-direction:column;gap:10px;margin:0 0 25px;padding:8px 4px 19px;border-bottom:1px solid #d8bb8526}
+  .level-heading h2{margin:0;color:#f4eee5;font:500 clamp(32px,5vw,52px)/1 Georgia,serif}
+  .level-heading p{margin:0;color:#a49aa0;font-size:11px}
+  .tile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:5px}
+  .map-tile{position:relative;display:flex;min-height:180px;flex-direction:column;justify-content:space-between;gap:16px;overflow:hidden;padding:21px;border:1px solid rgba(216,187,133,.28);border-radius:5px;background:linear-gradient(140deg,#2a242b,#1d1a21);color:#f3e9d9;box-shadow:0 10px 24px #0002}
+  .map-tile::after{content:"";position:absolute;width:130px;height:130px;right:-52px;bottom:-63px;border:1px solid rgba(216,187,133,.16);border-radius:50%;box-shadow:0 0 0 18px rgba(216,187,133,.025),0 0 0 42px rgba(216,187,133,.02)}
+  .map-tile.season-tile{min-height:220px;background:linear-gradient(140deg,#33272b,#221b25)}
+  .tile-index{color:#c8aa77;font-size:8px;font-weight:900;letter-spacing:.17em}
+  .tile-label{position:relative;z-index:1;max-width:100%;color:#f4eee5;font:500 clamp(25px,4vw,40px)/1.05 Georgia,serif;overflow-wrap:anywhere}
+  .tile-detail{position:relative;z-index:1;color:#a99ea3;font-size:10px;font-weight:700;letter-spacing:.08em}
+  .tile-watermark{position:absolute;right:18px;top:42px;color:#dfc28c18;font:500 110px Georgia,serif}
+  .unassigned-tile{border-style:dashed;background:#211e24}
+  .empty-state,.map-loading{display:grid;place-items:center;min-height:180px;padding:28px;border:1px dashed #76646a;border-radius:6px;color:#c2b3a5;text-align:center;font:500 17px Georgia,serif}
+  .map-loading{position:absolute;inset:0;background:#17151be8;backdrop-filter:blur(4px);z-index:4}
+  .map-loading[hidden]{display:none}
+  .map-loading.has-error{color:#f1baaa}
+  .performance-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:10px}
+  .performance-card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;min-height:150px;padding:10px;border:1px solid rgba(216,187,133,.25);border-radius:6px;background:linear-gradient(145deg,#2b252b,#1c1920)}
+  .performance-photo{display:grid;place-items:center;min-height:128px;overflow:hidden;border-radius:4px;background:linear-gradient(145deg,#57483e,#26212a);color:#e9d3aa}
+  .performance-photo img{width:100%;height:100%;min-height:128px;object-fit:cover;display:block}
+  .photo-placeholder{font:500 22px Georgia,serif}
+  .performance-details{display:flex;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px}
+  .performance-details h3{margin:0;color:#f4eee5;font:600 17px/1.2 Georgia,serif;overflow-wrap:anywhere}
+  .performance-score{padding:6px 8px;border:1px solid #b69459;border-radius:99px;color:#f0d69f;font-size:9px;font-weight:900}
+  .performance-song{margin:0;color:#b8adb0;font:italic 14px/1.4 Georgia,serif;overflow-wrap:anywhere}
+  .map-hint{margin:10px 0 0;color:#847981;font-size:10px;line-height:1.6}
+  @media(max-width:760px){.maps-page{width:calc(100% - 36px)}.page-header{align-items:flex-start;flex-direction:column}.map-title-row{align-items:flex-start;flex-direction:column;gap:10px}.map-intro{max-width:340px}.map-section{padding-top:28px}.map-viewport{height:62vh;min-height:440px}.map-tile{min-height:155px;padding:16px}.map-tile.season-tile{min-height:180px}.performance-grid{grid-template-columns:1fr}.performance-card{grid-template-columns:94px minmax(0,1fr);gap:11px}.performance-photo,.performance-photo img{min-height:116px}.map-location{font-size:15px}}
+  @media(prefers-reduced-motion:reduce){.map-board{transition:none}.map-tile{scroll-behavior:auto}}
 </style>
