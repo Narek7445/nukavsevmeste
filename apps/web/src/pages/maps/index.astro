@@ -43,12 +43,23 @@ const canonical = "https://nukavsevmeste.org/maps/";
         <div class="map-loading" id="map-loading" role="status">Загружаем архив…</div>
       </div>
       <p class="map-hint" id="map-hint">Приближайте карту колёсиком мыши или жестом pinch. Отдаление возвращает к предыдущему уровню.</p>
+      <dialog class="profile-confirm" id="profile-confirm" aria-labelledby="profile-confirm-title">
+        <div class="profile-confirm-card">
+          <span class="profile-confirm-kicker">АРХИВ УЧАСТНИКОВ</span>
+          <h2 id="profile-confirm-title">Перейти в профиль?</h2>
+          <div class="profile-confirm-actions">
+            <button class="profile-confirm-yes" id="profile-confirm-yes" type="button">Да</button>
+            <button class="profile-confirm-no" id="profile-confirm-no" type="button">Нет</button>
+          </div>
+        </div>
+      </dialog>
     </section>
   </main>
 </BaseLayout>
 
 <script>
   // @ts-nocheck
+  import { slugifyProfileName } from "../../lib/profile-slug";
   const API = "https://api.nukavsevmeste.org/api/participants";
   const viewport = document.querySelector("#map-viewport");
   const board = document.querySelector("#map-board");
@@ -57,6 +68,14 @@ const canonical = "https://nukavsevmeste.org/maps/";
   const loading = document.querySelector("#map-loading");
   const homeButton = document.querySelector("#map-home");
   const zoomInButton = document.querySelector("#zoom-in");
+  const profileDialog = document.querySelector("#profile-confirm");
+  const profileYesButton = document.querySelector("#profile-confirm-yes");
+  const profileNoButton = document.querySelector("#profile-confirm-no");
+  profileYesButton.addEventListener("click", () => {
+    const href = profileYesButton.dataset.href;
+    if (href) window.location.assign(href);
+  });
+  profileNoButton.addEventListener("click", () => profileDialog.close());
   const zoomOutButton = document.querySelector("#zoom-out");
 
   let performances = [];
@@ -171,6 +190,22 @@ const canonical = "https://nukavsevmeste.org/maps/";
       const grid = make("div", "performance-grid");
       items.forEach((item) => {
         const card = make("article", "performance-card");
+        const profileSlug = slugifyProfileName(nameOf(item));
+        card.dataset.profileUrl = "/profiles/" + encodeURIComponent(profileSlug) + "/";
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-label", "Открыть профиль участника " + nameOf(item));
+        const openProfilePrompt = () => {
+          profileYesButton.dataset.href = card.dataset.profileUrl;
+          profileDialog.showModal();
+        };
+        card.addEventListener("click", openProfilePrompt);
+        card.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openProfilePrompt();
+          }
+        });
         const image = make("div", "performance-photo");
         const src = safePhoto(item);
         if (src) {
@@ -185,6 +220,11 @@ const canonical = "https://nukavsevmeste.org/maps/";
         }
         const details = make("div", "performance-details");
         details.append(make("h3", "", nameOf(item)));
+        if (isHidden(item.battle)) {
+          const badge = make("span", "battle-badge", "БАТТЛ");
+          badge.setAttribute("aria-label", "Выступление в баттле");
+          details.append(badge);
+        }
         const score = item.score === undefined || item.score === null || String(item.score).trim() === ""
           ? "Баллы не указаны"
           : String(item.score) + " баллов";
@@ -482,4 +522,16 @@ const canonical = "https://nukavsevmeste.org/maps/";
     .maps-page .map-tile,.maps-page .map-tile.season-tile,.maps-page .performance-card{aspect-ratio:1}
     .maps-page .performance-card{aspect-ratio:1}
   }
+  .profile-confirm{width:min(380px,calc(100% - 32px));padding:0;border:1px solid #b6904c;border-radius:8px;background:linear-gradient(145deg,#f5df9f,#d8b96e);color:#382c27;box-shadow:0 28px 90px #0009}
+  .profile-confirm::backdrop{background:#111015c9;backdrop-filter:blur(5px)}
+  .profile-confirm-card{display:grid;justify-items:center;gap:16px;padding:30px 25px;text-align:center}
+  .profile-confirm-kicker{color:#765c30;font-size:8px;font-weight:900;letter-spacing:.18em}
+  .profile-confirm h2{margin:0;color:#342822;font:500 clamp(26px,6vw,34px)/1.1 Georgia,serif}
+  .profile-confirm-actions{display:flex;justify-content:center;gap:9px}
+  .profile-confirm-actions button{min-width:88px;min-height:40px;padding:0 16px;border:1px solid #72552c;border-radius:4px;background:#72552c;color:#fff1cd;font:800 10px "DM Sans",Arial,sans-serif;letter-spacing:.1em;cursor:pointer;transition:transform .18s,filter .18s}
+  .profile-confirm-actions button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+  .profile-confirm-actions .profile-confirm-no{background:transparent;color:#493820}
+  .maps-page .performance-card{position:relative;cursor:pointer}
+  .maps-page .performance-card:focus-visible{outline:3px solid #f2d48f;outline-offset:-5px}
+  .maps-page .battle-badge{display:inline-flex;align-items:center;justify-content:center;padding:5px 9px;border:1px solid #96743c;border-radius:99px;background:#72552c;color:#fff1cd;font:900 8px "DM Sans",Arial,sans-serif;letter-spacing:.12em}
 </style>
