@@ -42,6 +42,14 @@ const canonical = "https://nukavsevmeste.org/maps/";
         <div class="map-board" id="map-board"></div>
         <div class="map-loading" id="map-loading" role="status">Загружаем архив…</div>
       </div>
+      <nav class="zoom-path" aria-label="Путь увеличения карты">
+        <ol id="zoom-path-steps">
+          <li data-step="0"><span class="zoom-path-dot"></span><span class="zoom-path-label">Карта проекта</span></li>
+          <li data-step="1"><span class="zoom-path-dot"></span><span class="zoom-path-label">Сезон</span></li>
+          <li data-step="2"><span class="zoom-path-dot"></span><span class="zoom-path-label">Выпуск</span></li>
+          <li data-step="3"><span class="zoom-path-dot"></span><span class="zoom-path-label">Участник</span></li>
+        </ol>
+      </nav>
       <p class="map-hint" id="map-hint">Приближайте колесиком мыши или разведите два пальца. Сведите пальцы, чтобы вернуться к предыдущему уровню.</p>
       <dialog class="profile-confirm" id="profile-confirm" aria-labelledby="profile-confirm-title">
         <div class="profile-confirm-card">
@@ -65,6 +73,7 @@ const canonical = "https://nukavsevmeste.org/maps/";
   const board = document.querySelector("#map-board");
   const locationLabel = document.querySelector("#map-location");
   const zoomLabel = document.querySelector("#zoom-value");
+  const zoomPath = document.querySelector("#zoom-path-steps");
   const loading = document.querySelector("#map-loading");
   const homeButton = document.querySelector("#map-home");
   const zoomInButton = document.querySelector("#zoom-in");
@@ -237,7 +246,18 @@ const canonical = "https://nukavsevmeste.org/maps/";
       board.append(grid);
       locationLabel.textContent = seasonTitle(seasonFocus) + " · " + (episodeFocus === "__unassigned__" ? "Вне выпусков" : "Выпуск " + episodeFocus);
     }
+    updateZoomPath();
     updateTransform();
+  }
+
+  function updateZoomPath() {
+    zoomPath.querySelectorAll("[data-step]").forEach((step) => {
+      const index = Number(step.dataset.step);
+      step.classList.toggle("is-complete", index < level);
+      step.classList.toggle("is-current", index === level);
+      if (index === level) step.setAttribute("aria-current", "step");
+      else step.removeAttribute("aria-current");
+    });
   }
 
   function updateTransform() {
@@ -539,9 +559,23 @@ const canonical = "https://nukavsevmeste.org/maps/";
   .maps-page .performance-score{border-color:#96743c;background:#72552c;color:#fff1cd}
   .maps-page .performance-song{color:#59472f;text-align:center}
   .maps-page .map-hint{text-align:center}
+  .maps-page .zoom-path{width:min(1080px,100%);margin:24px auto 8px;padding:4px 0}
+  .maps-page .zoom-path ol{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:0;list-style:none}
+  .maps-page .zoom-path li{position:relative;display:flex;min-width:0;flex-direction:column;align-items:center;gap:10px;text-align:center}
+  .maps-page .zoom-path li::after{position:absolute;z-index:0;top:5px;left:50%;width:100%;height:2px;background:#80683b;content:""}
+  .maps-page .zoom-path li.is-complete::after{background:#e3c477}
+  .maps-page .zoom-path li:last-child::after{display:none}
+  .maps-page .zoom-path-dot{position:relative;z-index:1;width:12px;height:12px;flex:none;border:2px solid #9c7c42;border-radius:50%;background:#201c23;box-shadow:0 0 0 4px #201c23;transition:background .25s,border-color .25s,transform .25s}
+  .maps-page .zoom-path li.is-complete .zoom-path-dot,.maps-page .zoom-path li.is-current .zoom-path-dot{border-color:#f0d69f;background:#e3c477}
+  .maps-page .zoom-path li.is-current .zoom-path-dot{transform:scale(1.25);box-shadow:0 0 0 4px #201c23,0 0 16px #e3c47766}
+  .maps-page .zoom-path-label{max-width:100%;color:#a99a7b;font-size:clamp(10px,1.15vw,13px);font-weight:700;letter-spacing:.04em;transition:color .25s}
+  .maps-page .zoom-path li.is-current .zoom-path-label{color:#f0d69f}
   @media(max-width:760px){
     .maps-page .map-title-row{align-items:center;text-align:center}
     .maps-page .map-intro{text-align:center}
+    .maps-page .zoom-path{margin:19px auto 6px}
+    .maps-page .zoom-path li{gap:8px}
+    .maps-page .zoom-path-label{font-size:clamp(9px,2.7vw,12px);letter-spacing:0}
     .maps-page .map-viewport{height:64vh;min-height:460px}
     .maps-page .tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
     .maps-page .map-tile,.maps-page .map-tile.season-tile{width:auto;height:auto;min-height:0;aspect-ratio:1;padding:16px 10px}
