@@ -267,8 +267,9 @@ const canonical = "https://nukavsevmeste.org/maps/";
       offsetY = (height - height * scale) / 2;
       return;
     }
-    offsetX = Math.max(width * (1 - scale), Math.min(0, offsetX));
-    offsetY = Math.max(height * (1 - scale), Math.min(0, offsetY));
+    const overscan = scale === 1 ? 0.12 : 0;
+    offsetX = Math.max(width * (1 - scale) - width * overscan, Math.min(width * overscan, offsetX));
+    offsetY = Math.max(height * (1 - scale) - height * overscan, Math.min(height * overscan, offsetY));
   }
 
   function updateTransform() {
@@ -408,7 +409,7 @@ const canonical = "https://nukavsevmeste.org/maps/";
       const midpointY = (points[0].y + points[1].y) / 2;
       if (lastPinchDistance > 0 && distance > 0) zoomAt(distance / lastPinchDistance, midpointX, midpointY);
       lastPinchDistance = distance;
-    } else if (panPointer && panPointer.id === event.pointerId && scale > 1.02) {
+    } else if (panPointer && panPointer.id === event.pointerId) {
       const dx = event.clientX - panPointer.x;
       const dy = event.clientY - panPointer.y;
       if (Math.hypot(dx, dy) > 4) {
@@ -545,7 +546,6 @@ const canonical = "https://nukavsevmeste.org/maps/";
   .photo-placeholder{font:500 22px Georgia,serif}
   .performance-details{display:flex;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px;padding:4px 5px}
   .performance-details h3{margin:0;color:#f4eee5;font:600 17px/1.2 Georgia,serif;overflow-wrap:anywhere}
-  .performance-score{padding:6px 9px;border:1px solid #b69459;border-radius:99px;background:#b6945912;color:#f0d69f;font-size:9px;font-weight:900;letter-spacing:.04em}
   .performance-song{margin:0;color:#c1b7b7;font:italic 14px/1.45 Georgia,serif;overflow-wrap:anywhere}
   .map-hint{margin:11px 2px 0;color:#8e858b;font-size:10px;line-height:1.65}
   @media(max-width:760px){
@@ -626,7 +626,6 @@ const canonical = "https://nukavsevmeste.org/maps/";
   .maps-page .performance-photo{background:linear-gradient(145deg,#e7cf94,#c8a860);color:#4c3a26}
   .maps-page .performance-details{align-items:center;gap:9px;padding:4px 6px 8px;text-align:center}
   .maps-page .performance-details h3{color:#342822;font-size:18px;text-align:center}
-  .maps-page .performance-score{border-color:#96743c;background:#72552c;color:#fff1cd}
   .maps-page .performance-song{color:#59472f;text-align:center}
   .maps-page .map-hint{text-align:center}
   .maps-page .zoom-path{width:min(1080px,100%);margin:24px auto 8px;padding:4px 0}
@@ -671,7 +670,6 @@ const canonical = "https://nukavsevmeste.org/maps/";
   .profile-confirm-actions .profile-confirm-no{background:transparent;color:#493820}
   .maps-page .performance-card{position:relative;cursor:pointer}
   .maps-page .performance-card:focus-visible{outline:3px solid #f2d48f;outline-offset:-5px}
-  .maps-page .battle-badge{display:inline-flex;align-items:center;justify-content:center;padding:5px 9px;border:1px solid #96743c;border-radius:99px;background:#72552c;color:#fff1cd;font:900 8px "DM Sans",Arial,sans-serif;letter-spacing:.12em}
   .map-board.is-entering{pointer-events:none}
   .map-transition-copy{z-index:3!important;pointer-events:none!important;transition:none!important}
   .map-board.is-entering>*{animation:map-level-in 240ms cubic-bezier(.2,.75,.25,1) both}
@@ -739,7 +737,6 @@ const canonical = "https://nukavsevmeste.org/maps/";
   .maps-page .performance-world .performance-photo img{width:100%;height:100%;min-height:0;object-fit:cover}
   .maps-page .performance-world .performance-details{gap:4px;overflow:hidden}
   .maps-page .performance-world .performance-details h3{font-size:clamp(10px,1.15vw,16px)}
-  .maps-page .performance-world .performance-score,.maps-page .performance-world .performance-song{font-size:clamp(8px,.8vw,11px)}
   @keyframes map-cell-reveal{from{opacity:.25;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
   .maps-page .map-board{backface-visibility:hidden;transition:none}
   .maps-page .map-board.is-focus-transition{transition:transform .68s cubic-bezier(.2,.8,.2,1)}
