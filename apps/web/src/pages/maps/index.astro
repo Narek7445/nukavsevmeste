@@ -396,6 +396,10 @@ const canonical = "https://nukavsevmeste.org/maps/";
   viewport.addEventListener("pointerup", releasePointer);
   viewport.addEventListener("pointercancel", releasePointer);
   viewport.addEventListener("lostpointercapture", (event) => { if (event.target === viewport) releasePointer(event); });
+  window.addEventListener("resize", () => {
+    wheelTargetScale = scale;
+    updateTransform();
+  });
 
   render();
   fetch(API, { headers: { accept: "application/json" }, cache: "no-store" })
