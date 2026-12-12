@@ -248,6 +248,11 @@ const canonical = "https://nukavsevmeste.org/maps/";
   let transitionCopy = null;
   let transitionTimer = 0;
   function enterLevel(nextLevel, season, episode) {
+    if (pointers.size >= 2) {
+      for (const pointerId of pointers.keys()) {
+        try { viewport.setPointerCapture(pointerId); } catch {}
+      }
+    }
     if (transitionTimer) {
       window.clearTimeout(transitionTimer);
       transitionTimer = 0;
@@ -359,7 +364,7 @@ const canonical = "https://nukavsevmeste.org/maps/";
   };
   viewport.addEventListener("pointerup", releasePointer);
   viewport.addEventListener("pointercancel", releasePointer);
-  viewport.addEventListener("lostpointercapture", releasePointer);
+  viewport.addEventListener("lostpointercapture", (event) => { if (event.target === viewport) releasePointer(event); });
 
   zoomInButton.addEventListener("click", () => {
     const rect = viewport.getBoundingClientRect();
